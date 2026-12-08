@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+
+    <dimen name="page_margin">16dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+
+    <dimen name="radius_card">8dp</dimen>
+    <dimen name="radius_pill">6dp</dimen>
+    <dimen name="hairline">1dp</dimen>
+</resources>
