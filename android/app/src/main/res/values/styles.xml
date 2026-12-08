@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card: white surface, 1dp hairline border, no shadow, 8dp corners -->
+    <style name="ShapeAppearance.CampusFix.Card" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_card</item>
+    </style>
+
+    <style name="Widget.CampusFix.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/hairline</item>
+        <item name="cardElevation">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.CampusFix.Card</item>
+        <item name="contentPadding">@dimen/card_padding</item>
+    </style>
+
+    <!-- Status pill text -->
+    <style name="TextAppearance.CampusFix.LabelMd" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Status pill base. Use one of the variants below. -->
+    <style name="Widget.CampusFix.StatusBadge" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.CampusFix.LabelMd</item>
+        <item name="android:paddingStart">@dimen/space_sm</item>
+        <item name="android:paddingEnd">@dimen/space_sm</item>
+        <item name="android:paddingTop">@dimen/space_xs</item>
+        <item name="android:paddingBottom">@dimen/space_xs</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Widget.CampusFix.StatusBadge.Neutral">
+        <item name="android:background">@drawable/bg_status_neutral</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.CampusFix.StatusBadge.Info">
+        <item name="android:background">@drawable/bg_status_info</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+    </style>
+
+    <style name="Widget.CampusFix.StatusBadge.Success">
+        <item name="android:background">@drawable/bg_status_success</item>
+        <item name="android:textColor">?attr/colorOnSuccessContainer</item>
+    </style>
+
+    <style name="Widget.CampusFix.StatusBadge.Warning">
+        <item name="android:background">@drawable/bg_status_warning</item>
+        <item name="android:textColor">?attr/colorOnWarningContainer</item>
+    </style>
+
+    <style name="Widget.CampusFix.StatusBadge.Error">
+        <item name="android:background">@drawable/bg_status_error</item>
+        <item name="android:textColor">?attr/colorOnErrorContainer</item>
+    </style>
+</resources>
