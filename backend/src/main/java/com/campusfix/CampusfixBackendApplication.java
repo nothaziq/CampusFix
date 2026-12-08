@@ -4,10 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class CampusfixBakendApplication {
+public class CampusfixBackendApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(CampusfixBakendApplication.class, args);
+		SpringApplication.run(CampusfixBackendApplication.class, args);
 	}
-
 }
