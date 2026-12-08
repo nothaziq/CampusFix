@@ -41,4 +41,19 @@ This one project is graded by two courses.
 - No direct pushes to `main`. Use branches and pull requests (merge commit, not squash).
 - Commit prefixes: `feat:`, `fix:`, `test:`, `refactor:`, `docs:`.
 
-More sections (setup, run, dark mode rules, build badge) are added as the project grows.
+## Dark mode rules (Android)
+
+Dark mode follows the system setting. Colours switch automatically because every colour
+has a light value in `res/values/colors.xml` and a dark value in `res/values-night/colors.xml`.
+
+- Never write a hex colour in a layout, style or drawable. Use theme attributes only,
+  for example `?attr/colorSurface`, `?attr/colorOnSurface` or `?attr/colorOutlineVariant`.
+- Do not reference `@color/cf_...` directly from a layout. Go through the theme attribute.
+- Success and warning colours are custom attributes: `colorSuccessContainer`,
+  `colorOnSuccessContainer`, `colorWarningContainer` and `colorOnWarningContainer`.
+- Use the shared styles: `Widget.CampusFix.Card` and `Widget.CampusFix.StatusBadge.*`
+  (`Neutral`, `Info`, `Success`, `Warning`, `Error`).
+- Use the spacing and radius values in `res/values/dimens.xml` instead of raw numbers.
+- Every Android pull request shows one screenshot in light mode and one in dark mode.
+
+More sections (setup, run, build badge) are added as the project grows.
