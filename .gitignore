@@ -1,0 +1,26 @@
+*.iml
+android/.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# build output
+target/
+build/
+*.class
+# secrets and local config - never commit
+.env
+application-local.properties
+# runtime data
+backend/uploads/
+*.log
