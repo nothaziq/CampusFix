@@ -1,26 +1,27 @@
+# IDE files (each person has their own)
+.idea/
 *.iml
-android/.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
+
+# Gradle and Android build output
+.gradle/
+build/
+captures/
 .externalNativeBuild
 .cxx
 local.properties
 
-# build output
+# Maven and Java build output
 target/
-build/
 *.class
-# secrets and local config - never commit
+
+# Secrets and local config: never commit
 .env
 application-local.properties
-# runtime data
+google-services.json
+
+# Runtime data
 backend/uploads/
 *.log
+
+# OS files
+.DS_Store
