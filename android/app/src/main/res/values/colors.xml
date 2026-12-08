@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="cf_primary">#233B5D</color>
+    <color name="cf_on_primary">#FFFFFF</color>
+    <color name="cf_primary_container">#EBF1FF</color>
+    <color name="cf_on_primary_container">#183152</color>
+
+    <color name="cf_secondary">#54799D</color>
+    <color name="cf_on_secondary">#FFFFFF</color>
+    <color name="cf_secondary_container">#E8F2FF</color>
+    <color name="cf_on_secondary_container">#023353</color>
+
+    <color name="cf_background">#F7F8FA</color>
+    <color name="cf_on_background">#252A32</color>
+    <color name="cf_surface">#FFFFFF</color>
+    <color name="cf_on_surface">#252A32</color>
+    <color name="cf_surface_container_low">#F7F8FA</color>
+    <color name="cf_surface_container">#EEF0F9</color>
+    <color name="cf_surface_container_high">#E0E2EB</color>
+    <color name="cf_on_surface_variant">#575F6A</color>
+    <color name="cf_muted">#737B87</color>
+    <color name="cf_outline">#8E9199</color>
+    <color name="cf_outline_variant">#E0E2EB</color>
+
+    <color name="cf_success">#348568</color>
+    <color name="cf_on_success">#FFFFFF</color>
+    <color name="cf_success_container">#E8F5F0</color>
+    <color name="cf_on_success_container">#003828</color>
+
+    <color name="cf_warning">#B78332</color>
+    <color name="cf_on_warning">#FFFFFF</color>
+    <color name="cf_warning_container">#FFEEDC</color>
+    <color name="cf_on_warning_container">#452B00</color>
+
+    <color name="cf_error">#C45B5B</color>
+    <color name="cf_on_error">#FFFFFF</color>
+    <color name="cf_error_container">#FFEDEB</color>
+    <color name="cf_on_error_container">#611017</color>
 </resources>

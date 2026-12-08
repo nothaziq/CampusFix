@@ -1,8 +1,43 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme. Colours switch automatically between values/ and values-night/. -->
     <style name="Base.Theme.CampusFix" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/cf_primary</item>
+        <item name="colorOnPrimary">@color/cf_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cf_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cf_on_primary_container</item>
+
+        <item name="colorSecondary">@color/cf_secondary</item>
+        <item name="colorOnSecondary">@color/cf_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/cf_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cf_on_secondary_container</item>
+
+        <item name="android:colorBackground">@color/cf_background</item>
+        <item name="colorOnBackground">@color/cf_on_background</item>
+        <item name="colorSurface">@color/cf_surface</item>
+        <item name="colorOnSurface">@color/cf_on_surface</item>
+        <item name="colorSurfaceVariant">@color/cf_surface_container</item>
+        <item name="colorOnSurfaceVariant">@color/cf_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/cf_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/cf_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/cf_surface_container_high</item>
+        <item name="colorOutline">@color/cf_outline</item>
+        <item name="colorOutlineVariant">@color/cf_outline_variant</item>
+
+        <item name="colorError">@color/cf_error</item>
+        <item name="colorOnError">@color/cf_on_error</item>
+        <item name="colorErrorContainer">@color/cf_error_container</item>
+        <item name="colorOnErrorContainer">@color/cf_on_error_container</item>
+
+        <item name="colorSuccess">@color/cf_success</item>
+        <item name="colorOnSuccess">@color/cf_on_success</item>
+        <item name="colorSuccessContainer">@color/cf_success_container</item>
+        <item name="colorOnSuccessContainer">@color/cf_on_success_container</item>
+
+        <item name="colorWarning">@color/cf_warning</item>
+        <item name="colorOnWarning">@color/cf_on_warning</item>
+        <item name="colorWarningContainer">@color/cf_warning_container</item>
+        <item name="colorOnWarningContainer">@color/cf_on_warning_container</item>
     </style>
 
     <style name="Theme.CampusFix" parent="Base.Theme.CampusFix" />
