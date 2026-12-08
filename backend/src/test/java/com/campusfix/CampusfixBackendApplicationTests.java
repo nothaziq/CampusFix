@@ -1,13 +1,12 @@
-package com.examplecampusfix.campusfix_bakend;
+package com.campusfix;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class CampusfixBakendApplicationTests {
+class CampusfixBackendApplicationTests {
 
 	@Test
 	void contextLoads() {
 	}
-
 }
