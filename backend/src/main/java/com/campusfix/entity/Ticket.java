@@ -1,6 +1,7 @@
 package com.campusfix.entity;
 
 import com.campusfix.exception.InvalidStatusTransitionException;
+import com.campusfix.exception.ReopenWindowException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -98,6 +99,7 @@ public class Ticket {
         ALLOWED.put(TicketStatus.REJECTED, EnumSet.noneOf(TicketStatus.class));
     }
     protected Ticket() {
+
     }
 
     /** Creates a ticket in status REPORTED. The category is the student's hint. */
@@ -115,13 +117,65 @@ public class Ticket {
      *
      * @param newStatus the status to move to
      * @throws InvalidStatusTransitionException if the move is not allowed
+     * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
+     * @throws IllegalArgumentException if newStatus is null
      */
     public void changeStatus(TicketStatus newStatus) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("newStatus must not be null");
+        }
+        if (newStatus == TicketStatus.REOPENED && status != TicketStatus.RESOLVED) {
+            throw new ReopenWindowException(
+                    "Only a RESOLVED ticket can be reopened, but this one is " + status);
+        }
         if (!ALLOWED.get(status).contains(newStatus)) {
             throw new InvalidStatusTransitionException(
                     "Ticket cannot move from " + status + " to " + newStatus);
         }
+        if (newStatus == TicketStatus.RESOLVED
+                && (resolutionNote == null || resolutionNote.isBlank())) {
+            throw new IllegalArgumentException(
+                    "A resolution note is required to resolve a ticket");
+        }
         this.status = newStatus;
+        checkPostconditions(newStatus);
+    }
+
+    /**
+     * Verifies what must hold after a status change.
+     * Postcondition: the status equals the requested one.
+     * Invariant: a RESOLVED ticket always has a non-blank resolution note.
+     */
+    private void checkPostconditions(TicketStatus requested) {
+        if (status != requested) {
+            throw new IllegalStateException("Status was not updated to " + requested);
+        }
+        if (status == TicketStatus.RESOLVED
+                && (resolutionNote == null || resolutionNote.isBlank())) {
+            throw new IllegalStateException("A RESOLVED ticket must have a resolution note");
+        }
+    }
+
+    /**
+     * Resolves the ticket with a note describing the fix.
+     *
+     * @param note what was done; must not be blank
+     * @throws IllegalArgumentException if the note is null or blank
+     */
+    public void resolve(String note) {
+        if (note == null || note.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A resolution note is required to resolve a ticket");
+        }
+        String previous = this.resolutionNote;
+        this.resolutionNote = note.trim();
+        try {
+            changeStatus(TicketStatus.RESOLVED);
+        } catch (RuntimeException ex) {
+            this.resolutionNote = previous;
+            throw ex;
+        }
+        this.resolvedAt = LocalDateTime.now();
     }
 
     public void assignTo(Staff staff) {
