@@ -118,8 +118,12 @@ public class Ticket {
      * @param newStatus the status to move to
      * @throws InvalidStatusTransitionException if the move is not allowed
      * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
+     * @throws IllegalArgumentException if newStatus is null
      */
     public void changeStatus(TicketStatus newStatus) {
+        if (newStatus == null) {
+            throw new IllegalArgumentException("newStatus must not be null");
+        }
         if (newStatus == TicketStatus.REOPENED && status != TicketStatus.RESOLVED) {
             throw new ReopenWindowException(
                     "Only a RESOLVED ticket can be reopened, but this one is " + status);
@@ -134,6 +138,22 @@ public class Ticket {
                     "A resolution note is required to resolve a ticket");
         }
         this.status = newStatus;
+        checkPostconditions(newStatus);
+    }
+
+    /**
+     * Verifies what must hold after a status change.
+     * Postcondition: the status equals the requested one.
+     * Invariant: a RESOLVED ticket always has a non-blank resolution note.
+     */
+    private void checkPostconditions(TicketStatus requested) {
+        if (status != requested) {
+            throw new IllegalStateException("Status was not updated to " + requested);
+        }
+        if (status == TicketStatus.RESOLVED
+                && (resolutionNote == null || resolutionNote.isBlank())) {
+            throw new IllegalStateException("A RESOLVED ticket must have a resolution note");
+        }
     }
 
     /**
