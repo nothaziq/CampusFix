@@ -1,5 +1,6 @@
 package com.example.campusfix.ui.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
@@ -42,6 +43,8 @@ public class LoginActivity extends AppCompatActivity {
         Button buttonLogin = findViewById(R.id.buttonLogin);
 
         buttonLogin.setOnClickListener(view -> onLoginClicked());
+            findViewById(R.id.buttonRegister).setOnClickListener(view ->
+                    startActivity(new Intent(this, RegisterActivity.class)));
         editPassword.setOnEditorActionListener((view, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 onLoginClicked();

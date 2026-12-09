@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_title">Student Registration</string>
+    <string name="register_subtitle">Create your Example University student account to report and track campus maintenance issues.</string>
+    <string name="register_full_name_label">Full Name</string>
+    <string name="register_email_label">University Email</string>
+    <string name="register_email_helper">Must end with @example.edu</string>
+    <string name="register_student_id_label">Student ID</string>
+    <string name="register_password_label">Password</string>
+    <string name="register_password_helper">Minimum 8 characters</string>
+    <string name="register_confirm_label">Confirm Password</string>
+    <string name="register_button">Register</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_login_link">Login</string>
+    <string name="register_error_full_name">Enter your full name</string>
+    <string name="register_error_email_empty">Enter your university email</string>
+    <string name="register_error_email_university">Use your @example.edu university email</string>
+    <string name="register_error_student_id">Enter your student ID</string>
+    <string name="register_error_password_empty">Enter a password</string>
+    <string name="register_error_password_short">Use at least 8 characters</string>
+    <string name="register_error_password_mismatch">Passwords do not match</string>
+    <string name="register_valid_input_message">Input looks good. Registration is connected in the next step.</string>
+    <string name="login_new_student">New student at Example University?</string>
+    <string name="login_register_link">Register account</string>
+</resources>
