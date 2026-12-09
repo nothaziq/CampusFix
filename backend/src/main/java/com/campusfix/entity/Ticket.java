@@ -1,6 +1,7 @@
 package com.campusfix.entity;
 
 import com.campusfix.exception.InvalidStatusTransitionException;
+import com.campusfix.exception.ReopenWindowException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -117,6 +118,10 @@ public class Ticket {
      * @throws InvalidStatusTransitionException if the move is not allowed
      */
     public void changeStatus(TicketStatus newStatus) {
+        if (newStatus == TicketStatus.REOPENED && status != TicketStatus.RESOLVED) {
+            throw new ReopenWindowException(
+                    "Only a RESOLVED ticket can be reopened, but this one is " + status);
+        }
         if (!ALLOWED.get(status).contains(newStatus)) {
             throw new InvalidStatusTransitionException(
                     "Ticket cannot move from " + status + " to " + newStatus);
