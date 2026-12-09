@@ -47,4 +47,9 @@ public class UserFactoryTest {
         assertEquals(Role.ADMIN, user.getRole());
         assertEquals(1, ((Admin) user).getAdminLevel());
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void create_nullRole_throwsIllegalArgumentException() {
+        UserFactory.create(null, sampleData());
+    }
 }
