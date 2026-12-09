@@ -7,6 +7,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
 
 import com.example.campusfix.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -30,6 +31,30 @@ public class StudentHomeActivity extends AppCompatActivity {
         });
 
         BottomNavigationView bottomNavigation = findViewById(R.id.bottomNavigation);
-        bottomNavigation.setSelectedItemId(R.id.nav_home);
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            showFragment(fragmentFor(item.getItemId()));
+            return true;
+        });
+
+        if (savedInstanceState == null) {
+            bottomNavigation.setSelectedItemId(R.id.nav_home);
+        }
+    }
+
+    private Fragment fragmentFor(int itemId) {
+        if (itemId == R.id.nav_tickets) {
+            return new StudentTicketsFragment();
+        }
+        if (itemId == R.id.nav_profile) {
+            return new StudentProfileFragment();
+        }
+        return new StudentHomeFragment();
+    }
+
+    private void showFragment(Fragment fragment) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .commit();
     }
 }
