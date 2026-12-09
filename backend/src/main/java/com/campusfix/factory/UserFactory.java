@@ -18,11 +18,15 @@ public final class UserFactory {
     /**
      * Creates a user of the kind that matches the role.
      *
-     * @param role the role of the new user
+     * @param role the role of the new user, must not be null
      * @param data the values for the new user
      * @return a Student, Staff or Admin
+     * @throws IllegalArgumentException if the role is null
      */
     public static User create(Role role, NewUserData data) {
+        if (role == null) {
+            throw new IllegalArgumentException("Role must not be null");
+        }
         return switch (role) {
             case STUDENT -> new Student(data.fullName(), data.email(), data.passwordHash(),
                     data.studentId(), data.program(), data.semester());
