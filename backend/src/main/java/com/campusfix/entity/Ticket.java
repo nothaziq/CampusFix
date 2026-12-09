@@ -1,5 +1,6 @@
 package com.campusfix.entity;
 
+import com.campusfix.exception.InvalidStatusTransitionException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -15,7 +16,11 @@ import jakarta.persistence.OneToMany;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** The central issue record. Its status follows the ticket life cycle. */
 @Entity
@@ -76,6 +81,22 @@ public class Ticket {
     @JoinColumn(name = "ticket_id")
     private List<Attachment> attachments = new ArrayList<>();
 
+    private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
+            new EnumMap<>(TicketStatus.class);
+
+    static {
+        ALLOWED.put(TicketStatus.REPORTED,
+                EnumSet.of(TicketStatus.ASSIGNED, TicketStatus.UNDER_REVIEW));
+        ALLOWED.put(TicketStatus.UNDER_REVIEW,
+                EnumSet.of(TicketStatus.ASSIGNED, TicketStatus.REJECTED));
+        ALLOWED.put(TicketStatus.ASSIGNED, EnumSet.of(TicketStatus.IN_PROGRESS));
+        ALLOWED.put(TicketStatus.IN_PROGRESS, EnumSet.of(TicketStatus.RESOLVED));
+        ALLOWED.put(TicketStatus.RESOLVED,
+                EnumSet.of(TicketStatus.CLOSED, TicketStatus.REOPENED));
+        ALLOWED.put(TicketStatus.REOPENED, EnumSet.of(TicketStatus.IN_PROGRESS));
+        ALLOWED.put(TicketStatus.CLOSED, EnumSet.noneOf(TicketStatus.class));
+        ALLOWED.put(TicketStatus.REJECTED, EnumSet.noneOf(TicketStatus.class));
+    }
     protected Ticket() {
     }
 
@@ -89,8 +110,17 @@ public class Ticket {
         this.category = categoryHint;
     }
 
-    /** Sets the status. The transition rules are added in the next commits. */
+    /**
+     * Moves the ticket to a new status if the life-cycle rules allow it.
+     *
+     * @param newStatus the status to move to
+     * @throws InvalidStatusTransitionException if the move is not allowed
+     */
     public void changeStatus(TicketStatus newStatus) {
+        if (!ALLOWED.get(status).contains(newStatus)) {
+            throw new InvalidStatusTransitionException(
+                    "Ticket cannot move from " + status + " to " + newStatus);
+        }
         this.status = newStatus;
     }
 
