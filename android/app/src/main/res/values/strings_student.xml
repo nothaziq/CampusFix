@@ -7,4 +7,7 @@
     <string name="student_home_view_all">View All</string>
     <string name="student_home_empty_title">No tickets yet</string>
     <string name="student_home_empty_body">Issues you report will appear here.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_tickets">My Tickets</string>
+    <string name="nav_profile">Profile</string>
 </resources>
