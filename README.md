@@ -1,4 +1,5 @@
 # CampusFix
+[![Backend CI](https://github.com/nothaziq/CampusFix/actions/workflows/build.yml/badge.svg)](https://github.com/nothaziq/CampusFix/actions/workflows/build.yml)
 
 AI-assisted campus issue reporting and management. Students report problems
 (broken light, leaking tap, dead Wi-Fi) with a location and an optional photo.
