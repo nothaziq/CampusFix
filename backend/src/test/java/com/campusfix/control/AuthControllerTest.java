@@ -100,6 +100,17 @@ public class AuthControllerTest {
     }
 
     @Test
+    public void register_blankFullName_rejectsFullNameField() {
+        RegisterRequest request = new RegisterRequest(" ", "ayesha@example.edu",
+                "Str0ngPass", "242001", "BSSE", 5);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> auth.register(request));
+
+        assertEquals("fullName", ex.getField());
+    }
+
+    @Test
     public void login_correctPassword_returnsValidTokenWithRoleAndId() {
         storedStudent("Str0ngPass");
 

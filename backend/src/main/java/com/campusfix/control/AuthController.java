@@ -51,6 +51,8 @@ public class AuthController {
      * @throws ValidationException if the email or password is not acceptable
      */
     public RegisteredUser register(RegisterRequest request) {
+        requireText("fullName", request.fullName(), "Full name is required");
+        requireText("studentId", request.studentId(), "Student ID is required");
         String email = normalize(request.email());
         if (!email.endsWith(UNIVERSITY_DOMAIN)) {
             throw new ValidationException("email", "Use your " + UNIVERSITY_DOMAIN
@@ -93,7 +95,11 @@ public class AuthController {
         return new LoginResponse(token, tokenExpiryMinutes * SECONDS_PER_MINUTE,
                 user.getUserId(), user.getFullName(), user.getRole().name());
     }
-
+    private void requireText(String field, String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException(field, message);
+        }
+    }
     private String normalize(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
