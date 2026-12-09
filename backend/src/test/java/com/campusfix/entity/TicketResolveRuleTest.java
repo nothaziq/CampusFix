@@ -1,6 +1,8 @@
 package com.campusfix.entity;
 
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 public class TicketResolveRuleTest {
 
@@ -20,5 +22,23 @@ public class TicketResolveRuleTest {
         Ticket ticket = inProgressTicket();
 
         ticket.changeStatus(TicketStatus.RESOLVED);
+    }
+
+    @Test
+    public void resolveWithNoteSetsStatusNoteAndTime() {
+        Ticket ticket = inProgressTicket();
+
+        ticket.resolve("Replaced the washer");
+
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+        assertEquals("Replaced the washer", ticket.getResolutionNote());
+        assertNotNull(ticket.getResolvedAt());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void blankNoteIsRejected() {
+        Ticket ticket = inProgressTicket();
+
+        ticket.resolve("   ");
     }
 }

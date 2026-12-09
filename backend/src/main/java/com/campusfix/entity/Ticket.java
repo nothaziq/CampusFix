@@ -99,6 +99,7 @@ public class Ticket {
         ALLOWED.put(TicketStatus.REJECTED, EnumSet.noneOf(TicketStatus.class));
     }
     protected Ticket() {
+
     }
 
     /** Creates a ticket in status REPORTED. The category is the student's hint. */
@@ -116,6 +117,7 @@ public class Ticket {
      *
      * @param newStatus the status to move to
      * @throws InvalidStatusTransitionException if the move is not allowed
+     * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
      */
     public void changeStatus(TicketStatus newStatus) {
         if (newStatus == TicketStatus.REOPENED && status != TicketStatus.RESOLVED) {
@@ -126,7 +128,34 @@ public class Ticket {
             throw new InvalidStatusTransitionException(
                     "Ticket cannot move from " + status + " to " + newStatus);
         }
+        if (newStatus == TicketStatus.RESOLVED
+                && (resolutionNote == null || resolutionNote.isBlank())) {
+            throw new IllegalArgumentException(
+                    "A resolution note is required to resolve a ticket");
+        }
         this.status = newStatus;
+    }
+
+    /**
+     * Resolves the ticket with a note describing the fix.
+     *
+     * @param note what was done; must not be blank
+     * @throws IllegalArgumentException if the note is null or blank
+     */
+    public void resolve(String note) {
+        if (note == null || note.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A resolution note is required to resolve a ticket");
+        }
+        String previous = this.resolutionNote;
+        this.resolutionNote = note.trim();
+        try {
+            changeStatus(TicketStatus.RESOLVED);
+        } catch (RuntimeException ex) {
+            this.resolutionNote = previous;
+            throw ex;
+        }
+        this.resolvedAt = LocalDateTime.now();
     }
 
     public void assignTo(Staff staff) {

@@ -19,7 +19,7 @@ public class TicketReopenRuleTest {
         Ticket ticket = newTicket();
         ticket.changeStatus(TicketStatus.ASSIGNED);
         ticket.changeStatus(TicketStatus.IN_PROGRESS);
-        ticket.changeStatus(TicketStatus.RESOLVED);
+        ticket.resolve("Replaced washer");
         return ticket;
     }
 
