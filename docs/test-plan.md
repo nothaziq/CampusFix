@@ -11,6 +11,21 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | # | Behaviour | test: commit | feat: commit | Owner |
 |---|---|---|---|---|
 | 1 | Health endpoint returns UP | test: add failing test for health status response | feat: add health endpoint returning status UP | Shozab |
+| 2 | UserFactory creates the right user by role | test: add failing test for creating user by role | feat: add UserFactory to create users by role | Hareem |
+| 3 | UserFactory rejects an unknown role | test: add failing test for unknown role | feat: reject unknown roles in UserFactory | Hareem |
+| 4 | Ticket rejects an invalid status transition | test: add failing test for invalid ticket status transition | feat: enforce ticket status transition rules | Haziq |
+| 5 | Only a RESOLVED ticket can be reopened | test: add failing test for reopen only while resolved | feat: restrict reopen to resolved tickets | Haziq |
+| 6 | Resolving needs a resolution note | test: add failing test for resolve requires note | feat: require resolution note when resolving | Haziq |
+| 7 | changeStatus rejects a null status | test: add failing test for changeStatus null precondition | feat: add preconditions and postconditions to Ticket.changeStatus | Haziq |
+| 8 | Passwords are stored as BCrypt hashes | test: add failing test for password hashing | feat: add BCrypt password hashing | Haziq |
+| 9 | Register accepts a request without a semester | test: expect register to accept a missing semester | fix: accept register requests without a semester | Haziq |
+| 10 | Routing picks the least-loaded available staff | test: add failing test for least-loaded staff selection | feat: select least-loaded available staff | Shozab |
+| 11 | Routing maps a category to a department | test: add failing test for department by category | feat: map category to department | Shozab |
+| 12 | Rejecting a ticket needs a reason | test: add failing test for reject requires reason | feat: add AdminController assign and reject | Shozab |
+| 13 | A new ticket is saved with status REPORTED | test: add failing test for creating a ticket with status REPORTED | feat: add TicketController.submitTicket saving a REPORTED ticket | Haziq |
+| 14 | Ticket list depends on role and status filter | test: add failing tests for role-based ticket list with status filter | feat: list tickets by role with an optional status filter | Haziq |
+| 15 | Another student cannot open a ticket | test: add failing test for ticket access by another student | feat: forbid access to tickets of other students | Haziq |
+| 16 | Every status change is recorded in the history | test: add failing test for ticket status history | feat: add status timeline to ticket detail | Haziq |
 
 ## Equivalence partitions and boundaries
 
