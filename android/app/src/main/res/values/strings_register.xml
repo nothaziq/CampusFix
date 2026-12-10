@@ -22,4 +22,8 @@
     <string name="register_valid_input_message">Input looks good. Registration is connected in the next step.</string>
     <string name="login_new_student">New student at Example University?</string>
     <string name="login_register_link">Register account</string>
+    <string name="register_creating">Creating account…</string>
+    <string name="register_success">Account created. Please log in.</string>
+    <string name="register_error_network">Cannot reach the server. Check that the backend is running and try again.</string>
+    <string name="register_error_generic">Registration failed. Please try again.</string>
 </resources>

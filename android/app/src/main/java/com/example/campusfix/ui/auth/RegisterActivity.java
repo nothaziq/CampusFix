@@ -1,7 +1,9 @@
 package com.example.campusfix.ui.auth;
 
 import android.os.Bundle;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.StringRes;
@@ -12,10 +14,22 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
+import com.example.campusfix.data.model.RegisterRequest;
+import com.example.campusfix.data.model.RegisteredUser;
+import com.example.campusfix.data.network.ApiClient;
+import com.example.campusfix.data.network.ApiError;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-/** Registration screen for new students. Checks the input before anything is sent. */
+import java.io.IOException;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/** Registration screen for new students. Checks the input, then registers through the backend. */
 public class RegisterActivity extends AppCompatActivity {
 
     private static final int NO_ERROR = 0;
@@ -30,6 +44,7 @@ public class RegisterActivity extends AppCompatActivity {
     private TextInputEditText editStudentId;
     private TextInputEditText editPassword;
     private TextInputEditText editConfirmPassword;
+    private Button buttonRegister;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,8 +68,9 @@ public class RegisterActivity extends AppCompatActivity {
         editStudentId = findViewById(R.id.editStudentId);
         editPassword = findViewById(R.id.editPassword);
         editConfirmPassword = findViewById(R.id.editConfirmPassword);
+        buttonRegister = findViewById(R.id.buttonRegister);
 
-        findViewById(R.id.buttonRegister).setOnClickListener(view -> onRegisterClicked());
+        buttonRegister.setOnClickListener(view -> onRegisterClicked());
         findViewById(R.id.buttonBackToLogin).setOnClickListener(view -> finish());
         editConfirmPassword.setOnEditorActionListener((view, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -84,9 +100,79 @@ public class RegisterActivity extends AppCompatActivity {
                 ? NO_ERROR : R.string.register_error_password_mismatch);
 
         if (allOk) {
-            Toast.makeText(this, R.string.register_valid_input_message,
-                    Toast.LENGTH_SHORT).show();
+            register(new RegisterRequest(fullName, email, password, studentId, "", 0));
         }
+    }
+
+    private void register(RegisterRequest request) {
+        setLoading(true);
+        ApiClient.auth(this).register(request).enqueue(new Callback<RegisteredUser>() {
+            @Override
+            public void onResponse(Call<RegisteredUser> call, Response<RegisteredUser> response) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setLoading(false);
+                if (response.isSuccessful()) {
+                    Toast.makeText(RegisterActivity.this, R.string.register_success,
+                            Toast.LENGTH_LONG).show();
+                    finish();
+                } else {
+                    showServerError(readErrorBody(response));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<RegisteredUser> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setLoading(false);
+                showMessage(getString(R.string.register_error_network));
+            }
+        });
+    }
+
+    /** Puts the server's field messages under the matching fields, or shows one message. */
+    private void showServerError(String rawBody) {
+        Map<String, String> fieldErrors = ApiError.fieldErrorsFrom(rawBody);
+        boolean shown = false;
+        shown |= showServerFieldError(layoutFullName, fieldErrors.get("fullName"));
+        shown |= showServerFieldError(layoutEmail, fieldErrors.get("email"));
+        shown |= showServerFieldError(layoutStudentId, fieldErrors.get("studentId"));
+        shown |= showServerFieldError(layoutPassword, fieldErrors.get("password"));
+        if (!shown) {
+            showMessage(ApiError.messageFrom(rawBody, getString(R.string.register_error_generic)));
+        }
+    }
+
+    private boolean showServerFieldError(TextInputLayout layout, String message) {
+        if (message == null) {
+            return false;
+        }
+        layout.setError(message);
+        return true;
+    }
+
+    private String readErrorBody(Response<RegisteredUser> response) {
+        if (response.errorBody() == null) {
+            return null;
+        }
+        try {
+            return response.errorBody().string();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private void setLoading(boolean loading) {
+        buttonRegister.setEnabled(!loading);
+        buttonRegister.setText(loading ? R.string.register_creating : R.string.register_button);
+    }
+
+    private void showMessage(String message) {
+        View root = findViewById(R.id.main);
+        Snackbar.make(root, message, Snackbar.LENGTH_LONG).show();
     }
 
     @StringRes
