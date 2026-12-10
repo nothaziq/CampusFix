@@ -1,0 +1,179 @@
+package com.campusfix.control;
+
+import com.campusfix.dto.LocationInfo;
+import com.campusfix.dto.SubmitTicketRequest;
+import com.campusfix.dto.TicketCreated;
+import com.campusfix.dto.TicketDetail;
+import com.campusfix.dto.TicketSummary;
+import com.campusfix.dto.TimelineEntry;
+import com.campusfix.dto.UserRef;
+import com.campusfix.entity.Location;
+import com.campusfix.entity.Student;
+import com.campusfix.entity.Ticket;
+import com.campusfix.entity.TicketStatus;
+import com.campusfix.entity.User;
+import com.campusfix.exception.InvalidCredentialsException;
+import com.campusfix.exception.NotFoundException;
+import com.campusfix.repository.TicketRepository;
+import com.campusfix.repository.UserRepository;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Objects;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Creates tickets for students and lists and shows them for every role. */
+@Service
+public class TicketController {
+
+    private static final Logger LOG = LoggerFactory.getLogger(TicketController.class);
+    private static final String DISPLAY_ID_PREFIX = "CF-";
+
+    private final TicketRepository tickets;
+    private final UserRepository users;
+
+    public TicketController(TicketRepository tickets, UserRepository users) {
+        this.tickets = tickets;
+        this.users = users;
+    }
+
+    /**
+     * Saves a new ticket in status REPORTED. The ticket is stored before anything else
+     * happens to it, so a later failure (for example in the AI step) cannot lose it.
+     *
+     * @param reporterId the id of the signed-in student, taken from the token
+     * @param request what the student filled in
+     * @return the id, display id and status of the new ticket
+     * @throws InvalidCredentialsException if the token's user no longer exists
+     * @throws AccessDeniedException if the user is not a student
+     */
+    public TicketCreated submitTicket(Long reporterId, SubmitTicketRequest request) {
+        User user = requireUser(reporterId);
+        if (!(user instanceof Student reporter)) {
+            throw new AccessDeniedException("Only students can report issues");
+        }
+        Location location = new Location(request.building(), request.floor(), request.room());
+        Ticket ticket = new Ticket(reporter, request.title(), request.description(),
+                location, request.category());
+
+        Ticket saved = tickets.save(ticket);
+        LOG.info("Ticket {} reported by student {}", saved.getTicketId(), reporterId);
+        return new TicketCreated(saved.getTicketId(),
+                DISPLAY_ID_PREFIX + saved.getTicketId(), saved.getStatus().name());
+    }
+
+    /**
+     * Lists the tickets the caller may see: a student's own, a staff member's assigned
+     * ones, or every ticket for an admin.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param statusFilter keep only tickets in this status; null keeps all
+     * @return the matching tickets as list rows
+     * @throws InvalidCredentialsException if the token's user no longer exists
+     */
+    public List<TicketSummary> listTickets(Long userId, TicketStatus statusFilter) {
+        User user = requireUser(userId);
+        List<Ticket> visible = switch (user.getRole()) {
+            case STUDENT -> tickets.findByReporterUserId(userId);
+            case STAFF -> tickets.findByAssigneeUserId(userId);
+            case ADMIN -> tickets.findAll();
+        };
+        return visible.stream()
+                .filter(ticket -> statusFilter == null || ticket.getStatus() == statusFilter)
+                .map(TicketController::toSummary)
+                .toList();
+    }
+
+    /**
+     * Shows one ticket to someone who is allowed to see it: the student who reported it,
+     * the staff member it is assigned to, or an admin.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to show
+     * @return the full ticket detail
+     * @throws InvalidCredentialsException if the token's user no longer exists
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller may not see this ticket
+     * @Transactional(readOnly = true)
+     */
+    public TicketDetail getTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        if (!canView(user, ticket)) {
+            throw new AccessDeniedException("You are not allowed to view this ticket");
+        }
+        return toDetail(ticket);
+    }
+
+    private static boolean canView(User user, Ticket ticket) {
+        return switch (user.getRole()) {
+            case ADMIN -> true;
+            case STUDENT -> Objects.equals(ticket.getReporter().getUserId(), user.getUserId());
+            case STAFF -> ticket.getAssignee() != null
+                    && Objects.equals(ticket.getAssignee().getUserId(), user.getUserId());
+        };
+    }
+
+    private User requireUser(Long userId) {
+        return users.findById(userId)
+                .orElseThrow(() -> new InvalidCredentialsException("Unknown user"));
+    }
+
+    private static TicketSummary toSummary(Ticket ticket) {
+        return new TicketSummary(
+                ticket.getTicketId(),
+                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                ticket.getTitle(),
+                ticket.getStatus().name(),
+                nameOf(ticket.getCategory()),
+                nameOf(ticket.getPriority()),
+                toLocationInfo(ticket.getLocation()),
+                toIso(ticket.getCreatedAt()));
+    }
+
+    private static TicketDetail toDetail(Ticket ticket) {
+        return new TicketDetail(
+                ticket.getTicketId(),
+                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                ticket.getTitle(),
+                ticket.getDescription(),
+                ticket.getStatus().name(),
+                nameOf(ticket.getCategory()),
+                nameOf(ticket.getPriority()),
+                toLocationInfo(ticket.getLocation()),
+                toIso(ticket.getCreatedAt()),
+                toIso(ticket.getResolvedAt()),
+                ticket.getRating(),
+                ticket.getResolutionNote(),
+                ticket.getRejectionReason(),
+                toUserRef(ticket.getReporter()),
+                toUserRef(ticket.getAssignee()),
+                ticket.getHistory().stream()
+                        .map(change -> new TimelineEntry(change.getStatus().name(),
+                                toIso(change.getChangedAt())))
+                        .toList());
+    }
+
+    private static LocationInfo toLocationInfo(Location where) {
+        return where == null ? null
+                : new LocationInfo(where.getBuilding(), where.getFloor(), where.getRoom());
+    }
+
+    private static UserRef toUserRef(User user) {
+        return user == null ? null : new UserRef(user.getUserId(), user.getFullName());
+    }
+
+    private static String nameOf(Enum<?> value) {
+        return value == null ? null : value.name();
+    }
+
+    private static String toIso(LocalDateTime time) {
+        return time == null ? null
+                : time.atZone(ZoneId.systemDefault()).toInstant().toString();
+    }
+}
