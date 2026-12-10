@@ -177,6 +177,20 @@ public class Ticket {
         }
         this.resolvedAt = LocalDateTime.now();
     }
+    /**
+     * Rejects the ticket with a reason.
+     *
+     * @param reason why the ticket is rejected; must not be blank
+     * @throws IllegalArgumentException if the reason is null or blank
+     * @throws InvalidStatusTransitionException if the ticket is not UNDER_REVIEW
+     */
+    public void reject(String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("A rejection reason is required");
+        }
+        changeStatus(TicketStatus.REJECTED);
+        this.rejectionReason = reason.trim();
+    }
 
     public void assignTo(Staff staff) {
         this.assignee = staff;
