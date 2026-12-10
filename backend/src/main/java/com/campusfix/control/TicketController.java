@@ -3,23 +3,28 @@ package com.campusfix.control;
 import com.campusfix.dto.LocationInfo;
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
+import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
+import com.campusfix.dto.UserRef;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
 import com.campusfix.exception.InvalidCredentialsException;
+import com.campusfix.exception.NotFoundException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
-/** Creates tickets for students and lists them for every role. */
+/** Creates tickets for students and lists and shows them for every role. */
 @Service
 public class TicketController {
 
@@ -81,23 +86,87 @@ public class TicketController {
                 .toList();
     }
 
+    /**
+     * Shows one ticket to someone who is allowed to see it: the student who reported it,
+     * the staff member it is assigned to, or an admin.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to show
+     * @return the full ticket detail
+     * @throws InvalidCredentialsException if the token's user no longer exists
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller may not see this ticket
+     */
+    public TicketDetail getTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        if (!canView(user, ticket)) {
+            throw new AccessDeniedException("You are not allowed to view this ticket");
+        }
+        return toDetail(ticket);
+    }
+
+    private static boolean canView(User user, Ticket ticket) {
+        return switch (user.getRole()) {
+            case ADMIN -> true;
+            case STUDENT -> Objects.equals(ticket.getReporter().getUserId(), user.getUserId());
+            case STAFF -> ticket.getAssignee() != null
+                    && Objects.equals(ticket.getAssignee().getUserId(), user.getUserId());
+        };
+    }
+
     private User requireUser(Long userId) {
         return users.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Unknown user"));
     }
 
     private static TicketSummary toSummary(Ticket ticket) {
-        Location where = ticket.getLocation();
-        LocationInfo location = where == null ? null
-                : new LocationInfo(where.getBuilding(), where.getFloor(), where.getRoom());
         return new TicketSummary(
                 ticket.getTicketId(),
                 DISPLAY_ID_PREFIX + ticket.getTicketId(),
                 ticket.getTitle(),
                 ticket.getStatus().name(),
-                ticket.getCategory() == null ? null : ticket.getCategory().name(),
-                ticket.getPriority() == null ? null : ticket.getPriority().name(),
-                location,
-                ticket.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant().toString());
+                nameOf(ticket.getCategory()),
+                nameOf(ticket.getPriority()),
+                toLocationInfo(ticket.getLocation()),
+                toIso(ticket.getCreatedAt()));
+    }
+
+    private static TicketDetail toDetail(Ticket ticket) {
+        return new TicketDetail(
+                ticket.getTicketId(),
+                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                ticket.getTitle(),
+                ticket.getDescription(),
+                ticket.getStatus().name(),
+                nameOf(ticket.getCategory()),
+                nameOf(ticket.getPriority()),
+                toLocationInfo(ticket.getLocation()),
+                toIso(ticket.getCreatedAt()),
+                toIso(ticket.getResolvedAt()),
+                ticket.getRating(),
+                ticket.getResolutionNote(),
+                ticket.getRejectionReason(),
+                toUserRef(ticket.getReporter()),
+                toUserRef(ticket.getAssignee()));
+    }
+
+    private static LocationInfo toLocationInfo(Location where) {
+        return where == null ? null
+                : new LocationInfo(where.getBuilding(), where.getFloor(), where.getRoom());
+    }
+
+    private static UserRef toUserRef(User user) {
+        return user == null ? null : new UserRef(user.getUserId(), user.getFullName());
+    }
+
+    private static String nameOf(Enum<?> value) {
+        return value == null ? null : value.name();
+    }
+
+    private static String toIso(LocalDateTime time) {
+        return time == null ? null
+                : time.atZone(ZoneId.systemDefault()).toInstant().toString();
     }
 }
