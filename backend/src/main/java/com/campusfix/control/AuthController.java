@@ -68,7 +68,7 @@ public class AuthController {
         }
         NewUserData data = new NewUserData(request.fullName(), email,
                 passwordHasher.hash(password), request.studentId(), request.program(),
-                request.semester(), null, null, 0);
+                request.semester() == null ? 0 : request.semester(), null, null, 0);
         User saved = users.save(UserFactory.create(Role.STUDENT, data));
         LOG.info("Registered student {}", saved.getUserId());
         return new RegisteredUser(saved.getUserId(), saved.getEmail(), saved.getRole().name());

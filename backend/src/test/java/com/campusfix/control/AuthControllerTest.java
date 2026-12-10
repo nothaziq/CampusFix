@@ -74,6 +74,18 @@ public class AuthControllerTest {
     }
 
     @Test
+    public void register_missingSemester_defaultsToZero() {
+        when(users.existsByEmail("ayesha@example.edu")).thenReturn(false);
+        when(users.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
+        RegisterRequest noSemester = new RegisterRequest(
+                "Ayesha Khan", "ayesha@example.edu", "Str0ngPass", "242001", null, null);
+
+        RegisteredUser result = auth.register(noSemester);
+
+        assertEquals("STUDENT", result.role());
+    }
+
+    @Test
     public void register_nonUniversityEmail_rejectsEmailField() {
         ValidationException ex = assertThrows(ValidationException.class,
                 () -> auth.register(registerRequest("ayesha@gmail.com", "Str0ngPass")));
