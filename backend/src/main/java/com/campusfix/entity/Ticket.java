@@ -120,7 +120,7 @@ public class Ticket {
      * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
      * @throws IllegalArgumentException if newStatus is null
      */
-    public void changeStatus(TicketStatus newStatus) {
+    public synchronized void changeStatus(TicketStatus newStatus) {
         if (newStatus == null) {
             throw new IllegalArgumentException("newStatus must not be null");
         }
@@ -162,7 +162,7 @@ public class Ticket {
      * @param note what was done; must not be blank
      * @throws IllegalArgumentException if the note is null or blank
      */
-    public void resolve(String note) {
+    public synchronized void resolve(String note) {
         if (note == null || note.isBlank()) {
             throw new IllegalArgumentException(
                     "A resolution note is required to resolve a ticket");
@@ -184,7 +184,7 @@ public class Ticket {
      * @throws IllegalArgumentException if the reason is null or blank
      * @throws InvalidStatusTransitionException if the ticket is not UNDER_REVIEW
      */
-    public void reject(String reason) {
+    public synchronized void reject(String reason) {
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("A rejection reason is required");
         }
@@ -207,7 +207,7 @@ public class Ticket {
     public Long getTicketId() { return ticketId; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
-    public TicketStatus getStatus() { return status; }
+    public synchronized TicketStatus getStatus() { return status; }
     public Priority getPriority() { return priority; }
     public void setPriority(Priority priority) { this.priority = priority; }
     public Category getCategory() { return category; }

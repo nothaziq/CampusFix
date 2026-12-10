@@ -25,11 +25,16 @@ public class AutoCloseScheduler {
     public int closeExpired(Collection<Ticket> tickets, LocalDateTime now) {
         int closed = 0;
         for (Ticket ticket : tickets) {
-            if (isExpired(ticket, now)) {
-                ticket.changeStatus(TicketStatus.CLOSED);
-                closed++;
+            synchronized (ticket) {
+                if (isExpired(ticket, now)) {
+                    ticket.changeStatus(TicketStatus.CLOSED);
+                    closed++;
+                }
             }
         }
+        log.info("Auto-close checked {} tickets, closed {}", tickets.size(), closed);
+        return closed;
+    }
         log.info("Auto-close checked {} tickets, closed {}", tickets.size(), closed);
         return closed;
     }

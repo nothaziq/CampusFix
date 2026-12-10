@@ -9,6 +9,12 @@ import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import java.util.List;
 import org.junit.Test;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class AutoCloseSchedulerTest {
 
@@ -59,5 +65,31 @@ public class AutoCloseSchedulerTest {
 
         assertEquals(0, closed);
         assertEquals(TicketStatus.REPORTED, ticket.getStatus());
+    }
+    @Test
+    public void concurrentRunsCloseTheTicketExactlyOnce() throws Exception {
+        Ticket ticket = resolvedTicket();
+        LocalDateTime later = ticket.getResolvedAt().plusHours(73);
+        AutoCloseScheduler scheduler = new AutoCloseScheduler();
+        int threads = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Integer>> results = new ArrayList<>();
+        for (int i = 0; i < threads; i++) {
+            results.add(pool.submit(() -> {
+                start.await();
+                return scheduler.closeExpired(List.of(ticket), later);
+            }));
+        }
+        start.countDown();
+
+        int total = 0;
+        for (Future<Integer> result : results) {
+            total += result.get();
+        }
+        pool.shutdown();
+
+        assertEquals(1, total);
+        assertEquals(TicketStatus.CLOSED, ticket.getStatus());
     }
 }
