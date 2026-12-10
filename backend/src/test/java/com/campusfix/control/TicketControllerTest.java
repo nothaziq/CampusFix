@@ -4,21 +4,25 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
+import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.factory.NewUserData;
+import com.campusfix.entity.User;
 import com.campusfix.factory.UserFactory;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
 import java.util.Optional;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -66,5 +70,69 @@ public class TicketControllerTest {
         assertEquals(1024L, result.id().longValue());
         assertEquals("CF-1024", result.displayId());
         assertEquals("REPORTED", result.status());
+    }
+
+    private Ticket ticketOf(long id, Student reporter) {
+        Ticket ticket = new Ticket(reporter, "Ticket " + id, "Details",
+                new com.campusfix.entity.Location("Block A", "2", "204"), Category.PLUMBING);
+        ReflectionTestUtils.setField(ticket, "ticketId", id);
+        return ticket;
+    }
+
+    private User userWithRole(Role role, long id, String email) {
+        NewUserData data = new NewUserData("Test User", email, "hash",
+                "242009", "BSSE", 5, "E-100", "Plumbing", 1);
+        User user = UserFactory.create(role, data);
+        ReflectionTestUtils.setField(user, "userId", id);
+        when(users.findById(id)).thenReturn(Optional.of(user));
+        return user;
+    }
+
+    @Test
+    public void listTickets_student_returnsOnlyOwnTickets() {
+        when(tickets.findByReporterUserId(STUDENT_ID))
+                .thenReturn(List.of(ticketOf(1, student), ticketOf(2, student)));
+
+        List<TicketSummary> result = controller.listTickets(STUDENT_ID, null);
+
+        assertEquals(2, result.size());
+        assertEquals(1L, result.get(0).id().longValue());
+        verify(tickets, never()).findAll();
+    }
+
+    @Test
+    public void listTickets_staff_returnsOnlyAssignedTickets() {
+        userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        when(tickets.findByAssigneeUserId(20L)).thenReturn(List.of(ticketOf(3, student)));
+
+        List<TicketSummary> result = controller.listTickets(20L, null);
+
+        assertEquals(1, result.size());
+        assertEquals(3L, result.get(0).id().longValue());
+        verify(tickets, never()).findAll();
+    }
+
+    @Test
+    public void listTickets_admin_returnsAllTickets() {
+        userWithRole(Role.ADMIN, 30L, "admin@example.edu");
+        when(tickets.findAll()).thenReturn(List.of(ticketOf(4, student), ticketOf(5, student)));
+
+        List<TicketSummary> result = controller.listTickets(30L, null);
+
+        assertEquals(2, result.size());
+    }
+
+    @Test
+    public void listTickets_withStatusFilter_keepsOnlyMatchingTickets() {
+        Ticket assigned = ticketOf(6, student);
+        assigned.changeStatus(TicketStatus.ASSIGNED);
+        Ticket reported = ticketOf(7, student);
+        when(tickets.findByReporterUserId(STUDENT_ID)).thenReturn(List.of(assigned, reported));
+
+        List<TicketSummary> result = controller.listTickets(STUDENT_ID, TicketStatus.ASSIGNED);
+
+        assertEquals(1, result.size());
+        assertEquals(6L, result.get(0).id().longValue());
+        assertEquals("ASSIGNED", result.get(0).status());
     }
 }
