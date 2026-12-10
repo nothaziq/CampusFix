@@ -4,6 +4,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Reads the error body the backend sends, for example {"status":401,"message":"..."}. */
 public final class ApiError {
 
@@ -35,5 +38,37 @@ public final class ApiError {
         } catch (JsonParseException e) {
             return fallback;
         }
+    }
+
+    /**
+     * Pulls the per-field messages out of a 400 body, for example
+     * {"fieldErrors":{"email":"This email is already registered"}}.
+     *
+     * @param json the raw error body, may be null or not JSON
+     * @return field name to message; empty when there are none
+     */
+    public static Map<String, String> fieldErrorsFrom(String json) {
+        Map<String, String> result = new HashMap<>();
+        if (json == null || json.trim().isEmpty()) {
+            return result;
+        }
+        try {
+            JsonElement root = JsonParser.parseString(json);
+            if (!root.isJsonObject()) {
+                return result;
+            }
+            JsonElement errors = root.getAsJsonObject().get("fieldErrors");
+            if (errors == null || !errors.isJsonObject()) {
+                return result;
+            }
+            for (Map.Entry<String, JsonElement> entry : errors.getAsJsonObject().entrySet()) {
+                if (entry.getValue().isJsonPrimitive()) {
+                    result.put(entry.getKey(), entry.getValue().getAsString());
+                }
+            }
+        } catch (JsonParseException e) {
+            return new HashMap<>();
+        }
+        return result;
     }
 }
