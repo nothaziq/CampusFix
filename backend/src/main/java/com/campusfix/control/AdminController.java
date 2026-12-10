@@ -19,8 +19,22 @@ public class AdminController {
     }
 
     /** Rejects a ticket from the review queue with a reason. */
+    /**
+     * Rejects a ticket from the review queue.
+     *
+     * <p>Precondition: ticket is not null and is UNDER_REVIEW; reason is not blank.
+     * <p>Postcondition: ticket status is REJECTED and the reason is stored on it.
+     *
+     * @throws IllegalArgumentException if the ticket is null or the reason is blank
+     */
     public void rejectTicket(Ticket ticket, String reason) {
+        if (ticket == null) {
+            throw new IllegalArgumentException("Ticket is required");
+        }
         ticket.reject(reason);
+        if (ticket.getStatus() != TicketStatus.REJECTED) {
+            throw new IllegalStateException("Postcondition failed: ticket is not REJECTED");
+        }
         log.info("Ticket rejected by admin");
     }
 }
