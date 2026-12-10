@@ -1,5 +1,7 @@
 package com.campusfix.control;
 
+import com.campusfix.entity.Category;
+import java.util.List;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -26,6 +28,16 @@ public class RoutingControllerTest {
         RoutingController routing = new RoutingController(s -> 0);
 
         assertTrue(routing.selectLeastLoadedStaff(plumbing).isEmpty());
+    }
+    @Test
+    public void mapsCategoryToDepartmentByName() {
+        Department electrical = department("Electrical");
+        Department plumbing = department("Plumbing");
+        RoutingController routing = new RoutingController(s -> 0);
+
+        assertSame(plumbing,
+                routing.findDepartment(Category.PLUMBING, List.of(electrical, plumbing)).orElseThrow());
+        assertTrue(routing.findDepartment(Category.SECURITY, List.of(electrical, plumbing)).isEmpty());
     }
 
     private static Staff staff(String name, boolean available) {
