@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Sign in to CampusFix</string>
+    <string name="login_subtitle">Example University Facilities &amp; Maintenance Portal</string>
+    <string name="login_email_label">University Email</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_button">Login</string>
+    <string name="login_error_email_empty">Enter your university email</string>
+    <string name="login_error_email_invalid">Enter a valid email address</string>
+    <string name="login_error_password_empty">Enter your password</string>
+    <string name="login_valid_input_message">Input looks good. Sign in is connected in the next step.</string>
+    <string name="login_signing_in">Signing in…</string>
+    <string name="login_error_network">Cannot reach the server. Check that the backend is running and try again.</string>
+    <string name="login_error_generic">Sign in failed. Please try again.</string>
+    <string name="login_error_role_unsupported">The staff and admin apps are not available yet. Please use a student account.</string>
+</resources>
