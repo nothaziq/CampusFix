@@ -4,6 +4,8 @@ import com.campusfix.exception.InvalidStatusTransitionException;
 import com.campusfix.exception.ReopenWindowException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,6 +85,12 @@ public class Ticket {
     @JoinColumn(name = "ticket_id")
     private List<Attachment> attachments = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "ticket_status_history",
+            joinColumns = @JoinColumn(name = "ticket_id"))
+    @OrderColumn(name = "position")
+    private List<StatusChange> history = new ArrayList<>();
+
     private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
             new EnumMap<>(TicketStatus.class);
 
@@ -110,6 +119,7 @@ public class Ticket {
         this.description = description;
         this.location = location;
         this.category = categoryHint;
+        this.history.add(new StatusChange(this.status, LocalDateTime.now()));
     }
 
     /**
@@ -139,6 +149,7 @@ public class Ticket {
         }
         this.status = newStatus;
         checkPostconditions(newStatus);
+        history.add(new StatusChange(newStatus, LocalDateTime.now()));
     }
 
     /**
@@ -224,4 +235,5 @@ public class Ticket {
     public void setDepartment(Department department) { this.department = department; }
     public List<Comment> getComments() { return Collections.unmodifiableList(comments); }
     public List<Attachment> getAttachments() { return Collections.unmodifiableList(attachments); }
+    public List<StatusChange> getHistory() { return Collections.unmodifiableList(history); }
 }

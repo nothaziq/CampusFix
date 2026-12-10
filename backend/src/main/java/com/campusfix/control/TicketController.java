@@ -5,6 +5,7 @@ import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
 import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
+import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Student;
@@ -23,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Creates tickets for students and lists and shows them for every role. */
 @Service
@@ -96,6 +98,7 @@ public class TicketController {
      * @throws InvalidCredentialsException if the token's user no longer exists
      * @throws NotFoundException if there is no such ticket
      * @throws AccessDeniedException if the caller may not see this ticket
+     * @Transactional(readOnly = true)
      */
     public TicketDetail getTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
@@ -149,7 +152,11 @@ public class TicketController {
                 ticket.getResolutionNote(),
                 ticket.getRejectionReason(),
                 toUserRef(ticket.getReporter()),
-                toUserRef(ticket.getAssignee()));
+                toUserRef(ticket.getAssignee()),
+                ticket.getHistory().stream()
+                        .map(change -> new TimelineEntry(change.getStatus().name(),
+                                toIso(change.getChangedAt())))
+                        .toList());
     }
 
     private static LocationInfo toLocationInfo(Location where) {

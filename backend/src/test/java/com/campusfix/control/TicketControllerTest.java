@@ -155,5 +155,7 @@ public class TicketControllerTest {
 
         assertEquals(10L, detail.id().longValue());
         assertEquals("CF-10", detail.displayId());
+        assertEquals(1, detail.timeline().size());
+        assertEquals("REPORTED", detail.timeline().get(0).status());
     }
 }

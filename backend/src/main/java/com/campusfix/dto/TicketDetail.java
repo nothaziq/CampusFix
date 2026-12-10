@@ -1,5 +1,7 @@
 package com.campusfix.dto;
 
+import java.util.List;
+
 /** Everything the ticket detail screen shows. Dates and enums are sent as text. */
 public record TicketDetail(
         Long id,
@@ -16,5 +18,6 @@ public record TicketDetail(
         String resolutionNote,
         String rejectionReason,
         UserRef reporter,
-        UserRef assignee) {
+        UserRef assignee,
+        List<TimelineEntry> timeline) {
 }
