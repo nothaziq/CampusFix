@@ -1,6 +1,7 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
+import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Role;
@@ -26,6 +28,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 public class TicketControllerTest {
@@ -134,5 +137,23 @@ public class TicketControllerTest {
         assertEquals(1, result.size());
         assertEquals(6L, result.get(0).id().longValue());
         assertEquals("ASSIGNED", result.get(0).status());
+    }
+
+    @Test
+    public void getTicket_anotherStudent_throwsAccessDenied() {
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticketOf(10, student)));
+        userWithRole(Role.STUDENT, 8L, "other@example.edu");
+
+        assertThrows(AccessDeniedException.class, () -> controller.getTicket(8L, 10L));
+    }
+
+    @Test
+    public void getTicket_reporter_returnsTheTicketDetail() {
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticketOf(10, student)));
+
+        TicketDetail detail = controller.getTicket(STUDENT_ID, 10L);
+
+        assertEquals(10L, detail.id().longValue());
+        assertEquals("CF-10", detail.displayId());
     }
 }
