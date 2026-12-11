@@ -13,8 +13,10 @@ import com.campusfix.entity.TicketStatus;
 import com.campusfix.event.TicketEvent;
 import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.ValidationException;
+import com.campusfix.repository.DepartmentRepository;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+import com.campusfix.security.PasswordHasher;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +29,8 @@ public class AdminControllerTest {
     private final UserRepository users = Mockito.mock(UserRepository.class);
     private final List<TicketEvent> published = new ArrayList<>();
     private final AdminController admin = new AdminController(tickets, users,
-            new TicketEventPublisher(List.of(published::add)));
+            new TicketEventPublisher(List.of(published::add)),
+            Mockito.mock(DepartmentRepository.class), new PasswordHasher());
 
     private Ticket underReviewTicket() {
         Student student = new Student("Ayesha Khan", "ayesha@example.edu", "hash",
