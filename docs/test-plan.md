@@ -27,6 +27,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 15 | Another student cannot open a ticket | test: add failing test for ticket access by another student | feat: forbid access to tickets of other students | Haziq |
 | 16 | Every status change is recorded in the history | test: add failing test for ticket status history | feat: add status timeline to ticket detail | Haziq |
 | 17 | Admin cannot assign a ticket to unavailable staff | test: add failing test for assign to unavailable staff | feat: refuse assignment to unavailable staff | Shozab |
+| 18 | A failed push is retried up to the limit, then given up | test: add failing test for notification retry on failure | feat: add FcmNotificationGateway with retry limit | Shozab |
 
 ## Equivalence partitions and boundaries
 
