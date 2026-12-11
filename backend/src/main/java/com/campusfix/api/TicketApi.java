@@ -1,6 +1,8 @@
 package com.campusfix.api;
 
 import com.campusfix.control.TicketController;
+import com.campusfix.dto.ConfirmRequest;
+import com.campusfix.dto.ReopenRequest;
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
 import com.campusfix.dto.TicketDetail;
@@ -14,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,5 +62,33 @@ public class TicketApi {
         SubmitTicketRequest request = new SubmitTicketRequest(
                 title, description, building, floor, room, category);
         return ResponseEntity.status(HttpStatus.CREATED).body(tickets.submitTicket(userId, request));
+    }
+
+
+    /** Staff starts work on a ticket assigned to them. */
+    @PostMapping("/{id}/start")
+    public TicketDetail start(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return tickets.startTicket(userId, id);
+    }
+
+    /** Staff resolves a ticket with a note describing the fix. */
+    @PostMapping("/{id}/resolve")
+    public TicketDetail resolve(@AuthenticationPrincipal Long userId, @PathVariable Long id,
+                                @RequestParam(name = "note", required = false) String note) {
+        return tickets.resolveTicket(userId, id, note);
+    }
+
+    /** The reporting student confirms the fix and rates it from 1 to 5. */
+    @PostMapping("/{id}/confirm")
+    public TicketDetail confirm(@AuthenticationPrincipal Long userId, @PathVariable Long id,
+                                @RequestBody ConfirmRequest request) {
+        return tickets.confirmTicket(userId, id, request.rating());
+    }
+
+    /** The reporting student reopens a resolved ticket and says why. */
+    @PostMapping("/{id}/reopen")
+    public TicketDetail reopen(@AuthenticationPrincipal Long userId, @PathVariable Long id,
+                               @RequestBody ReopenRequest request) {
+        return tickets.reopenTicket(userId, id, request.reason());
     }
 }
