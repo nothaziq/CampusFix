@@ -1,0 +1,59 @@
+package com.example.campusfix.data.repository;
+
+import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.data.network.ApiResult;
+import com.example.campusfix.data.network.ApiResults;
+import com.example.campusfix.data.network.TicketApiService;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/** Loads tickets from the backend and reports progress as ApiResult values. */
+public class TicketRepository {
+
+    /** Receives each state of a request: first loading, then success or error. */
+    public interface Listener<T> {
+        void onResult(ApiResult<T> result);
+    }
+
+    private final TicketApiService api;
+    private final String fallbackMessage;
+    private final String networkMessage;
+
+    /**
+     * @param api the ticket endpoints
+     * @param fallbackMessage shown when the server's own message cannot be read
+     * @param networkMessage shown when the server cannot be reached
+     */
+    public TicketRepository(TicketApiService api, String fallbackMessage,
+                            String networkMessage) {
+        this.api = api;
+        this.fallbackMessage = fallbackMessage;
+        this.networkMessage = networkMessage;
+    }
+
+    /**
+     * Loads the tickets the signed-in user may see.
+     *
+     * @param status only tickets in this status; null for all
+     * @param listener told first "loading", then the outcome
+     */
+    public void loadTickets(String status, Listener<List<TicketSummary>> listener) {
+        listener.onResult(ApiResult.loading());
+        api.list(status).enqueue(new Callback<List<TicketSummary>>() {
+            @Override
+            public void onResponse(Call<List<TicketSummary>> call,
+                                   Response<List<TicketSummary>> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<List<TicketSummary>> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+}
