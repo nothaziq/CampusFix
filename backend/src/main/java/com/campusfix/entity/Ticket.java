@@ -1,5 +1,6 @@
 package com.campusfix.entity;
 
+import com.campusfix.event.TicketEvent;
 import com.campusfix.exception.InvalidStatusTransitionException;
 import com.campusfix.exception.ReopenWindowException;
 import jakarta.persistence.CascadeType;
@@ -17,6 +18,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Transient;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -91,6 +93,10 @@ public class Ticket {
     @OrderColumn(name = "position")
     private List<StatusChange> history = new ArrayList<>();
 
+    /** Status changes not yet sent to listeners. Kept in memory only, never stored. */
+    @Transient
+    private final List<TicketEvent> pendingEvents = new ArrayList<>();
+
     private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
             new EnumMap<>(TicketStatus.class);
 
@@ -147,9 +153,24 @@ public class Ticket {
             throw new IllegalArgumentException(
                     "A resolution note is required to resolve a ticket");
         }
+        TicketStatus oldStatus = this.status;
         this.status = newStatus;
         checkPostconditions(newStatus);
-        history.add(new StatusChange(newStatus, LocalDateTime.now()));
+        LocalDateTime now = LocalDateTime.now();
+        history.add(new StatusChange(newStatus, now));
+        pendingEvents.add(new TicketEvent(ticketId, oldStatus, newStatus, now));
+    }
+
+    /**
+     * Hands over the status changes made since the last call and forgets them, so each
+     * event is published exactly once.
+     *
+     * @return the pending events, oldest first; empty if nothing changed
+     */
+    public synchronized List<TicketEvent> drainEvents() {
+        List<TicketEvent> drained = List.copyOf(pendingEvents);
+        pendingEvents.clear();
+        return drained;
     }
 
     /**
