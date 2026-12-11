@@ -1,10 +1,16 @@
 package com.campusfix.control;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Location;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
+import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
 import org.junit.Test;
@@ -27,5 +33,18 @@ public class AdminControllerTest {
     @Test(expected = IllegalArgumentException.class)
     public void rejectWithoutReasonIsRefused() {
         admin.rejectTicket(underReviewTicket(), "   ");
+    }
+
+    @Test
+    public void assignTicket_unavailableStaff_isRefusedAndTicketStaysUnderReview() {
+        Ticket ticket = underReviewTicket();
+        Staff onLeave = new Staff("Bilal Ahmed", "bilal@example.edu", "hash",
+                "E-31", "Electrical");
+        onLeave.setAvailable(false);
+
+        assertThrows(ValidationException.class, () -> admin.assignTicket(ticket, onLeave));
+
+        assertEquals(TicketStatus.UNDER_REVIEW, ticket.getStatus());
+        assertNull(ticket.getAssignee());
     }
 }
