@@ -23,6 +23,7 @@
     <string name="report_error_building_required">Enter the building</string>
     <string name="report_error_floor_required">Enter the floor</string>
     <string name="report_error_room_required">Enter the room</string>
+    <string name="report_error_photo_failed">Could not prepare the photo. Try again.</string>
     <string name="report_submit_pending">Details look good. Sending comes next.</string>
 
     <string-array name="report_category_options">
