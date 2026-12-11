@@ -1,5 +1,6 @@
 package com.campusfix.event;
 
+import com.campusfix.entity.Ticket;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.slf4j.Logger;
@@ -52,5 +53,16 @@ public class TicketEventPublisher {
                         event.ticketId(), ex);
             }
         }
+    }
+
+    /**
+     * Publishes every status change the ticket has recorded since the last call.
+     * Call it after the ticket is saved, so listeners never hear about a change that
+     * was rolled back.
+     *
+     * @param ticket the ticket whose changes are sent
+     */
+    public void publishPending(Ticket ticket) {
+        ticket.drainEvents().forEach(this::publish);
     }
 }
