@@ -5,9 +5,15 @@ import com.campusfix.entity.Location;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
+import com.campusfix.repository.TicketRepository;
+import com.campusfix.repository.UserRepository;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 public class AdminControllerTest {
+
+    private final AdminController admin = new AdminController(
+            Mockito.mock(TicketRepository.class), Mockito.mock(UserRepository.class));
 
     private Ticket underReviewTicket() {
         Student student = new Student("Ayesha Khan", "ayesha@example.edu", "hash",
@@ -20,6 +26,6 @@ public class AdminControllerTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void rejectWithoutReasonIsRefused() {
-        new AdminController().rejectTicket(underReviewTicket(), "   ");
+        admin.rejectTicket(underReviewTicket(), "   ");
     }
 }
