@@ -15,6 +15,7 @@ import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.NotFoundException;
+import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
 import java.time.LocalDateTime;
@@ -128,6 +129,32 @@ public class TicketController {
         ticket.changeStatus(TicketStatus.IN_PROGRESS);
         tickets.save(ticket);
         LOG.info("Ticket {} started by staff {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /**
+     * Staff resolves a ticket assigned to them: IN_PROGRESS to RESOLVED, with a note
+     * describing the fix.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to resolve
+     * @param note what was done; must not be blank
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the assigned staff member
+     * @throws ValidationException if the note is missing or blank
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not IN_PROGRESS
+     */
+    @Transactional
+    public TicketDetail resolveTicket(Long userId, Long ticketId, String note) {
+        Ticket ticket = requireAssignedTicket(userId, ticketId);
+        if (note == null || note.isBlank()) {
+            throw new ValidationException("note", "A resolution note is required");
+        }
+        ticket.resolve(note);
+        tickets.save(ticket);
+        LOG.info("Ticket {} resolved by staff {}", ticketId, userId);
         return toDetail(ticket);
     }
 
