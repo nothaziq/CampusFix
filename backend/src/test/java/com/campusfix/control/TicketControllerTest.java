@@ -15,6 +15,7 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Role;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
@@ -157,5 +158,43 @@ public class TicketControllerTest {
         assertEquals("CF-10", detail.displayId());
         assertEquals(1, detail.timeline().size());
         assertEquals("REPORTED", detail.timeline().get(0).status());
+    }
+    private Ticket assignedTicket(long id, User staff) {
+        Ticket ticket = ticketOf(id, student);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.assignTo((Staff) staff);
+        when(tickets.findById(id)).thenReturn(Optional.of(ticket));
+        return ticket;
+    }
+
+    @Test
+    public void startTicket_assignedStaff_movesTicketToInProgress() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, staff);
+
+        TicketDetail detail = controller.startTicket(20L, 10L);
+
+        assertEquals("IN_PROGRESS", detail.status());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void startTicket_otherStaff_throwsAccessDeniedAndKeepsStatus() {
+        User assignee = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, assignee);
+        userWithRole(Role.STAFF, 21L, "other.staff@example.edu");
+
+        assertThrows(AccessDeniedException.class, () -> controller.startTicket(21L, 10L));
+
+        assertEquals(TicketStatus.ASSIGNED, ticket.getStatus());
+    }
+
+    @Test
+    public void startTicket_student_throwsAccessDenied() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        assignedTicket(10, staff);
+
+        assertThrows(AccessDeniedException.class, () -> controller.startTicket(STUDENT_ID, 10L));
     }
 }
