@@ -238,4 +238,54 @@ public class TicketControllerTest {
         assertThrows(InvalidStatusTransitionException.class,
                 () -> controller.resolveTicket(20L, 10L, "Replaced washer"));
     }
+
+    private Ticket resolvedTicket(long id) {
+        Ticket ticket = ticketOf(id, student);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        ticket.resolve("Replaced washer");
+        when(tickets.findById(id)).thenReturn(Optional.of(ticket));
+        return ticket;
+    }
+
+    @Test
+    public void confirmTicket_reporterWithValidRating_closesTicketAndStoresRating() {
+        Ticket ticket = resolvedTicket(10);
+
+        TicketDetail detail = controller.confirmTicket(STUDENT_ID, 10L, 4);
+
+        assertEquals("CLOSED", detail.status());
+        assertEquals(Integer.valueOf(4), detail.rating());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void confirmTicket_ratingZero_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.confirmTicket(STUDENT_ID, 10L, 0));
+
+        assertEquals("rating", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void confirmTicket_ratingSix_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.confirmTicket(STUDENT_ID, 10L, 6));
+
+        assertEquals("rating", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void confirmTicket_otherStudent_throwsAccessDenied() {
+        resolvedTicket(10);
+        userWithRole(Role.STUDENT, 8L, "other@example.edu");
+
+        assertThrows(AccessDeniedException.class, () -> controller.confirmTicket(8L, 10L, 4));
+    }
 }
