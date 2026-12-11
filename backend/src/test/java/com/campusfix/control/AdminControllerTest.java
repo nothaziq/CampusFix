@@ -10,16 +10,24 @@ import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
+import com.campusfix.event.TicketEvent;
+import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import org.junit.Test;
 import org.mockito.Mockito;
 
 public class AdminControllerTest {
 
-    private final AdminController admin = new AdminController(
-            Mockito.mock(TicketRepository.class), Mockito.mock(UserRepository.class));
+    private final TicketRepository tickets = Mockito.mock(TicketRepository.class);
+    private final UserRepository users = Mockito.mock(UserRepository.class);
+    private final List<TicketEvent> published = new ArrayList<>();
+    private final AdminController admin = new AdminController(tickets, users,
+            new TicketEventPublisher(List.of(published::add)));
 
     private Ticket underReviewTicket() {
         Student student = new Student("Ayesha Khan", "ayesha@example.edu", "hash",
@@ -46,5 +54,20 @@ public class AdminControllerTest {
 
         assertEquals(TicketStatus.UNDER_REVIEW, ticket.getStatus());
         assertNull(ticket.getAssignee());
+    }
+
+    @Test
+    public void assignTicketById_availableStaff_publishesOneAssignedEvent() {
+        Ticket ticket = underReviewTicket();
+        ticket.drainEvents();
+        Staff staff = new Staff("Bilal Ahmed", "bilal@example.edu", "hash", "E-31", "Electrical");
+        Mockito.when(tickets.findById(5L)).thenReturn(Optional.of(ticket));
+        Mockito.when(users.findById(31L)).thenReturn(Optional.of(staff));
+
+        admin.assignTicket(5L, 31L);
+
+        assertEquals(1, published.size());
+        assertEquals(TicketStatus.UNDER_REVIEW, published.get(0).oldStatus());
+        assertEquals(TicketStatus.ASSIGNED, published.get(0).newStatus());
     }
 }
