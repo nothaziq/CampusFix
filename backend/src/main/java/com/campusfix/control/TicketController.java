@@ -1,5 +1,7 @@
 package com.campusfix.control;
 
+import com.campusfix.dto.CommentAuthor;
+import com.campusfix.dto.CommentView;
 import com.campusfix.dto.LocationInfo;
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
@@ -219,6 +221,36 @@ public class TicketController {
         LOG.info("Ticket {} reopened by student {}", ticketId, userId);
         return toDetail(ticket);
     }
+    /**
+     * Adds a comment to a ticket. Allowed for the reporter, the assigned staff member
+     * and admins: whoever may view the ticket.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to comment on
+     * @param text what the user wrote
+     * @return the saved comment
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller may not see this ticket
+     * @throws ValidationException if the text is missing or blank
+     */
+    @Transactional
+    public CommentView addComment(Long userId, Long ticketId, String text) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        if (!canView(user, ticket)) {
+            throw new AccessDeniedException("You are not allowed to comment on this ticket");
+        }
+        if (text == null || text.isBlank()) {
+            throw new ValidationException("text", "Comment cannot be empty");
+        }
+        Comment comment = new Comment(user, text.trim(), false);
+        ticket.addComment(comment);
+        tickets.save(ticket);
+        tickets.flush();
+        LOG.info("User {} commented on ticket {}", userId, ticketId);
+        return toCommentView(comment);
+    }
 
     /** Finds a ticket and checks that the caller is the student who reported it. */
     private Ticket requireReporterTicket(Long userId, Long ticketId) {
@@ -304,7 +336,15 @@ public class TicketController {
     private static UserRef toUserRef(User user) {
         return user == null ? null : new UserRef(user.getUserId(), user.getFullName());
     }
-
+    private static CommentView toCommentView(Comment comment) {
+        User author = comment.getAuthor();
+        return new CommentView(
+                comment.getCommentId(),
+                comment.getText(),
+                toIso(comment.getPostedAt()),
+                new CommentAuthor(author.getUserId(), author.getFullName(),
+                        author.getRole().name()));
+    }
     private static String nameOf(Enum<?> value) {
         return value == null ? null : value.name();
     }
