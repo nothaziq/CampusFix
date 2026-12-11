@@ -5,6 +5,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.campusfix.control.TicketController;
+import com.campusfix.dto.ConfirmRequest;
+import com.campusfix.dto.ReopenRequest;
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
 import com.campusfix.dto.TicketDetail;
@@ -74,5 +76,33 @@ public class TicketApiTest {
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(created, response.getBody());
+    }
+
+    @Test
+    public void start_passesTheCallerAndTicketToTheController() {
+        when(tickets.startTicket(20L, 10L)).thenReturn(detail());
+
+        assertEquals(detail(), api.start(20L, 10L));
+    }
+
+    @Test
+    public void resolve_passesTheNoteToTheController() {
+        when(tickets.resolveTicket(20L, 10L, "Replaced washer")).thenReturn(detail());
+
+        assertEquals(detail(), api.resolve(20L, 10L, "Replaced washer"));
+    }
+
+    @Test
+    public void confirm_passesTheRatingToTheController() {
+        when(tickets.confirmTicket(7L, 10L, 4)).thenReturn(detail());
+
+        assertEquals(detail(), api.confirm(7L, 10L, new ConfirmRequest(4)));
+    }
+
+    @Test
+    public void reopen_passesTheReasonToTheController() {
+        when(tickets.reopenTicket(7L, 10L, "Still leaking")).thenReturn(detail());
+
+        assertEquals(detail(), api.reopen(7L, 10L, new ReopenRequest("Still leaking")));
     }
 }
