@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ticket_location_format">%1$s, Floor %2$s, Room %3$s</string>
+
+    <string name="ticket_status_reported">Reported</string>
+    <string name="ticket_status_under_review">Under review</string>
+    <string name="ticket_status_assigned">Assigned</string>
+    <string name="ticket_status_in_progress">In progress</string>
+    <string name="ticket_status_resolved">Resolved</string>
+    <string name="ticket_status_closed">Closed</string>
+    <string name="ticket_status_reopened">Reopened</string>
+    <string name="ticket_status_rejected">Rejected</string>
+</resources>
