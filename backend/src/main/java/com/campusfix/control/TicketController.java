@@ -158,6 +158,46 @@ public class TicketController {
         return toDetail(ticket);
     }
 
+    /**
+     * The student who reported a resolved ticket confirms the fix and rates it:
+     * RESOLVED to CLOSED.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to confirm
+     * @param rating from 1 to 5
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the student who reported it
+     * @throws ValidationException if the rating is missing or outside 1 to 5
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not RESOLVED
+     */
+    @Transactional
+    public TicketDetail confirmTicket(Long userId, Long ticketId, Integer rating) {
+        Ticket ticket = requireReporterTicket(userId, ticketId);
+        if (rating == null || rating < Ticket.MIN_RATING || rating > Ticket.MAX_RATING) {
+            throw new ValidationException("rating", "Rating must be from "
+                    + Ticket.MIN_RATING + " to " + Ticket.MAX_RATING);
+        }
+        ticket.confirm(rating);
+        tickets.save(ticket);
+        LOG.info("Ticket {} confirmed by student {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /** Finds a ticket and checks that the caller is the student who reported it. */
+    private Ticket requireReporterTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        boolean isReporter = user.getRole() == Role.STUDENT
+                && Objects.equals(ticket.getReporter().getUserId(), userId);
+        if (!isReporter) {
+            throw new AccessDeniedException("Only the student who reported this ticket can do that");
+        }
+        return ticket;
+    }
+
     /** Finds a ticket and checks that the caller is the staff member assigned to it. */
     private Ticket requireAssignedTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
