@@ -20,14 +20,17 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
+import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** Report an Issue screen. Checks the form and picks a photo; sending comes in a later commit. */
+/** Report an Issue screen. Checks the form and prepares a photo; sending comes later. */
 public class ReportIssueActivity extends AppCompatActivity {
 
     private static final String STATE_PHOTO_URI = "photoUri";
@@ -46,8 +49,14 @@ public class ReportIssueActivity extends AppCompatActivity {
     private ImageView imagePreview;
     private View buttonRemovePhoto;
 
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     /** The photo the student chose, or null when there is none. */
     private Uri photoUri;
+    /** The small copy of that photo, ready to upload. Null until compression finishes. */
+    private File compressedPhoto;
+    /** Counts photo choices so an old, slow compression cannot overwrite a newer one. */
+    private int photoRequest;
     /** Where the camera is writing right now. Kept so a rotation does not lose it. */
     private Uri pendingCameraUri;
 
@@ -127,6 +136,12 @@ public class ReportIssueActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
+    }
+
     private void onCameraClicked() {
         try {
             File folder = new File(getCacheDir(), "images");
@@ -138,23 +153,66 @@ public class ReportIssueActivity extends AppCompatActivity {
                     this, getPackageName() + ".fileprovider", file);
             takePhoto.launch(pendingCameraUri);
         } catch (IOException e) {
-            Snackbar.make(findViewById(R.id.main), R.string.report_error_photo_failed,
-                    Snackbar.LENGTH_SHORT).show();
+            showPhotoError();
         }
     }
 
+    /** Starts shrinking the chosen photo in the background, then shows the small copy. */
     private void showPhoto(Uri uri) {
         photoUri = uri;
-        imagePreview.setImageURI(uri);
-        imagePreview.setVisibility(View.VISIBLE);
+        int request = ++photoRequest;
+        deleteCompressedPhoto();
+        imagePreview.setVisibility(View.GONE);
         buttonRemovePhoto.setVisibility(View.VISIBLE);
+
+        File folder = new File(getCacheDir(), "images");
+        executor.execute(() -> {
+            try {
+                File small = ImageCompressor.compress(getApplicationContext(), uri, folder);
+                runOnUiThread(() -> onPhotoCompressed(request, small));
+            } catch (IOException | RuntimeException e) {
+                runOnUiThread(() -> onPhotoFailed(request));
+            }
+        });
+    }
+
+    private void onPhotoCompressed(int request, File small) {
+        if (request != photoRequest || isDestroyed()) {
+            small.delete();
+            return;
+        }
+        compressedPhoto = small;
+        imagePreview.setImageURI(Uri.fromFile(small));
+        imagePreview.setVisibility(View.VISIBLE);
+    }
+
+    private void onPhotoFailed(int request) {
+        if (request != photoRequest || isDestroyed()) {
+            return;
+        }
+        removePhoto();
+        showPhotoError();
     }
 
     private void removePhoto() {
+        photoRequest++;
         photoUri = null;
+        deleteCompressedPhoto();
         imagePreview.setImageDrawable(null);
         imagePreview.setVisibility(View.GONE);
         buttonRemovePhoto.setVisibility(View.GONE);
+    }
+
+    private void deleteCompressedPhoto() {
+        if (compressedPhoto != null) {
+            compressedPhoto.delete();
+            compressedPhoto = null;
+        }
+    }
+
+    private void showPhotoError() {
+        Snackbar.make(findViewById(R.id.main), R.string.report_error_photo_failed,
+                Snackbar.LENGTH_SHORT).show();
     }
 
     private void onSubmitClicked() {
