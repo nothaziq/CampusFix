@@ -14,6 +14,7 @@ import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
+import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.NotFoundException;
 import com.campusfix.exception.ValidationException;
@@ -38,10 +39,13 @@ public class TicketController {
 
     private final TicketRepository tickets;
     private final UserRepository users;
+    private final TicketEventPublisher events;
 
-    public TicketController(TicketRepository tickets, UserRepository users) {
+    public TicketController(TicketRepository tickets, UserRepository users,
+                            TicketEventPublisher events) {
         this.tickets = tickets;
         this.users = users;
+        this.events = events;
     }
 
     /**
@@ -129,6 +133,7 @@ public class TicketController {
         Ticket ticket = requireAssignedTicket(userId, ticketId);
         ticket.changeStatus(TicketStatus.IN_PROGRESS);
         tickets.save(ticket);
+        events.publishPending(ticket);
         LOG.info("Ticket {} started by staff {}", ticketId, userId);
         return toDetail(ticket);
     }
@@ -155,6 +160,7 @@ public class TicketController {
         }
         ticket.resolve(note);
         tickets.save(ticket);
+        events.publishPending(ticket);
         LOG.info("Ticket {} resolved by staff {}", ticketId, userId);
         return toDetail(ticket);
     }
@@ -182,6 +188,7 @@ public class TicketController {
         }
         ticket.confirm(rating);
         tickets.save(ticket);
+        events.publishPending(ticket);
         LOG.info("Ticket {} confirmed by student {}", ticketId, userId);
         return toDetail(ticket);
     }
@@ -208,6 +215,7 @@ public class TicketController {
         ticket.changeStatus(TicketStatus.REOPENED);
         ticket.addComment(new Comment(ticket.getReporter(), reason.trim(), false));
         tickets.save(ticket);
+        events.publishPending(ticket);
         LOG.info("Ticket {} reopened by student {}", ticketId, userId);
         return toDetail(ticket);
     }
