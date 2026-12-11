@@ -16,6 +16,12 @@ import java.time.LocalDateTime;
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class User {
 
+    /** Failed logins in a row that lock the account. */
+    public static final int MAX_FAILED_LOGINS = 5;
+
+    /** How long a locked account stays locked. */
+    public static final long LOCK_MINUTES = 15;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
@@ -60,6 +66,39 @@ public abstract class User {
 
     public void deactivate() {
         this.active = false;
+    }
+
+    /**
+     * Tells whether logins are refused at the given moment.
+     *
+     * @param now the time to check
+     * @return true while the lock has not yet run out
+     */
+    public boolean isLockedAt(LocalDateTime now) {
+        return lockedUntil != null && now.isBefore(lockedUntil);
+    }
+
+    /**
+     * Counts one wrong password. The fifth in a row locks the account for LOCK_MINUTES.
+     * If an earlier lock has already run out, counting starts again from one.
+     *
+     * @param now the time of the failed attempt
+     */
+    public void registerFailedLogin(LocalDateTime now) {
+        if (lockedUntil != null && !now.isBefore(lockedUntil)) {
+            failedLoginAttempts = 0;
+            lockedUntil = null;
+        }
+        failedLoginAttempts++;
+        if (failedLoginAttempts >= MAX_FAILED_LOGINS) {
+            lockedUntil = now.plusMinutes(LOCK_MINUTES);
+        }
+    }
+
+    /** Forgets earlier failures, after a successful login. */
+    public void resetLoginFailures() {
+        failedLoginAttempts = 0;
+        lockedUntil = null;
     }
 
     public Long getUserId() { return userId; }
