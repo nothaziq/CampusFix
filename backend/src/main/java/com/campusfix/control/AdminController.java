@@ -49,8 +49,17 @@ public class AdminController {
         tickets.save(ticket);
     }
 
-    /** Moves a reviewed ticket to ASSIGNED and sets its assignee. */
+    /**
+     * Moves a reviewed ticket to ASSIGNED and sets its assignee.
+     *
+     * <p>Precondition: the staff member exists and is available.
+     *
+     * @throws ValidationException if the staff member is missing or not available
+     */
     public void assignTicket(Ticket ticket, Staff staff) {
+        if (staff == null || !staff.isAvailable()) {
+            throw new ValidationException("staffId", "This staff member is not available");
+        }
         ticket.changeStatus(TicketStatus.ASSIGNED);
         ticket.assignTo(staff);
         log.info("Ticket assigned by admin");
