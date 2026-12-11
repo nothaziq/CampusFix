@@ -5,7 +5,9 @@ import com.campusfix.control.AnalyticsCsvExporter;
 import com.campusfix.control.TicketController;
 import com.campusfix.dto.AnalyticsReport;
 import com.campusfix.dto.AssignRequest;
+import com.campusfix.dto.CreateStaffRequest;
 import com.campusfix.dto.RejectRequest;
+import com.campusfix.dto.StaffSummary;
 import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.TicketStatus;
@@ -15,10 +17,12 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -91,5 +95,25 @@ public class AdminApi {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"analytics.csv\"")
                 .contentType(TEXT_CSV)
                 .body(csv);
+    }
+
+    /** Creates a staff account and answers 201 with it. */
+    @PostMapping("/users")
+    public ResponseEntity<StaffSummary> createStaff(@RequestBody CreateStaffRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(admin.createStaff(request));
+    }
+
+    /** Deactivates an account and answers 204. */
+    @PatchMapping("/users/{id}/deactivate")
+    public ResponseEntity<Void> deactivate(@AuthenticationPrincipal Long adminId,
+                                           @PathVariable Long id) {
+        admin.deactivateUser(adminId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Lists staff members, available ones first, for the Users screen and assign picker. */
+    @GetMapping("/staff")
+    public List<StaffSummary> staff() {
+        return admin.listStaff();
     }
 }
