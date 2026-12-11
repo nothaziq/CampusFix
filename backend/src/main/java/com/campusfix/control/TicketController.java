@@ -8,6 +8,7 @@ import com.campusfix.dto.TicketSummary;
 import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
 import com.campusfix.entity.Location;
+import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
@@ -108,6 +109,40 @@ public class TicketController {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
         return toDetail(ticket);
+    }
+
+    /**
+     * Staff starts work on a ticket assigned to them: ASSIGNED or REOPENED to IN_PROGRESS.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to start
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the assigned staff member
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not in a status that can be started
+     */
+    @Transactional
+    public TicketDetail startTicket(Long userId, Long ticketId) {
+        Ticket ticket = requireAssignedTicket(userId, ticketId);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        tickets.save(ticket);
+        LOG.info("Ticket {} started by staff {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /** Finds a ticket and checks that the caller is the staff member assigned to it. */
+    private Ticket requireAssignedTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        boolean isAssignee = user.getRole() == Role.STAFF
+                && ticket.getAssignee() != null
+                && Objects.equals(ticket.getAssignee().getUserId(), userId);
+        if (!isAssignee) {
+            throw new AccessDeniedException("Only the assigned staff member can change this ticket");
+        }
+        return ticket;
     }
 
     private static boolean canView(User user, Ticket ticket) {
