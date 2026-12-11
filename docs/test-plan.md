@@ -30,6 +30,13 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 18 | A failed push is retried up to the limit, then given up | test: add failing test for notification retry on failure | feat: add FcmNotificationGateway with retry limit | Shozab |
 | 19 | Analytics counts tickets per status, with 0 for unused statuses | test: add failing test for ticket counts by status | feat: add analytics grouping by status and category using streams | Shozab |
 | 20 | AI accuracy is measured against 50 labelled reports (target 80%) | test: add 50 labelled sample reports for the ai accuracy check | feat: add accuracy checker comparing ai category with the label | Shozab |
+| 21 | Only the assigned staff member can start a ticket | test: add failing test for staff starting an assigned ticket | feat: let the assigned staff member start a ticket | Haziq |
+| 22 | Resolving needs a note and the assigned staff member | test: add failing test for staff resolving a ticket with a note | feat: let the assigned staff member resolve a ticket with a note | Haziq |
+| 23 | Rating must be 1 to 5 to confirm (boundaries 0 and 6 rejected) | test: add failing test for student confirming a resolved ticket | feat: let the reporter confirm a resolved ticket with a rating | Haziq |
+| 24 | Reopen needs a reason and a RESOLVED ticket | test: add failing test for student reopening a resolved ticket with a reason | feat: let the reporter reopen a resolved ticket with a reason | Haziq |
+| 25 | Status changes publish events after saving | test: add failing test for publishing events after status changes | feat: publish events after staff and student status changes | Haziq |
+| 26 | Ticket list, detail and create are reachable as REST endpoints | test: add failing test for ticket list, detail and create endpoints | feat: add ticket list, detail and create endpoints | Haziq |
+| 27 | Start, resolve, confirm and reopen are reachable as REST endpoints | test: add failing test for start, resolve, confirm and reopen endpoints | feat: add start, resolve, confirm and reopen endpoints | Haziq |
 
 ## Equivalence partitions and boundaries
 
