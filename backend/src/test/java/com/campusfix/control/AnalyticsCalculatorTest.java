@@ -3,13 +3,16 @@ package com.campusfix.control;
 import static org.junit.Assert.assertEquals;
 
 import com.campusfix.entity.Category;
+import com.campusfix.entity.Department;
 import com.campusfix.entity.Location;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 public class AnalyticsCalculatorTest {
 
@@ -45,5 +48,51 @@ public class AnalyticsCalculatorTest {
 
         assertEquals(TicketStatus.values().length, counts.size());
         assertEquals(Long.valueOf(0), counts.get(TicketStatus.CLOSED));
+    }
+
+    /** A ticket resolved by a staff member of the given department after the given hours. */
+    private static Ticket resolvedAfterHours(Department department, long hours) {
+        Ticket ticket = ticket(Category.ELECTRICAL);
+        Staff staff = new Staff("Bilal Ahmed", "bilal@example.edu", "hash", "E-31", "General");
+        department.addStaff(staff);
+        ticket.assignTo(staff);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        ticket.resolve("Fixed");
+        ReflectionTestUtils.setField(ticket, "createdAt",
+                ticket.getResolvedAt().minusHours(hours));
+        return ticket;
+    }
+
+    @Test
+    public void countByCategory_mixedTickets_countsEachCategory() {
+        List<Ticket> tickets = List.of(ticket(Category.PLUMBING), ticket(Category.PLUMBING),
+                ticket(Category.NETWORK_IT));
+
+        Map<Category, Long> counts = calculator.countByCategory(tickets);
+
+        assertEquals(Long.valueOf(2), counts.get(Category.PLUMBING));
+        assertEquals(Long.valueOf(1), counts.get(Category.NETWORK_IT));
+        assertEquals(Long.valueOf(0), counts.get(Category.HVAC));
+    }
+
+    @Test
+    public void averageResolutionHours_twoResolvedTickets_averagesPerDepartment() {
+        Department electrical = new Department("Electrical", "electrical@example.edu");
+        List<Ticket> tickets = List.of(resolvedAfterHours(electrical, 2),
+                resolvedAfterHours(electrical, 5), ticket(Category.PLUMBING));
+
+        Map<String, Double> hours = calculator.averageResolutionHoursByDepartment(tickets);
+
+        assertEquals(1, hours.size());
+        assertEquals(3.5, hours.get("Electrical"), 0.001);
+    }
+
+    @Test
+    public void averageResolutionHours_noResolvedTickets_isEmpty() {
+        Map<String, Double> hours =
+                calculator.averageResolutionHoursByDepartment(List.of(ticket(Category.HVAC)));
+
+        assertEquals(0, hours.size());
     }
 }

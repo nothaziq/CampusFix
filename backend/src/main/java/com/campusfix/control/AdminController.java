@@ -1,5 +1,6 @@
 package com.campusfix.control;
 
+import com.campusfix.dto.AnalyticsReport;
 import com.campusfix.entity.Staff;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
@@ -9,6 +10,7 @@ import com.campusfix.exception.NotFoundException;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ public class AdminController {
     private final TicketRepository tickets;
     private final UserRepository users;
     private final TicketEventPublisher events;
+    private final AnalyticsCalculator calculator = new AnalyticsCalculator();
 
     /**
      * @param tickets where tickets are loaded and saved
@@ -107,6 +110,21 @@ public class AdminController {
             throw new IllegalStateException("Postcondition failed: ticket is not REJECTED");
         }
         log.info("Ticket rejected by admin");
+    }
+
+    /**
+     * Builds the analytics figures over every ticket: counts by status and category, and
+     * the average resolution time per department.
+     *
+     * @return the analytics report
+     */
+    @Transactional(readOnly = true)
+    public AnalyticsReport getAnalytics() {
+        List<Ticket> all = tickets.findAll();
+        return new AnalyticsReport(all.size(),
+                calculator.countByStatus(all),
+                calculator.countByCategory(all),
+                calculator.averageResolutionHoursByDepartment(all));
     }
 
     private Ticket requireTicket(Long ticketId) {

@@ -2,6 +2,7 @@ package com.campusfix.api;
 
 import com.campusfix.control.AdminController;
 import com.campusfix.control.TicketController;
+import com.campusfix.dto.AnalyticsReport;
 import com.campusfix.dto.AssignRequest;
 import com.campusfix.dto.RejectRequest;
 import com.campusfix.dto.TicketDetail;
@@ -52,5 +53,11 @@ public class AdminApi {
                                @RequestBody RejectRequest request) {
         admin.rejectTicket(id, request.reason());
         return ticketController.getTicket(adminId, id);
+    }
+
+    /** Counts by status and category and average resolution time per department. */
+    @GetMapping("/analytics")
+    public AnalyticsReport analytics() {
+        return admin.getAnalytics();
     }
 }
