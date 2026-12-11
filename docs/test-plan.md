@@ -38,6 +38,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 26 | Ticket list, detail and create are reachable as REST endpoints | test: add failing test for ticket list, detail and create endpoints | feat: add ticket list, detail and create endpoints | Haziq |
 | 27 | Start, resolve, confirm and reopen are reachable as REST endpoints | test: add failing test for start, resolve, confirm and reopen endpoints | feat: add start, resolve, confirm and reopen endpoints | Haziq |
 | 28 | An account locks for 15 minutes after five failed logins | test: add failing test for lockout after five failed logins | feat: lock account for 15 minutes after five failed logins | Haziq |
+| 29 | AI confidence of 0.70 counts as confident, 0.69 does not | test: add failing test for confidence threshold of 0.70 | feat: add AIAnalysis.isConfident | Haziq |
 
 ## Equivalence partitions and boundaries
 
