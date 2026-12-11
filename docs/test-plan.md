@@ -28,6 +28,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 16 | Every status change is recorded in the history | test: add failing test for ticket status history | feat: add status timeline to ticket detail | Haziq |
 | 17 | Admin cannot assign a ticket to unavailable staff | test: add failing test for assign to unavailable staff | feat: refuse assignment to unavailable staff | Shozab |
 | 18 | A failed push is retried up to the limit, then given up | test: add failing test for notification retry on failure | feat: add FcmNotificationGateway with retry limit | Shozab |
+| 19 | Analytics counts tickets per status, with 0 for unused statuses | test: add failing test for ticket counts by status | feat: add analytics grouping by status and category using streams | Shozab |
 
 ## Equivalence partitions and boundaries
 
