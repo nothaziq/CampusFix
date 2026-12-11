@@ -67,6 +67,21 @@ public class AIAnalysis {
         this.summary = summary;
     }
 
+    /**
+     * Tells whether the AI is sure enough for the ticket to be routed automatically.
+     *
+     * @param threshold the lowest confidence that counts as sure, from 0.0 to 1.0
+     * @return true if the confidence is at or above the threshold
+     * @throws IllegalArgumentException if the threshold is outside 0.0 to 1.0
+     */
+    public boolean isConfident(double threshold) {
+        if (Double.isNaN(threshold) || threshold < 0.0 || threshold > 1.0) {
+            throw new IllegalArgumentException(
+                    "threshold must be from 0.0 to 1.0 but was " + threshold);
+        }
+        return confidence >= threshold;
+    }
+
     public Long getAnalysisId() { return analysisId; }
     public Category getPredictedCategory() { return predictedCategory; }
     public Priority getPredictedPriority() { return predictedPriority; }
