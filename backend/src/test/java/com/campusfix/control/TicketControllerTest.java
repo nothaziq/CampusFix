@@ -19,8 +19,10 @@ import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
-import com.campusfix.factory.NewUserData;
 import com.campusfix.entity.User;
+import com.campusfix.exception.InvalidStatusTransitionException;
+import com.campusfix.exception.ValidationException;
+import com.campusfix.factory.NewUserData;
 import com.campusfix.factory.UserFactory;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
@@ -196,5 +198,44 @@ public class TicketControllerTest {
         assignedTicket(10, staff);
 
         assertThrows(AccessDeniedException.class, () -> controller.startTicket(STUDENT_ID, 10L));
+    }
+
+    private Ticket inProgressTicket(long id, User staff) {
+        Ticket ticket = assignedTicket(id, staff);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        return ticket;
+    }
+
+    @Test
+    public void resolveTicket_assignedStaffWithNote_movesTicketToResolved() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        TicketDetail detail = controller.resolveTicket(20L, 10L, "Replaced washer");
+
+        assertEquals("RESOLVED", detail.status());
+        assertEquals("Replaced washer", detail.resolutionNote());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void resolveTicket_blankNote_throwsValidationExceptionAndKeepsStatus() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.resolveTicket(20L, 10L, "   "));
+
+        assertEquals("note", ex.getField());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    public void resolveTicket_ticketNotInProgress_throwsInvalidTransition() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        assignedTicket(10, staff);
+
+        assertThrows(InvalidStatusTransitionException.class,
+                () -> controller.resolveTicket(20L, 10L, "Replaced washer"));
     }
 }
