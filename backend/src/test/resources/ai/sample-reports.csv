@@ -1,0 +1,51 @@
+title,description,category
+Lights not working in Lab 3,All tube lights in the computer lab went off after a loud click,ELECTRICAL
+Sparking socket,The wall socket near the window sparks when a charger is plugged in,ELECTRICAL
+Fan stopped,Ceiling fan in Room 204 does not turn on even at full speed,ELECTRICAL
+Flickering corridor light,The light outside the library flickers all evening,ELECTRICAL
+No power in classroom,None of the plugs in Room 105 give power and the projector is dead,ELECTRICAL
+Broken switch board,The switch board cover is cracked and wires are visible,ELECTRICAL
+Tripping breaker,The breaker in Block B trips every time the heaters are switched on,ELECTRICAL
+Exit sign dark,The emergency exit sign on floor 2 is not lit,ELECTRICAL
+Leaking tap,The tap in the first floor washroom drips all day,PLUMBING
+Blocked sink,Water does not drain from the sink in the cafeteria kitchen,PLUMBING
+Toilet overflowing,The toilet in the boys washroom overflows when flushed,PLUMBING
+No water in washroom,There is no water supply in the girls washroom on floor 3,PLUMBING
+Burst pipe,A pipe under the stairs burst and water is spreading on the floor,PLUMBING
+Water cooler leaking,The water cooler near the auditorium leaks onto the carpet,PLUMBING
+Low water pressure,Showers in the hostel have very low water pressure,PLUMBING
+Clogged drain,The floor drain in the sports room is clogged and smells,PLUMBING
+Wi-Fi down in library,Laptops cannot connect to the campus Wi-Fi in the library,NETWORK_IT
+Projector not detecting laptop,The classroom projector shows no signal from any laptop,NETWORK_IT
+Lab computers cannot log in,Students cannot log in to the lab computers with their accounts,NETWORK_IT
+Slow internet,Internet in the hostel is very slow and pages time out,NETWORK_IT
+Printer offline,The library printer shows offline and nothing prints,NETWORK_IT
+Ethernet port dead,The network port at desk 12 in the lab gives no connection,NETWORK_IT
+Portal not loading,The student portal does not load on campus computers,NETWORK_IT
+Smart board frozen,The smart board in Room 301 is stuck on a frozen screen,NETWORK_IT
+AC not cooling,The air conditioner in the seminar hall blows warm air,HVAC
+Heater not working,The room heater in the staff room does not turn on,HVAC
+AC leaking water,Water drips from the split AC onto the desks,HVAC
+Classroom too hot,The ventilation in Room 110 is off and the room is very hot,HVAC
+Noisy air conditioner,The AC in the lab makes a loud rattling noise,HVAC
+Exhaust fan broken,The exhaust fan in the chemistry lab is not running,HVAC
+Broken chair,A chair in Room 204 has a broken leg and is unsafe,FURNITURE
+Desk wobbling,The front desk in the lecture hall wobbles badly,FURNITURE
+Cupboard door off,The cupboard door in the staff room has come off its hinges,FURNITURE
+Whiteboard falling,The whiteboard in Room 112 is loose and leaning off the wall,FURNITURE
+Damaged bench,The bench outside the cafeteria has a cracked seat,FURNITURE
+Library shelf broken,A bookshelf in the library is bent and books are falling,FURNITURE
+Overflowing dustbin,The dustbin near the main gate is overflowing,CLEANING
+Dirty washroom,The washroom on floor 1 has not been cleaned today,CLEANING
+Spilled food in corridor,Food and drink are spilled in the corridor near Room 201,CLEANING
+Classroom not swept,Room 108 is full of dust and paper from yesterday,CLEANING
+Bad smell in hallway,There is a strong bad smell in the Block C hallway,CLEANING
+Cafeteria tables dirty,The cafeteria tables are sticky and covered in crumbs,CLEANING
+Broken door lock,The lock on the lab door is broken and the room cannot be locked,SECURITY
+Gate left open,The back gate of the hostel is left open at night,SECURITY
+CCTV camera not working,The CCTV camera in the parking area shows no picture,SECURITY
+Stranger in hostel,An unknown person was seen inside the hostel corridor at night,SECURITY
+Missing window latch,The window latch in the server room is missing,SECURITY
+Lost and found request,I left my water bottle in the auditorium after the event,OTHER
+Parking space request,Ask for more bike parking near Block A,OTHER
+Noise from construction,Construction noise near the library disturbs exams,OTHER
