@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -20,8 +21,11 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
+import com.example.campusfix.data.draft.ReportDraftStore;
+import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -30,7 +34,7 @@ import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Report an Issue screen. Checks the form and prepares a photo; sending comes later. */
+/** Report an Issue screen. Checks the form, prepares a photo and keeps a draft. */
 public class ReportIssueActivity extends AppCompatActivity {
 
     private static final String STATE_PHOTO_URI = "photoUri";
@@ -46,9 +50,11 @@ public class ReportIssueActivity extends AppCompatActivity {
     private TextInputEditText editBuilding;
     private TextInputEditText editFloor;
     private TextInputEditText editRoom;
+    private MaterialAutoCompleteTextView dropdownCategory;
     private ImageView imagePreview;
     private View buttonRemovePhoto;
 
+    private ReportDraftStore draftStore;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     /** The photo the student chose, or null when there is none. */
@@ -96,8 +102,11 @@ public class ReportIssueActivity extends AppCompatActivity {
         editBuilding = findViewById(R.id.editBuilding);
         editFloor = findViewById(R.id.editFloor);
         editRoom = findViewById(R.id.editRoom);
+        dropdownCategory = findViewById(R.id.dropdownCategory);
         imagePreview = findViewById(R.id.imagePreview);
         buttonRemovePhoto = findViewById(R.id.buttonRemovePhoto);
+
+        draftStore = new ReportDraftStore(this, new SessionManager(this).getUserId());
 
         clearErrorWhenTyping(editTitle, inputTitleLayout);
         clearErrorWhenTyping(editDescription, inputDescriptionLayout);
@@ -114,6 +123,7 @@ public class ReportIssueActivity extends AppCompatActivity {
         findViewById(R.id.buttonSubmit).setOnClickListener(view -> onSubmitClicked());
 
         if (savedInstanceState != null) {
+            // A rotation: the text fields restore themselves, so only the photo is needed.
             String pending = savedInstanceState.getString(STATE_PENDING_CAMERA_URI);
             if (pending != null) {
                 pendingCameraUri = Uri.parse(pending);
@@ -122,7 +132,15 @@ public class ReportIssueActivity extends AppCompatActivity {
             if (photo != null) {
                 showPhoto(Uri.parse(photo));
             }
+        } else {
+            restoreDraft();
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        saveDraft();
     }
 
     @Override
@@ -140,6 +158,31 @@ public class ReportIssueActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         executor.shutdown();
+    }
+
+    /** Writes what the student has typed so far, so leaving the screen loses nothing. */
+    private void saveDraft() {
+        draftStore.save(new ReportDraftStore.Draft(
+                textOf(editTitle),
+                textOf(editDescription),
+                textOf(editBuilding),
+                textOf(editFloor),
+                textOf(editRoom),
+                textOf(dropdownCategory)));
+    }
+
+    /** Fills the form from the saved draft, if there is one. */
+    private void restoreDraft() {
+        ReportDraftStore.Draft draft = draftStore.load();
+        if (draft == null) {
+            return;
+        }
+        editTitle.setText(draft.title);
+        editDescription.setText(draft.description);
+        editBuilding.setText(draft.building);
+        editFloor.setText(draft.floor);
+        editRoom.setText(draft.room);
+        dropdownCategory.setText(draft.category, false);
     }
 
     private void onCameraClicked() {
@@ -253,8 +296,8 @@ public class ReportIssueActivity extends AppCompatActivity {
         return false;
     }
 
-    private static String textOf(TextInputEditText edit) {
-        return edit.getText() == null ? "" : edit.getText().toString();
+    private static String textOf(TextView view) {
+        return view.getText() == null ? "" : view.getText().toString();
     }
 
     private static void clearErrorWhenTyping(TextInputEditText edit, TextInputLayout layout) {
