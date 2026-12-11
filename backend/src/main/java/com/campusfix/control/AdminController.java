@@ -4,6 +4,7 @@ import com.campusfix.entity.Staff;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
+import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.NotFoundException;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
@@ -21,14 +22,18 @@ public class AdminController {
 
     private final TicketRepository tickets;
     private final UserRepository users;
+    private final TicketEventPublisher events;
 
     /**
      * @param tickets where tickets are loaded and saved
      * @param users   where staff members are looked up
+     * @param events  tells listeners about each status change after it is saved
      */
-    public AdminController(TicketRepository tickets, UserRepository users) {
+    public AdminController(TicketRepository tickets, UserRepository users,
+                           TicketEventPublisher events) {
         this.tickets = tickets;
         this.users = users;
+        this.events = events;
     }
 
     /**
@@ -47,6 +52,7 @@ public class AdminController {
         Ticket ticket = requireTicket(ticketId);
         assignTicket(ticket, requireStaff(staffId));
         tickets.save(ticket);
+        events.publishPending(ticket);
     }
 
     /**
@@ -81,6 +87,7 @@ public class AdminController {
         Ticket ticket = requireTicket(ticketId);
         rejectTicket(ticket, reason);
         tickets.save(ticket);
+        events.publishPending(ticket);
     }
 
     /**
