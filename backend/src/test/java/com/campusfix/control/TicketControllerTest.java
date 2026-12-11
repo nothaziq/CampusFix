@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +21,7 @@ import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
+import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.InvalidStatusTransitionException;
 import com.campusfix.exception.ReopenWindowException;
 import com.campusfix.exception.ValidationException;
@@ -32,6 +34,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -41,6 +44,7 @@ public class TicketControllerTest {
 
     private TicketRepository tickets;
     private UserRepository users;
+    private TicketEventPublisher events;
     private TicketController controller;
     private Student student;
 
@@ -48,7 +52,9 @@ public class TicketControllerTest {
     public void setUp() {
         tickets = mock(TicketRepository.class);
         users = mock(UserRepository.class);
-        controller = new TicketController(tickets, users);
+
+        events = mock(TicketEventPublisher.class);
+        controller = new TicketController(tickets, users, events);
 
         NewUserData data = new NewUserData("Ayesha Khan", "ayesha@example.edu",
                 "hash", "242001", "BSSE", 5, null, null, 0);
@@ -328,5 +334,45 @@ public class TicketControllerTest {
 
         assertThrows(ReopenWindowException.class,
                 () -> controller.reopenTicket(STUDENT_ID, 10L, "Still leaking"));
+    }
+
+    @Test
+    public void startTicket_afterSaving_publishesPendingEvents() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, staff);
+
+        controller.startTicket(20L, 10L);
+
+        InOrder order = inOrder(tickets, events);
+        order.verify(tickets).save(ticket);
+        order.verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void resolveTicket_afterSaving_publishesPendingEvents() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        controller.resolveTicket(20L, 10L, "Replaced washer");
+
+        verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void confirmTicket_afterSaving_publishesPendingEvents() {
+        Ticket ticket = resolvedTicket(10);
+
+        controller.confirmTicket(STUDENT_ID, 10L, 4);
+
+        verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void reopenTicket_afterSaving_publishesPendingEvents() {
+        Ticket ticket = resolvedTicket(10);
+
+        controller.reopenTicket(STUDENT_ID, 10L, "Still leaking");
+
+        verify(events).publishPending(ticket);
     }
 }
