@@ -15,6 +15,7 @@ import com.campusfix.dto.RegisterRequest;
 import com.campusfix.dto.RegisteredUser;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.User;
+import com.campusfix.exception.AccountLockedException;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.factory.NewUserData;
@@ -158,4 +159,55 @@ public class AuthControllerTest {
         assertThrows(InvalidCredentialsException.class,
                 () -> auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass")));
     }
+
+    private void failLogin(String email, int times) {
+        for (int i = 0; i < times; i++) {
+            assertThrows(InvalidCredentialsException.class,
+                    () -> auth.login(new LoginRequest(email, "Wrong456")));
+        }
+    }
+
+    @Test
+    public void login_fiveWrongPasswords_locksTheAccountEvenForTheCorrectPassword() {
+        storedStudent("Str0ngPass");
+
+        failLogin("ayesha@example.edu", 5);
+
+        assertThrows(AccountLockedException.class,
+                () -> auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass")));
+    }
+
+    @Test
+    public void login_fourWrongPasswordsThenTheCorrectOne_stillSignsIn() {
+        storedStudent("Str0ngPass");
+        failLogin("ayesha@example.edu", 4);
+
+        LoginResponse result = auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass"));
+
+        assertTrue(jwt.isValid(result.token()));
+    }
+
+    @Test
+    public void login_successfulLogin_resetsTheFailureCount() {
+        User student = storedStudent("Str0ngPass");
+        failLogin("ayesha@example.edu", 4);
+        auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass"));
+
+        assertEquals(0, student.getFailedLoginAttempts());
+
+        failLogin("ayesha@example.edu", 4);
+        LoginResponse result = auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass"));
+        assertTrue(jwt.isValid(result.token()));
+    }
+
+    @Test
+    public void login_wrongPassword_savesTheUpdatedFailureCount() {
+        User student = storedStudent("Str0ngPass");
+
+        failLogin("ayesha@example.edu", 1);
+
+        assertEquals(1, student.getFailedLoginAttempts());
+        verify(users).save(student);
+    }
+
 }
