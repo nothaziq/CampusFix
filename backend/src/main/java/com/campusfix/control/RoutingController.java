@@ -8,6 +8,8 @@ import com.campusfix.entity.Department;
 import com.campusfix.entity.Staff;
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.ToIntFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +27,16 @@ public class RoutingController {
         DEPARTMENT_NAMES.put(Category.HVAC, "HVAC");
         DEPARTMENT_NAMES.put(Category.FURNITURE, "Furniture");
         DEPARTMENT_NAMES.put(Category.CLEANING, "Cleaning");
+    }
+
+    /**
+     * The department names routing knows about. Staff must belong to one of them, or
+     * routing can never send them a ticket.
+     *
+     * @return the names, sorted
+     */
+    public static Set<String> departmentNames() {
+        return new TreeSet<>(DEPARTMENT_NAMES.values());
     }
 
     private final ToIntFunction<Staff> activeTickets;
