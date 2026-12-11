@@ -21,6 +21,7 @@ import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
 import com.campusfix.exception.InvalidStatusTransitionException;
+import com.campusfix.exception.ReopenWindowException;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.factory.NewUserData;
 import com.campusfix.factory.UserFactory;
@@ -287,5 +288,45 @@ public class TicketControllerTest {
         userWithRole(Role.STUDENT, 8L, "other@example.edu");
 
         assertThrows(AccessDeniedException.class, () -> controller.confirmTicket(8L, 10L, 4));
+    }
+
+    @Test
+    public void reopenTicket_reporterWithReason_reopensAndKeepsTheReasonAsComment() {
+        Ticket ticket = resolvedTicket(10);
+
+        TicketDetail detail = controller.reopenTicket(STUDENT_ID, 10L, "Still leaking");
+
+        assertEquals("REOPENED", detail.status());
+        assertEquals(1, ticket.getComments().size());
+        assertEquals("Still leaking", ticket.getComments().get(0).getText());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void reopenTicket_blankReason_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.reopenTicket(STUDENT_ID, 10L, "  "));
+
+        assertEquals("reason", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void reopenTicket_otherStudent_throwsAccessDenied() {
+        resolvedTicket(10);
+        userWithRole(Role.STUDENT, 8L, "other@example.edu");
+
+        assertThrows(AccessDeniedException.class,
+                () -> controller.reopenTicket(8L, 10L, "Still leaking"));
+    }
+
+    @Test
+    public void reopenTicket_ticketNotResolved_throwsReopenWindowException() {
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticketOf(10, student)));
+
+        assertThrows(ReopenWindowException.class,
+                () -> controller.reopenTicket(STUDENT_ID, 10L, "Still leaking"));
     }
 }
