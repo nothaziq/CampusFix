@@ -1,6 +1,6 @@
 # CampusFix API contract (draft v1)
 
-Auth and tickets only. Admin, analytics, devices and notifications endpoints are added in a later PR.
+Auth, tickets, admin and notifications.
 Any change to this file goes through a pull request that both the Android and backend authors review.
 
 ## Conventions
@@ -156,3 +156,70 @@ Each call below returns `200` with the full ticket detail object. A move the sta
 
 `400` for a missing note, a rating outside 1 to 5, or an empty reason. `403` for the wrong role or not your ticket.
 Reopen is only possible while the ticket is `RESOLVED`. A closed ticket stays closed.
+
+## Admin (role ADMIN only)
+
+### GET `/api/admin/review-queue`
+`200`: array of ticket list rows (same shape as `GET /api/tickets`) in status `UNDER_REVIEW`.
+
+### POST `/api/admin/tickets/{id}/assign`
+Request: `{ "staffId": 31 }`. `200` with the full ticket detail, now `ASSIGNED`.
+`400` (`fieldErrors.staffId`) if no staff id is given or the staff member is not available.
+`404` if the ticket or the staff member does not exist. `409` if the ticket is not `UNDER_REVIEW`.
+
+### POST `/api/admin/tickets/{id}/reject`
+Request: `{ "reason": "Duplicate of CF-1001" }`. `200` with the full ticket detail, now `REJECTED`.
+`400` (`fieldErrors.reason`) if the reason is blank. `409` if the ticket is not `UNDER_REVIEW`.
+
+### GET `/api/admin/staff`
+`200`: array of staff, available ones first:
+```json
+{ "id": 31, "fullName": "Bilal Ahmed", "email": "bilal@example.edu", "employeeId": "E-31",
+  "department": "Plumbing", "available": true, "active": true }
+```
+
+### POST `/api/admin/users`
+Creates a staff account. Request:
+```json
+{ "fullName": "Bilal Ahmed", "email": "bilal@example.edu", "password": "Str0ngPass",
+  "employeeId": "E-31", "specialization": "Plumbing", "department": "Plumbing" }
+```
+`department` is one of `Electrical`, `Plumbing`, `IT`, `HVAC`, `Furniture`, `Cleaning`.
+`201` with the staff object shown above. `400` for a missing field, a password under 8
+characters, an email already in use, or an unknown department.
+
+### PATCH `/api/admin/users/{id}/deactivate`
+No body. `204`. The account can no longer log in; a staff member is also made unavailable.
+`400` if admins try to deactivate themselves. `404` if the user does not exist.
+
+### GET `/api/admin/analytics`
+`200`:
+```json
+{
+  "totalTickets": 42,
+  "countsByStatus": { "REPORTED": 3, "UNDER_REVIEW": 2, "ASSIGNED": 5, "IN_PROGRESS": 4,
+                      "RESOLVED": 6, "CLOSED": 20, "REOPENED": 1, "REJECTED": 1 },
+  "countsByCategory": { "ELECTRICAL": 10, "PLUMBING": 12, "NETWORK_IT": 8, "HVAC": 2,
+                        "FURNITURE": 4, "CLEANING": 3, "SECURITY": 1, "OTHER": 2 },
+  "averageResolutionHoursByDepartment": { "Electrical": 5.5, "Plumbing": 3.0 }
+}
+```
+Every status and category is listed, with `0` when there are none.
+
+### GET `/api/admin/analytics/export`
+`200` with `Content-Type: text/csv` and the file name `analytics.csv`. Columns `section,key,value`.
+
+## Notifications (any role)
+
+### GET `/api/notifications`
+`200`: the caller's notifications, newest first:
+```json
+{ "id": 9, "ticketId": 1024, "title": "CF-1024 assigned", "message": "Leaking tap in Block A",
+  "read": false, "sentAt": "2026-12-12T09:30:00Z" }
+```
+Who is notified: the student on `ASSIGNED`, `IN_PROGRESS`, `RESOLVED` and `REJECTED`; the
+assigned staff member on `ASSIGNED`, `REOPENED` and `CLOSED`; every admin on `UNDER_REVIEW`.
+
+### POST `/api/devices/token`
+Request: `{ "token": "<Firebase device token>" }`. `204`. Send it after every login; a new token
+replaces the old one. `400` if the token is blank.
