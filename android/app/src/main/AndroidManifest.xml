@@ -25,12 +25,16 @@
             </intent-filter>
         </activity>
         <activity
-                android:name=".ui.auth.RegisterActivity"
-                android:exported="false"
-                android:windowSoftInputMode="adjustResize" />
+            android:name=".ui.auth.RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.student.StudentHomeActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.student.ReportIssueActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:exported="false"

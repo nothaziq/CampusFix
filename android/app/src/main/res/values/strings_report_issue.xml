@@ -17,6 +17,13 @@
     <string name="report_button_remove_photo">Remove Photo</string>
     <string name="report_button_submit">Submit Report</string>
     <string name="report_photo_preview_description">Selected photo preview</string>
+    <string name="report_error_title_required">Enter a short title</string>
+    <string name="report_error_description_required">Describe the problem</string>
+    <string name="report_error_description_too_long">Keep the description under 2000 characters</string>
+    <string name="report_error_building_required">Enter the building</string>
+    <string name="report_error_floor_required">Enter the floor</string>
+    <string name="report_error_room_required">Enter the room</string>
+    <string name="report_submit_pending">Details look good. Sending comes next.</string>
 
     <string-array name="report_category_options">
         <item>Electrical</item>
