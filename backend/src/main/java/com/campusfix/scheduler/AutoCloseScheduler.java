@@ -35,9 +35,6 @@ public class AutoCloseScheduler {
         log.info("Auto-close checked {} tickets, closed {}", tickets.size(), closed);
         return closed;
     }
-        log.info("Auto-close checked {} tickets, closed {}", tickets.size(), closed);
-        return closed;
-    }
 
     private boolean isExpired(Ticket ticket, LocalDateTime now) {
         return ticket.getStatus() == TicketStatus.RESOLVED
