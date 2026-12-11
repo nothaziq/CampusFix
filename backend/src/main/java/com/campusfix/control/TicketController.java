@@ -7,6 +7,7 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
+import com.campusfix.entity.Comment;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
@@ -182,6 +183,32 @@ public class TicketController {
         ticket.confirm(rating);
         tickets.save(ticket);
         LOG.info("Ticket {} confirmed by student {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /**
+     * The student who reported a resolved ticket reopens it because the problem is not
+     * fixed: RESOLVED to REOPENED. The reason is kept as a comment on the ticket.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to reopen
+     * @param reason why the problem is not fixed; must not be blank
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the student who reported it
+     * @throws ValidationException if the reason is missing or blank
+     * @throws com.campusfix.exception.ReopenWindowException if the ticket is not RESOLVED
+     */
+    @Transactional
+    public TicketDetail reopenTicket(Long userId, Long ticketId, String reason) {
+        Ticket ticket = requireReporterTicket(userId, ticketId);
+        if (reason == null || reason.isBlank()) {
+            throw new ValidationException("reason", "Tell us why the problem is not fixed");
+        }
+        ticket.changeStatus(TicketStatus.REOPENED);
+        ticket.addComment(new Comment(ticket.getReporter(), reason.trim(), false));
+        tickets.save(ticket);
+        LOG.info("Ticket {} reopened by student {}", ticketId, userId);
         return toDetail(ticket);
     }
 
