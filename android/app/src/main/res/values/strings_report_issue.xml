@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_title">Report an Issue</string>
+    <string name="report_label_title">Title</string>
+    <string name="report_label_description">Description</string>
+    <string name="report_label_building">Building</string>
+    <string name="report_label_floor">Floor</string>
+    <string name="report_label_room">Room</string>
+    <string name="report_label_category">Category (optional)</string>
+    <string name="report_label_photo">Photo (optional)</string>
+    <string name="report_placeholder_title">Leaking tap near the washroom</string>
+    <string name="report_placeholder_building">Block A</string>
+    <string name="report_placeholder_floor">2</string>
+    <string name="report_placeholder_room">204</string>
+    <string name="report_button_camera">Take Photo</string>
+    <string name="report_button_gallery">Choose from Gallery</string>
+    <string name="report_button_remove_photo">Remove Photo</string>
+    <string name="report_button_submit">Submit Report</string>
+    <string name="report_photo_preview_description">Selected photo preview</string>
+
+    <string-array name="report_category_options">
+        <item>Electrical</item>
+        <item>Plumbing</item>
+        <item>Network / IT</item>
+        <item>HVAC</item>
+        <item>Furniture</item>
+        <item>Cleaning</item>
+        <item>Security</item>
+        <item>Other</item>
+    </string-array>
+</resources>
