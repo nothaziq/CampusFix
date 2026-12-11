@@ -97,6 +97,9 @@ public class Ticket {
     @Transient
     private final List<TicketEvent> pendingEvents = new ArrayList<>();
 
+    /** Lowest and highest rating a student can give. */
+    public static final int MIN_RATING = 1;
+    public static final int MAX_RATING = 5;
     private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
             new EnumMap<>(TicketStatus.class);
 
@@ -224,6 +227,22 @@ public class Ticket {
         this.rejectionReason = reason.trim();
     }
 
+    /**
+     * Closes a resolved ticket after the student confirms the fix, and stores the rating.
+     * The rating is stored only if the status change is allowed.
+     *
+     * @param rating from MIN_RATING to MAX_RATING
+     * @throws IllegalArgumentException if the rating is out of range
+     * @throws InvalidStatusTransitionException if the ticket is not RESOLVED
+     */
+    public synchronized void confirm(int rating) {
+        if (rating < MIN_RATING || rating > MAX_RATING) {
+            throw new IllegalArgumentException(
+                    "Rating must be from " + MIN_RATING + " to " + MAX_RATING);
+        }
+        changeStatus(TicketStatus.CLOSED);
+        this.rating = rating;
+    }
     public void assignTo(Staff staff) {
         this.assignee = staff;
     }
