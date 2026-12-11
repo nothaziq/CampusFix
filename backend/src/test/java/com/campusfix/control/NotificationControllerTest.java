@@ -1,6 +1,7 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -15,6 +16,7 @@ import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.event.TicketEvent;
+import com.campusfix.exception.ValidationException;
 import com.campusfix.gateway.NotificationGateway;
 import com.campusfix.repository.NotificationRepository;
 import com.campusfix.repository.TicketRepository;
@@ -137,5 +139,20 @@ public class NotificationControllerTest {
                 .map(view -> view.title()).toList();
 
         assertEquals(List.of("CF-12 resolved", "CF-12 assigned"), titles);
+    }
+
+    @Test
+    public void registerDeviceToken_newToken_replacesTheOldOne() {
+        when(users.findById(7L)).thenReturn(Optional.of(student));
+
+        notifications.registerDeviceToken(7L, " new-device ");
+
+        assertEquals("new-device", student.getFcmToken());
+        verify(users).save(student);
+    }
+
+    @Test
+    public void registerDeviceToken_blankToken_isRefused() {
+        assertThrows(ValidationException.class, () -> notifications.registerDeviceToken(7L, " "));
     }
 }

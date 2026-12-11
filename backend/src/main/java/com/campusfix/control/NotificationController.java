@@ -7,6 +7,8 @@ import com.campusfix.entity.Ticket;
 import com.campusfix.entity.User;
 import com.campusfix.event.TicketEvent;
 import com.campusfix.event.TicketListener;
+import com.campusfix.exception.NotFoundException;
+import com.campusfix.exception.ValidationException;
 import com.campusfix.gateway.NotificationGateway;
 import com.campusfix.repository.NotificationRepository;
 import com.campusfix.repository.TicketRepository;
@@ -106,6 +108,27 @@ public class NotificationController implements TicketListener {
         return notifications.findByRecipientUserIdOrderBySentAtDesc(userId).stream()
                 .map(NotificationController::toView)
                 .toList();
+    }
+
+    /**
+     * Saves the push token of the user's phone, so pushes reach it. A new token replaces the
+     * old one; the app sends it after every login.
+     *
+     * @param userId the signed-in user, taken from the token
+     * @param token  the Firebase device token
+     * @throws ValidationException if the token is blank
+     * @throws NotFoundException if the user does not exist
+     */
+    @Transactional
+    public void registerDeviceToken(Long userId, String token) {
+        if (token == null || token.isBlank()) {
+            throw new ValidationException("token", "A device token is required");
+        }
+        User user = users.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        user.setFcmToken(token.trim());
+        users.save(user);
+        log.info("Device token registered for user {}", userId);
     }
 
     private List<User> recipientsFor(TicketEvent event, Ticket ticket) {
