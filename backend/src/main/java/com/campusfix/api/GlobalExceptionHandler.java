@@ -1,5 +1,6 @@
 package com.campusfix.api;
 
+import com.campusfix.exception.AccountLockedException;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.InvalidStatusTransitionException;
 import com.campusfix.exception.NotFoundException;
@@ -49,6 +50,15 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", 401);
         body.put("error", "BAD_CREDENTIALS");
+        body.put("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccountLocked(AccountLockedException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("status", 401);
+        body.put("error", "ACCOUNT_LOCKED");
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
     }

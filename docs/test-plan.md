@@ -37,6 +37,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 25 | Status changes publish events after saving | test: add failing test for publishing events after status changes | feat: publish events after staff and student status changes | Haziq |
 | 26 | Ticket list, detail and create are reachable as REST endpoints | test: add failing test for ticket list, detail and create endpoints | feat: add ticket list, detail and create endpoints | Haziq |
 | 27 | Start, resolve, confirm and reopen are reachable as REST endpoints | test: add failing test for start, resolve, confirm and reopen endpoints | feat: add start, resolve, confirm and reopen endpoints | Haziq |
+| 28 | An account locks for 15 minutes after five failed logins | test: add failing test for lockout after five failed logins | feat: lock account for 15 minutes after five failed logins | Haziq |
 
 ## Equivalence partitions and boundaries
 
