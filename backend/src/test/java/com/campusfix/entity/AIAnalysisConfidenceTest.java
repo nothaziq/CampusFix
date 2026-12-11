@@ -1,6 +1,7 @@
 package com.campusfix.entity;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -26,5 +27,11 @@ public class AIAnalysisConfidenceTest {
     @Test
     public void isConfident_justAboveThreshold_returnsTrue() {
         assertTrue(analysisWith(0.71).isConfident(THRESHOLD));
+    }
+
+    @Test
+    public void isConfident_thresholdAboveOne_isRejected() {
+        assertThrows(IllegalArgumentException.class,
+                () -> analysisWith(0.9).isConfident(1.5));
     }
 }
