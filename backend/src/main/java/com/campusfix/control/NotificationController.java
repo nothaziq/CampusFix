@@ -1,18 +1,24 @@
 package com.campusfix.control;
 
+import com.campusfix.dto.NotificationView;
 import com.campusfix.entity.Admin;
+import com.campusfix.entity.Notification;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.User;
 import com.campusfix.event.TicketEvent;
 import com.campusfix.event.TicketListener;
 import com.campusfix.gateway.NotificationGateway;
+import com.campusfix.repository.NotificationRepository;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Tells people about ticket changes (FR12). It is a {@link TicketListener}, so it hears every
@@ -28,17 +34,21 @@ public class NotificationController implements TicketListener {
     private final TicketRepository tickets;
     private final UserRepository users;
     private final NotificationGateway gateway;
+    private final NotificationRepository notifications;
 
     /**
-     * @param tickets where the changed ticket is loaded
-     * @param users   where admins are found for review notifications
-     * @param gateway sends the push notifications
+     * @param tickets       where the changed ticket is loaded
+     * @param users         where admins are found for review notifications
+     * @param gateway       sends the push notifications
+     * @param notifications where each notification is stored for the in-app list
      */
     public NotificationController(TicketRepository tickets, UserRepository users,
-                                  NotificationGateway gateway) {
+                                  NotificationGateway gateway,
+                                  NotificationRepository notifications) {
         this.tickets = tickets;
         this.users = users;
         this.gateway = gateway;
+        this.notifications = notifications;
     }
 
     @Override
@@ -66,20 +76,36 @@ public class NotificationController implements TicketListener {
         String title = DISPLAY_ID_PREFIX + ticket.getTicketId() + " " + describe(event);
         String body = ticket.getTitle();
         List<User> recipients = recipientsFor(event, ticket);
-        recipients.forEach(user -> notifyUser(user, title, body));
+        recipients.forEach(user -> notifyUser(user, ticket.getTicketId(), title, body));
         return recipients.size();
     }
 
     /**
-     * Sends one notification to one user's device.
+     * Stores one notification for one user and sends it to their device. It is stored first,
+     * so the in-app list has it even when the push fails or FCM is not set up.
      *
-     * @param user  who receives it
-     * @param title the short title
-     * @param body  the message
+     * @param user     who receives it
+     * @param ticketId the ticket it is about; may be null
+     * @param title    the short title
+     * @param body     the message
      */
-    public void notifyUser(User user, String title, String body) {
+    public void notifyUser(User user, Long ticketId, String title, String body) {
+        notifications.save(new Notification(user, ticketId, title, body));
         boolean pushed = gateway.sendPush(user.getFcmToken(), title, body);
         log.debug("Notified user {} '{}' (push delivered: {})", user.getUserId(), title, pushed);
+    }
+
+    /**
+     * Lists one user's notifications, newest first.
+     *
+     * @param userId the signed-in user, taken from the token
+     * @return the notifications
+     */
+    @Transactional(readOnly = true)
+    public List<NotificationView> getUserNotifications(Long userId) {
+        return notifications.findByRecipientUserIdOrderBySentAtDesc(userId).stream()
+                .map(NotificationController::toView)
+                .toList();
     }
 
     private List<User> recipientsFor(TicketEvent event, Ticket ticket) {
@@ -122,5 +148,15 @@ public class NotificationController implements TicketListener {
             case REOPENED -> "reopened";
             case REJECTED -> "rejected";
         };
+    }
+
+    private static NotificationView toView(Notification notification) {
+        return new NotificationView(notification.getNotificationId(), notification.getTicketId(),
+                notification.getTitle(), notification.getMessage(), notification.isRead(),
+                toIso(notification.getSentAt()));
+    }
+
+    private static String toIso(LocalDateTime time) {
+        return time == null ? null : time.atZone(ZoneId.systemDefault()).toInstant().toString();
     }
 }
