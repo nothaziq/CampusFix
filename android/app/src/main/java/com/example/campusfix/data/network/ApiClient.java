@@ -49,4 +49,9 @@ public final class ApiClient {
     public static AuthApiService auth(Context context) {
         return get(context).create(AuthApiService.class);
     }
+
+    /** @return the ticket endpoints */
+    public static TicketApiService tickets(Context context) {
+        return get(context).create(TicketApiService.class);
+    }
 }
