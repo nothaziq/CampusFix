@@ -1,10 +1,14 @@
 package com.campusfix.api;
 
 import com.campusfix.control.NotificationController;
+import com.campusfix.dto.DeviceTokenRequest;
 import com.campusfix.dto.NotificationView;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -23,5 +27,13 @@ public class NotificationApi {
     @GetMapping("/notifications")
     public List<NotificationView> list(@AuthenticationPrincipal Long userId) {
         return notifications.getUserNotifications(userId);
+    }
+
+    /** Saves the caller's phone push token and answers 204. */
+    @PostMapping("/devices/token")
+    public ResponseEntity<Void> registerDevice(@AuthenticationPrincipal Long userId,
+                                               @RequestBody DeviceTokenRequest request) {
+        notifications.registerDeviceToken(userId, request.token());
+        return ResponseEntity.noContent().build();
     }
 }
