@@ -7,13 +7,17 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
+import com.campusfix.entity.Comment;
 import com.campusfix.entity.Location;
+import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import com.campusfix.entity.User;
+import com.campusfix.event.TicketEventPublisher;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.NotFoundException;
+import com.campusfix.exception.ValidationException;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
 import java.time.LocalDateTime;
@@ -35,10 +39,13 @@ public class TicketController {
 
     private final TicketRepository tickets;
     private final UserRepository users;
+    private final TicketEventPublisher events;
 
-    public TicketController(TicketRepository tickets, UserRepository users) {
+    public TicketController(TicketRepository tickets, UserRepository users,
+                            TicketEventPublisher events) {
         this.tickets = tickets;
         this.users = users;
+        this.events = events;
     }
 
     /**
@@ -108,6 +115,136 @@ public class TicketController {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
         return toDetail(ticket);
+    }
+
+    /**
+     * Staff starts work on a ticket assigned to them: ASSIGNED or REOPENED to IN_PROGRESS.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to start
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the assigned staff member
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not in a status that can be started
+     */
+    @Transactional
+    public TicketDetail startTicket(Long userId, Long ticketId) {
+        Ticket ticket = requireAssignedTicket(userId, ticketId);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        tickets.save(ticket);
+        events.publishPending(ticket);
+        LOG.info("Ticket {} started by staff {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /**
+     * Staff resolves a ticket assigned to them: IN_PROGRESS to RESOLVED, with a note
+     * describing the fix.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to resolve
+     * @param note what was done; must not be blank
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the assigned staff member
+     * @throws ValidationException if the note is missing or blank
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not IN_PROGRESS
+     */
+    @Transactional
+    public TicketDetail resolveTicket(Long userId, Long ticketId, String note) {
+        Ticket ticket = requireAssignedTicket(userId, ticketId);
+        if (note == null || note.isBlank()) {
+            throw new ValidationException("note", "A resolution note is required");
+        }
+        ticket.resolve(note);
+        tickets.save(ticket);
+        events.publishPending(ticket);
+        LOG.info("Ticket {} resolved by staff {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /**
+     * The student who reported a resolved ticket confirms the fix and rates it:
+     * RESOLVED to CLOSED.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to confirm
+     * @param rating from 1 to 5
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the student who reported it
+     * @throws ValidationException if the rating is missing or outside 1 to 5
+     * @throws com.campusfix.exception.InvalidStatusTransitionException if the ticket
+     *         is not RESOLVED
+     */
+    @Transactional
+    public TicketDetail confirmTicket(Long userId, Long ticketId, Integer rating) {
+        Ticket ticket = requireReporterTicket(userId, ticketId);
+        if (rating == null || rating < Ticket.MIN_RATING || rating > Ticket.MAX_RATING) {
+            throw new ValidationException("rating", "Rating must be from "
+                    + Ticket.MIN_RATING + " to " + Ticket.MAX_RATING);
+        }
+        ticket.confirm(rating);
+        tickets.save(ticket);
+        events.publishPending(ticket);
+        LOG.info("Ticket {} confirmed by student {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /**
+     * The student who reported a resolved ticket reopens it because the problem is not
+     * fixed: RESOLVED to REOPENED. The reason is kept as a comment on the ticket.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to reopen
+     * @param reason why the problem is not fixed; must not be blank
+     * @return the updated ticket detail
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the student who reported it
+     * @throws ValidationException if the reason is missing or blank
+     * @throws com.campusfix.exception.ReopenWindowException if the ticket is not RESOLVED
+     */
+    @Transactional
+    public TicketDetail reopenTicket(Long userId, Long ticketId, String reason) {
+        Ticket ticket = requireReporterTicket(userId, ticketId);
+        if (reason == null || reason.isBlank()) {
+            throw new ValidationException("reason", "Tell us why the problem is not fixed");
+        }
+        ticket.changeStatus(TicketStatus.REOPENED);
+        ticket.addComment(new Comment(ticket.getReporter(), reason.trim(), false));
+        tickets.save(ticket);
+        events.publishPending(ticket);
+        LOG.info("Ticket {} reopened by student {}", ticketId, userId);
+        return toDetail(ticket);
+    }
+
+    /** Finds a ticket and checks that the caller is the student who reported it. */
+    private Ticket requireReporterTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        boolean isReporter = user.getRole() == Role.STUDENT
+                && Objects.equals(ticket.getReporter().getUserId(), userId);
+        if (!isReporter) {
+            throw new AccessDeniedException("Only the student who reported this ticket can do that");
+        }
+        return ticket;
+    }
+
+    /** Finds a ticket and checks that the caller is the staff member assigned to it. */
+    private Ticket requireAssignedTicket(Long userId, Long ticketId) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        boolean isAssignee = user.getRole() == Role.STAFF
+                && ticket.getAssignee() != null
+                && Objects.equals(ticket.getAssignee().getUserId(), userId);
+        if (!isAssignee) {
+            throw new AccessDeniedException("Only the assigned staff member can change this ticket");
+        }
+        return ticket;
     }
 
     private static boolean canView(User user, Ticket ticket) {

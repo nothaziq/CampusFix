@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertSame;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -15,11 +16,16 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Role;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
-import com.campusfix.factory.NewUserData;
 import com.campusfix.entity.User;
+import com.campusfix.event.TicketEventPublisher;
+import com.campusfix.exception.InvalidStatusTransitionException;
+import com.campusfix.exception.ReopenWindowException;
+import com.campusfix.exception.ValidationException;
+import com.campusfix.factory.NewUserData;
 import com.campusfix.factory.UserFactory;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
@@ -28,6 +34,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -37,6 +44,7 @@ public class TicketControllerTest {
 
     private TicketRepository tickets;
     private UserRepository users;
+    private TicketEventPublisher events;
     private TicketController controller;
     private Student student;
 
@@ -44,7 +52,9 @@ public class TicketControllerTest {
     public void setUp() {
         tickets = mock(TicketRepository.class);
         users = mock(UserRepository.class);
-        controller = new TicketController(tickets, users);
+
+        events = mock(TicketEventPublisher.class);
+        controller = new TicketController(tickets, users, events);
 
         NewUserData data = new NewUserData("Ayesha Khan", "ayesha@example.edu",
                 "hash", "242001", "BSSE", 5, null, null, 0);
@@ -157,5 +167,212 @@ public class TicketControllerTest {
         assertEquals("CF-10", detail.displayId());
         assertEquals(1, detail.timeline().size());
         assertEquals("REPORTED", detail.timeline().get(0).status());
+    }
+    private Ticket assignedTicket(long id, User staff) {
+        Ticket ticket = ticketOf(id, student);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.assignTo((Staff) staff);
+        when(tickets.findById(id)).thenReturn(Optional.of(ticket));
+        return ticket;
+    }
+
+    @Test
+    public void startTicket_assignedStaff_movesTicketToInProgress() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, staff);
+
+        TicketDetail detail = controller.startTicket(20L, 10L);
+
+        assertEquals("IN_PROGRESS", detail.status());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void startTicket_otherStaff_throwsAccessDeniedAndKeepsStatus() {
+        User assignee = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, assignee);
+        userWithRole(Role.STAFF, 21L, "other.staff@example.edu");
+
+        assertThrows(AccessDeniedException.class, () -> controller.startTicket(21L, 10L));
+
+        assertEquals(TicketStatus.ASSIGNED, ticket.getStatus());
+    }
+
+    @Test
+    public void startTicket_student_throwsAccessDenied() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        assignedTicket(10, staff);
+
+        assertThrows(AccessDeniedException.class, () -> controller.startTicket(STUDENT_ID, 10L));
+    }
+
+    private Ticket inProgressTicket(long id, User staff) {
+        Ticket ticket = assignedTicket(id, staff);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        return ticket;
+    }
+
+    @Test
+    public void resolveTicket_assignedStaffWithNote_movesTicketToResolved() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        TicketDetail detail = controller.resolveTicket(20L, 10L, "Replaced washer");
+
+        assertEquals("RESOLVED", detail.status());
+        assertEquals("Replaced washer", detail.resolutionNote());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void resolveTicket_blankNote_throwsValidationExceptionAndKeepsStatus() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.resolveTicket(20L, 10L, "   "));
+
+        assertEquals("note", ex.getField());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
+    }
+
+    @Test
+    public void resolveTicket_ticketNotInProgress_throwsInvalidTransition() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        assignedTicket(10, staff);
+
+        assertThrows(InvalidStatusTransitionException.class,
+                () -> controller.resolveTicket(20L, 10L, "Replaced washer"));
+    }
+
+    private Ticket resolvedTicket(long id) {
+        Ticket ticket = ticketOf(id, student);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        ticket.resolve("Replaced washer");
+        when(tickets.findById(id)).thenReturn(Optional.of(ticket));
+        return ticket;
+    }
+
+    @Test
+    public void confirmTicket_reporterWithValidRating_closesTicketAndStoresRating() {
+        Ticket ticket = resolvedTicket(10);
+
+        TicketDetail detail = controller.confirmTicket(STUDENT_ID, 10L, 4);
+
+        assertEquals("CLOSED", detail.status());
+        assertEquals(Integer.valueOf(4), detail.rating());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void confirmTicket_ratingZero_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.confirmTicket(STUDENT_ID, 10L, 0));
+
+        assertEquals("rating", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void confirmTicket_ratingSix_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.confirmTicket(STUDENT_ID, 10L, 6));
+
+        assertEquals("rating", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void confirmTicket_otherStudent_throwsAccessDenied() {
+        resolvedTicket(10);
+        userWithRole(Role.STUDENT, 8L, "other@example.edu");
+
+        assertThrows(AccessDeniedException.class, () -> controller.confirmTicket(8L, 10L, 4));
+    }
+
+    @Test
+    public void reopenTicket_reporterWithReason_reopensAndKeepsTheReasonAsComment() {
+        Ticket ticket = resolvedTicket(10);
+
+        TicketDetail detail = controller.reopenTicket(STUDENT_ID, 10L, "Still leaking");
+
+        assertEquals("REOPENED", detail.status());
+        assertEquals(1, ticket.getComments().size());
+        assertEquals("Still leaking", ticket.getComments().get(0).getText());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void reopenTicket_blankReason_throwsValidationExceptionAndKeepsStatus() {
+        Ticket ticket = resolvedTicket(10);
+
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> controller.reopenTicket(STUDENT_ID, 10L, "  "));
+
+        assertEquals("reason", ex.getField());
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void reopenTicket_otherStudent_throwsAccessDenied() {
+        resolvedTicket(10);
+        userWithRole(Role.STUDENT, 8L, "other@example.edu");
+
+        assertThrows(AccessDeniedException.class,
+                () -> controller.reopenTicket(8L, 10L, "Still leaking"));
+    }
+
+    @Test
+    public void reopenTicket_ticketNotResolved_throwsReopenWindowException() {
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticketOf(10, student)));
+
+        assertThrows(ReopenWindowException.class,
+                () -> controller.reopenTicket(STUDENT_ID, 10L, "Still leaking"));
+    }
+
+    @Test
+    public void startTicket_afterSaving_publishesPendingEvents() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = assignedTicket(10, staff);
+
+        controller.startTicket(20L, 10L);
+
+        InOrder order = inOrder(tickets, events);
+        order.verify(tickets).save(ticket);
+        order.verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void resolveTicket_afterSaving_publishesPendingEvents() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        Ticket ticket = inProgressTicket(10, staff);
+
+        controller.resolveTicket(20L, 10L, "Replaced washer");
+
+        verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void confirmTicket_afterSaving_publishesPendingEvents() {
+        Ticket ticket = resolvedTicket(10);
+
+        controller.confirmTicket(STUDENT_ID, 10L, 4);
+
+        verify(events).publishPending(ticket);
+    }
+
+    @Test
+    public void reopenTicket_afterSaving_publishesPendingEvents() {
+        Ticket ticket = resolvedTicket(10);
+
+        controller.reopenTicket(STUDENT_ID, 10L, "Still leaking");
+
+        verify(events).publishPending(ticket);
     }
 }
