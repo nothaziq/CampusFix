@@ -15,7 +15,15 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        val baseUrl = (project.findProperty("campusfix.baseUrl") as String?)
+            ?: "http://10.0.2.2:8080/"
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
