@@ -17,6 +17,7 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.TicketStatus;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -125,5 +126,18 @@ public class TicketApiTest {
         when(tickets.reopenTicket(7L, 10L, "Still leaking")).thenReturn(detail());
 
         assertEquals(detail(), api.reopen(7L, 10L, new ReopenRequest("Still leaking")));
+    }
+
+    @Test
+    public void create_afterSaving_startsTheAiAnalysisOfTheNewTicket() {
+        AtomicReference<Long> analysed = new AtomicReference<>();
+        TicketApi apiWithAi = new TicketApi(tickets, attachments, analysed::set);
+        when(tickets.submitTicket(eq(7L), any(SubmitTicketRequest.class)))
+                .thenReturn(new TicketCreated(10L, "CF-10", "REPORTED"));
+
+        apiWithAi.create(7L, "Leaking tap", "Water drips", "Block A", "2", "204",
+                Category.PLUMBING, null);
+
+        assertEquals(Long.valueOf(10L), analysed.get());
     }
 }

@@ -1,6 +1,7 @@
 package com.campusfix.api;
 
 import com.campusfix.control.AttachmentController;
+import com.campusfix.control.TicketAnalysisTrigger;
 import com.campusfix.control.TicketController;
 import com.campusfix.dto.ConfirmRequest;
 import com.campusfix.dto.ReopenRequest;
@@ -13,6 +14,7 @@ import com.campusfix.entity.TicketStatus;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,10 +37,19 @@ public class TicketApi {
 
     private final TicketController tickets;
     private final AttachmentController attachments;
+    private final TicketAnalysisTrigger analysis;
 
+    /** Creates the API with no AI analysis, for tests that do not need it. */
     public TicketApi(TicketController tickets, AttachmentController attachments) {
+        this(tickets, attachments, ticketId -> { });
+    }
+
+    @Autowired
+    public TicketApi(TicketController tickets, AttachmentController attachments,
+                     TicketAnalysisTrigger analysis) {
         this.tickets = tickets;
         this.attachments = attachments;
+        this.analysis = analysis;
     }
 
     /** Lists the tickets the caller may see, optionally only those in one status. */
@@ -80,6 +91,7 @@ public class TicketApi {
             attachments.addReportPhoto(userId, created.id(), image.getContentType(),
                     readBytes(image));
         }
+        analysis.analyzeLater(created.id());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
