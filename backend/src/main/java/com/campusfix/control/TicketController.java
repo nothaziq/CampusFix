@@ -1,6 +1,5 @@
 package com.campusfix.control;
 
-import com.campusfix.entity.AIAnalysis;
 import com.campusfix.dto.AIAnalysisView;
 import com.campusfix.dto.AttachmentView;
 import com.campusfix.dto.CommentAuthor;
@@ -12,6 +11,7 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
+import com.campusfix.entity.AIAnalysis;
 import com.campusfix.entity.Comment;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Role;
@@ -338,6 +338,7 @@ public class TicketController {
                 ticket.getRejectionReason(),
                 toUserRef(ticket.getReporter()),
                 toUserRef(ticket.getAssignee()),
+                toAiView(ticket.getAiAnalysis()),
                 ticket.getHistory().stream()
                         .map(change -> new TimelineEntry(change.getStatus().name(),
                                 toIso(change.getChangedAt())))
