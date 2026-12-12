@@ -140,7 +140,7 @@ public class Ticket {
      * Moves the ticket to a new status if the life-cycle rules allow it.
      *
      * @param newStatus the status to move to
-     * @throws InvalidStatusTransitionException if the move is not allowed
+     * @throws InvalidStatusTransitionException if the move is not allowed, including and change to a CLOSED or REJECTED ticket
      * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
      * @throws IllegalArgumentException if newStatus is null
      */
@@ -153,6 +153,10 @@ public class Ticket {
                     "Only a RESOLVED ticket can be reopened, but this one is " + status);
         }
         if (!ALLOWED.get(status).contains(newStatus)) {
+            if (ALLOWED.get(status).isEmpty()) {
+                throw new InvalidStatusTransitionException(
+                        "Ticket is already " + status + " and cannot be changed");
+            }
             throw new InvalidStatusTransitionException(
                     "Ticket cannot move from " + status + " to " + newStatus);
         }
