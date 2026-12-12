@@ -92,7 +92,7 @@ public class AttachmentController {
                 .orElseThrow(() -> new InvalidCredentialsException("Unknown user"));
         Ticket ticket = tickets.findByAttachmentsAttachmentId(attachmentId)
                 .orElseThrow(() -> new NotFoundException("Attachment not found"));
-        if (!canView(user, ticket)) {
+        if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to view this photo");
         }
         Attachment attachment = ticket.getAttachments().stream()
@@ -100,14 +100,5 @@ public class AttachmentController {
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Attachment not found"));
         return new AttachmentFile(attachment.getFileType(), storage.read(attachment.getUrl()));
-    }
-
-    private static boolean canView(User user, Ticket ticket) {
-        return switch (user.getRole()) {
-            case ADMIN -> true;
-            case STUDENT -> Objects.equals(ticket.getReporter().getUserId(), user.getUserId());
-            case STAFF -> ticket.getAssignee() != null
-                    && Objects.equals(ticket.getAssignee().getUserId(), user.getUserId());
-        };
     }
 }
