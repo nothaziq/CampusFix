@@ -69,12 +69,7 @@ public class TicketController {
         if (!(user instanceof Student reporter)) {
             throw new AccessDeniedException("Only students can report issues");
         }
-        requireText("title", request.title(), "Title is required");
-        requireText("description", request.description(), "Description is required");
-        requireText("building", request.building(), "Building is required");
-        if (request.category() == null) {
-            throw new ValidationException("category", "Category is required");
-        }
+        validate(request);
         Location location = new Location(request.building(), request.floor(), request.room());
         Ticket ticket = new Ticket(reporter, request.title(), request.description(),
                 location, request.category());
@@ -83,6 +78,15 @@ public class TicketController {
         LOG.info("Ticket {} reported by student {}", saved.getTicketId(), reporterId);
         return new TicketCreated(saved.getTicketId(),
                 DISPLAY_ID_PREFIX + saved.getTicketId(), saved.getStatus().name());
+    }
+
+    private void validate(SubmitTicketRequest request) {
+        requireText("title", request.title(), "Title is required");
+        requireText("description", request.description(), "Description is required");
+        requireText("building", request.building(), "Building is required");
+        if (request.category() == null) {
+            throw new ValidationException("category", "Category is required");
+        }
     }
 
     /**
