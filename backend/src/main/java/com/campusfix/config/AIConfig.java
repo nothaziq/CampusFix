@@ -32,7 +32,7 @@ public class AIConfig {
     @Bean
     public AIServiceGateway aiServiceGateway(
             @Value("${campusfix.gemini.api-key:}") String apiKey,
-            @Value("${campusfix.gemini.model:gemini-flash-latest}") String model) {
+            @Value("${campusfix.gemini.model:gemini-3.1-flash-lite}") String model) {
         if (apiKey == null || apiKey.isBlank()) {
             LOG.info("GEMINI_API_KEY is not set, using the rule-based mock AI");
             return new MockAIServiceGateway();
