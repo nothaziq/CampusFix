@@ -60,11 +60,18 @@ public class TicketController {
      * @return the id, display id and status of the new ticket
      * @throws InvalidCredentialsException if the token's user no longer exists
      * @throws AccessDeniedException if the user is not a student
+     * @throws ValidationException if the title, description, building or category is missing
      */
     public TicketCreated submitTicket(Long reporterId, SubmitTicketRequest request) {
         User user = requireUser(reporterId);
         if (!(user instanceof Student reporter)) {
             throw new AccessDeniedException("Only students can report issues");
+        }
+        requireText("title", request.title(), "Title is required");
+        requireText("description", request.description(), "Description is required");
+        requireText("building", request.building(), "Building is required");
+        if (request.category() == null) {
+            throw new ValidationException("category", "Category is required");
         }
         Location location = new Location(request.building(), request.floor(), request.room());
         Ticket ticket = new Ticket(reporter, request.title(), request.description(),
@@ -292,6 +299,12 @@ public class TicketController {
     private User requireUser(Long userId) {
         return users.findById(userId)
                 .orElseThrow(() -> new InvalidCredentialsException("Unknown user"));
+    }
+
+    private static void requireText(String field, String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException(field, message);
+        }
     }
 
     private static TicketSummary toSummary(Ticket ticket) {

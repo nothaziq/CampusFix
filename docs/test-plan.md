@@ -40,6 +40,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 28 | An account locks for 15 minutes after five failed logins | test: add failing test for lockout after five failed logins | feat: lock account for 15 minutes after five failed logins | Haziq |
 | 29 | AI confidence of 0.70 counts as confident, 0.69 does not | test: add failing test for confidence threshold of 0.70 | feat: add AIAnalysis.isConfident | Haziq |
 | 30 | Uploads accept only JPEG and PNG photos up to 5 MB | test: add failing test for unsupported file type | feat: validate image type and size on upload | Hareem |
+| 31 | A ticket with a blank title, description, building or category is rejected | test: add failing test for blank ticket title returning 400 | fix: reject blank title, description, building and category | Haziq |
 
 ## Equivalence partitions and boundaries
 

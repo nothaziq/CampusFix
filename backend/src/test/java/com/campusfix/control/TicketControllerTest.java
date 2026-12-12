@@ -85,6 +85,54 @@ public class TicketControllerTest {
         assertEquals("REPORTED", result.status());
     }
 
+    @Test
+    public void submitTicket_blankTitle_isRejectedWithTitleError() {
+        SubmitTicketRequest request = new SubmitTicketRequest("   ",
+                "Water drips all day", "Block A", "2", "204", Category.PLUMBING);
+
+        ValidationException error = assertThrows(ValidationException.class,
+                () -> controller.submitTicket(STUDENT_ID, request));
+
+        assertEquals("title", error.getField());
+        verify(tickets, never()).save(any(Ticket.class));
+    }
+
+    @Test
+    public void submitTicket_blankDescription_isRejectedWithDescriptionError() {
+        SubmitTicketRequest request = new SubmitTicketRequest("Leaking tap",
+                "", "Block A", "2", "204", Category.PLUMBING);
+
+        ValidationException error = assertThrows(ValidationException.class,
+                () -> controller.submitTicket(STUDENT_ID, request));
+
+        assertEquals("description", error.getField());
+        verify(tickets, never()).save(any(Ticket.class));
+    }
+
+    @Test
+    public void submitTicket_missingBuilding_isRejectedWithBuildingError() {
+        SubmitTicketRequest request = new SubmitTicketRequest("Leaking tap",
+                "Water drips all day", null, "2", "204", Category.PLUMBING);
+
+        ValidationException error = assertThrows(ValidationException.class,
+                () -> controller.submitTicket(STUDENT_ID, request));
+
+        assertEquals("building", error.getField());
+        verify(tickets, never()).save(any(Ticket.class));
+    }
+
+    @Test
+    public void submitTicket_missingCategory_isRejectedWithCategoryError() {
+        SubmitTicketRequest request = new SubmitTicketRequest("Leaking tap",
+                "Water drips all day", "Block A", "2", "204", null);
+
+        ValidationException error = assertThrows(ValidationException.class,
+                () -> controller.submitTicket(STUDENT_ID, request));
+
+        assertEquals("category", error.getField());
+        verify(tickets, never()).save(any(Ticket.class));
+    }
+
     private Ticket ticketOf(long id, Student reporter) {
         Ticket ticket = new Ticket(reporter, "Ticket " + id, "Details",
                 new com.campusfix.entity.Location("Block A", "2", "204"), Category.PLUMBING);
