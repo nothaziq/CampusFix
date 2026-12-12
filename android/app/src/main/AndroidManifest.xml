@@ -41,6 +41,9 @@
             android:name=".ui.student.StudentHomeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.staff.StaffHomeActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.student.ReportIssueActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
