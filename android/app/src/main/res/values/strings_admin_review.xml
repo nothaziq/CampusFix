@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_back">Back</string>
+    <string name="review_ticket_id_placeholder">CF-0000</string>
+    <string name="review_status_pending">Pending Review</string>
+    <string name="review_submitted_placeholder">Submitted by student on date</string>
+    <string name="review_title_placeholder">Ticket title</string>
+    <string name="review_description_placeholder">Ticket description</string>
+    <string name="review_location_placeholder">Block, floor, room</string>
+    <string name="review_photo_description">Photograph attached to the ticket</string>
+    <string name="review_ai_title">AI suggestion</string>
+    <string name="review_ai_category_label">Suggested category</string>
+    <string name="review_ai_priority_label">Suggested priority</string>
+    <string name="review_ai_confidence_label">Confidence</string>
+    <string name="review_ai_summary_label">Summary</string>
+    <string name="review_ai_none">No AI suggestion available</string>
+    <string name="review_value_placeholder">Not available</string>
+    <string name="review_decision_title">Assignment Decision</string>
+    <string name="review_staff_hint">Assign staff member</string>
+    <string name="review_assign">Assign Ticket</string>
+    <string name="review_reason_hint">Rejection reason</string>
+    <string name="review_reason_helper">Required to reject this ticket</string>
+    <string name="review_reject">Reject Ticket</string>
+</resources>

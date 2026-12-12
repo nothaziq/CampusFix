@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manage_back">Back</string>
+    <string name="manage_ticket_id_placeholder">CF-0000</string>
+    <string name="manage_priority_placeholder">Priority</string>
+    <string name="manage_category_placeholder">Category</string>
+    <string name="manage_reported_placeholder">Reported on date</string>
+    <string name="manage_title_placeholder">Ticket title</string>
+    <string name="manage_description_placeholder">Ticket description</string>
+    <string name="manage_location_placeholder">Block, floor, room</string>
+    <string name="manage_student_photo_label">Student issue photograph</string>
+    <string name="manage_update_title">Update Ticket Status</string>
+    <string name="manage_current_status_label">Current status</string>
+    <string name="manage_status_placeholder">Assigned</string>
+    <string name="manage_start_work">Start Work</string>
+    <string name="manage_note_hint">Resolution notes</string>
+    <string name="manage_note_helper">Required to resolve this ticket</string>
+    <string name="manage_photo_label">Resolution photograph (optional)</string>
+    <string name="manage_upload_photo">Upload Resolution Photograph</string>
+    <string name="manage_resolve">Mark as Resolved</string>
+    <string name="manage_photo_description">Photograph attached to the ticket</string>
+</resources>

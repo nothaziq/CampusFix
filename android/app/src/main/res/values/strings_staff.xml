@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="staff_title">CampusFix Staff</string>
+    <string name="staff_department_placeholder">Department</string>
+    <string name="staff_greeting_placeholder">Hello, Staff</string>
+    <string name="staff_stat_assigned">Assigned</string>
+    <string name="staff_stat_in_progress">In Progress</string>
+    <string name="staff_stat_resolved">Resolved</string>
+    <string name="staff_queue_title">Assigned Queue</string>
+    <string name="staff_queue_sorted">Sorted by priority</string>
+    <string name="staff_empty_queue">No tickets assigned to you</string>
+</resources>
