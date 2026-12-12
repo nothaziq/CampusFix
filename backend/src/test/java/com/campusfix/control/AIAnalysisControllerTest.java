@@ -1,6 +1,8 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.campusfix.entity.AIAnalysis;
@@ -89,5 +91,62 @@ public class AIAnalysisControllerTest {
 
         assertTrue(result.isPresent());
         assertEquals(2, calls.get());
+    }
+
+    private AIServiceGateway answeringWithConfidence(double confidence) {
+        return (title, description, category) ->
+                new AIAnalysis(Category.ELECTRICAL, Priority.HIGH, confidence, "Broken light");
+    }
+
+    @Test
+    public void processTicket_confidenceJustBelowThreshold_underReviewAndReturnsFalse() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.69), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        assertFalse(controller.processTicket(ticket));
+        assertEquals(TicketStatus.UNDER_REVIEW, ticket.getStatus());
+    }
+
+    @Test
+    public void processTicket_confidenceExactlyAtThreshold_staysReportedAndReturnsTrue() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.70), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        assertTrue(controller.processTicket(ticket));
+        assertEquals(TicketStatus.REPORTED, ticket.getStatus());
+    }
+
+    @Test
+    public void processTicket_confidenceJustAboveThreshold_returnsTrue() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.71), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+
+        assertTrue(controller.processTicket(newTicket()));
+    }
+
+    @Test
+    public void processTicket_confident_appliesPredictedCategoryAndPriority() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.90), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        controller.processTicket(ticket);
+
+        assertEquals(Category.ELECTRICAL, ticket.getCategory());
+        assertEquals(Priority.HIGH, ticket.getPriority());
+    }
+
+    @Test
+    public void processTicket_lowConfidence_keepsTheStudentsCategoryAndSetsNoPriority() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.30), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        controller.processTicket(ticket);
+
+        assertEquals(Category.PLUMBING, ticket.getCategory());
+        assertNull(ticket.getPriority());
     }
 }
