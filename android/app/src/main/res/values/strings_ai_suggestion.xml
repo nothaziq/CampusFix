@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_suggestion_title">AI suggestion</string>
+    <string name="ai_suggestion_category">Category: %1$s</string>
+    <string name="ai_suggestion_priority">Priority: %1$s</string>
+    <string name="ai_suggestion_confidence">Confidence: %1$d%%</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ticket_detail_reopen_button">Reopen</string>
+    <string name="reopen_dialog_title">Reopen this ticket</string>
+    <string name="reopen_dialog_hint">What is still wrong?</string>
+    <string name="reopen_dialog_submit">Reopen</string>
+    <string name="reopen_dialog_cancel">Cancel</string>
+    <string name="reopen_error_empty">Please say what is still wrong.</string>
+    <string name="reopen_done">The ticket has been reopened.</string>
+</resources>

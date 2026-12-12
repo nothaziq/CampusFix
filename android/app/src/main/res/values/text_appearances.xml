@@ -10,6 +10,11 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <style name="TextAppearance.CampusFix.LabelLg" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
     <style name="TextAppearance.CampusFix.BodyMd" parent="">
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">sans-serif</item>

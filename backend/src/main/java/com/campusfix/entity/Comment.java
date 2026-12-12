@@ -42,6 +42,17 @@ public class Comment {
         this.text = newText;
     }
 
+    /**
+     * A public comment is visible to everyone. An internal comment is hidden
+     * from students and visible to staff and admins.
+     */
+    public boolean isVisibleTo(User viewer) {
+        if (!internal) {
+            return true;
+        }
+        return viewer.getRole() != Role.STUDENT;
+    }
+
     public Long getCommentId() { return commentId; }
     public String getText() { return text; }
     public LocalDateTime getPostedAt() { return postedAt; }

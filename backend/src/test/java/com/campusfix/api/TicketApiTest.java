@@ -1,9 +1,13 @@
 package com.campusfix.api;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.campusfix.control.AttachmentController;
 import com.campusfix.control.TicketController;
 import com.campusfix.dto.ConfirmRequest;
 import com.campusfix.dto.ReopenRequest;
@@ -13,21 +17,25 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.TicketStatus;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 
 public class TicketApiTest {
 
     private TicketController tickets;
+    private AttachmentController attachments;
     private TicketApi api;
 
     @Before
     public void setUp() {
         tickets = mock(TicketController.class);
-        api = new TicketApi(tickets);
+        attachments = mock(AttachmentController.class);
+        api = new TicketApi(tickets, attachments);
     }
 
     private TicketSummary summary() {
@@ -37,8 +45,8 @@ public class TicketApiTest {
 
     private TicketDetail detail() {
         return new TicketDetail(10L, "CF-10", "Leaking tap", "Water drips", "ASSIGNED",
-                "PLUMBING", "MEDIUM", null, null, null, null, null, null, null, null,
-                List.of());
+                "PLUMBING", "MEDIUM", null, null, null, null, null, null, null, null, null,
+                List.of(), List.of());
     }
 
     @Test
@@ -72,10 +80,24 @@ public class TicketApiTest {
         when(tickets.submitTicket(7L, expected)).thenReturn(created);
 
         ResponseEntity<TicketCreated> response = api.create(7L, "Leaking tap", "Water drips",
-                "Block A", "2", "204", Category.PLUMBING);
+                "Block A", "2", "204", Category.PLUMBING, null);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(created, response.getBody());
+    }
+
+    @Test
+    public void create_withPhoto_attachesThePhotoToTheNewTicket() {
+        TicketCreated created = new TicketCreated(10L, "CF-10", "REPORTED");
+        when(tickets.submitTicket(eq(7L), any(SubmitTicketRequest.class))).thenReturn(created);
+        byte[] bytes = {1, 2, 3};
+        MockMultipartFile photo = new MockMultipartFile("image", "leak.jpg", "image/jpeg", bytes);
+
+        ResponseEntity<TicketCreated> response = api.create(7L, "Leaking tap", "Water drips",
+                "Block A", "2", "204", Category.PLUMBING, photo);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        verify(attachments).addReportPhoto(7L, 10L, "image/jpeg", bytes);
     }
 
     @Test
@@ -104,5 +126,18 @@ public class TicketApiTest {
         when(tickets.reopenTicket(7L, 10L, "Still leaking")).thenReturn(detail());
 
         assertEquals(detail(), api.reopen(7L, 10L, new ReopenRequest("Still leaking")));
+    }
+
+    @Test
+    public void create_afterSaving_startsTheAiAnalysisOfTheNewTicket() {
+        AtomicReference<Long> analysed = new AtomicReference<>();
+        TicketApi apiWithAi = new TicketApi(tickets, attachments, analysed::set);
+        when(tickets.submitTicket(eq(7L), any(SubmitTicketRequest.class)))
+                .thenReturn(new TicketCreated(10L, "CF-10", "REPORTED"));
+
+        apiWithAi.create(7L, "Leaking tap", "Water drips", "Block A", "2", "204",
+                Category.PLUMBING, null);
+
+        assertEquals(Long.valueOf(10L), analysed.get());
     }
 }
