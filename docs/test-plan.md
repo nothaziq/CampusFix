@@ -41,6 +41,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 29 | AI confidence of 0.70 counts as confident, 0.69 does not | test: add failing test for confidence threshold of 0.70 | feat: add AIAnalysis.isConfident | Haziq |
 | 30 | Uploads accept only JPEG and PNG photos up to 5 MB | test: add failing test for unsupported file type | feat: validate image type and size on upload | Hareem |
 | 31 | A ticket with a blank title, description, building or category is rejected | test: add failing test for blank ticket title returning 400 | fix: reject blank title, description, building and category | Haziq |
+| 32 | registerFailedLogin rejects a null time | test: add failing test for null time in registerFailedLogin | fix: reject a null time in registerFailedLogin | Haziq |
 
 ## Equivalence partitions and boundaries
 
