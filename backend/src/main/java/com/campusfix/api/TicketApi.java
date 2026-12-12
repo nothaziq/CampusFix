@@ -1,5 +1,6 @@
 package com.campusfix.api;
 
+import com.campusfix.control.AttachmentController;
 import com.campusfix.control.TicketController;
 import com.campusfix.dto.ConfirmRequest;
 import com.campusfix.dto.ReopenRequest;
@@ -9,6 +10,8 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.TicketStatus;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,19 +23,22 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Thin REST layer for tickets. The signed-in user always comes from the token.
- * All logic lives in TicketController.
+ * All logic lives in TicketController and AttachmentController.
  */
 @RestController
 @RequestMapping("/api/tickets")
 public class TicketApi {
 
     private final TicketController tickets;
+    private final AttachmentController attachments;
 
-    public TicketApi(TicketController tickets) {
+    public TicketApi(TicketController tickets, AttachmentController attachments) {
         this.tickets = tickets;
+        this.attachments = attachments;
     }
 
     /** Lists the tickets the caller may see, optionally only those in one status. */
@@ -49,7 +55,10 @@ public class TicketApi {
         return tickets.getTicket(userId, id);
     }
 
-    /** Reports a new issue from a form and answers 201. */
+    /**
+     * Reports a new issue from a form, with an optional photo in the "image" part,
+     * and answers 201. A bad photo is refused before the ticket is saved.
+     */
     @PostMapping
     public ResponseEntity<TicketCreated> create(
             @AuthenticationPrincipal Long userId,
@@ -58,12 +67,21 @@ public class TicketApi {
             @RequestParam(name = "building", required = false) String building,
             @RequestParam(name = "floor", required = false) String floor,
             @RequestParam(name = "room", required = false) String room,
-            @RequestParam(name = "category", required = false) Category category) {
+            @RequestParam(name = "category", required = false) Category category,
+            @RequestParam(name = "image", required = false) MultipartFile image) {
+        boolean hasPhoto = image != null && !image.isEmpty();
+        if (hasPhoto) {
+            attachments.checkUpload(image.getContentType(), image.getSize());
+        }
         SubmitTicketRequest request = new SubmitTicketRequest(
                 title, description, building, floor, room, category);
-        return ResponseEntity.status(HttpStatus.CREATED).body(tickets.submitTicket(userId, request));
+        TicketCreated created = tickets.submitTicket(userId, request);
+        if (hasPhoto) {
+            attachments.addReportPhoto(userId, created.id(), image.getContentType(),
+                    readBytes(image));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
-
 
     /** Staff starts work on a ticket assigned to them. */
     @PostMapping("/{id}/start")
@@ -90,5 +108,13 @@ public class TicketApi {
     public TicketDetail reopen(@AuthenticationPrincipal Long userId, @PathVariable Long id,
                                @RequestBody ReopenRequest request) {
         return tickets.reopenTicket(userId, id, request.reason());
+    }
+
+    private static byte[] readBytes(MultipartFile image) {
+        try {
+            return image.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the uploaded photo", e);
+        }
     }
 }

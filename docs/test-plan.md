@@ -39,12 +39,13 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 27 | Start, resolve, confirm and reopen are reachable as REST endpoints | test: add failing test for start, resolve, confirm and reopen endpoints | feat: add start, resolve, confirm and reopen endpoints | Haziq |
 | 28 | An account locks for 15 minutes after five failed logins | test: add failing test for lockout after five failed logins | feat: lock account for 15 minutes after five failed logins | Haziq |
 | 29 | AI confidence of 0.70 counts as confident, 0.69 does not | test: add failing test for confidence threshold of 0.70 | feat: add AIAnalysis.isConfident | Haziq |
+| 30 | Uploads accept only JPEG and PNG photos up to 5 MB | test: add failing test for unsupported file type | feat: validate image type and size on upload | Hareem |
 
 ## Equivalence partitions and boundaries
 
 | Unit | Input | Partition | Boundary values | Expected result |
 |---|---|---|---|---|
-| | | | | |
+| UploadValidator.validate | content type and size | JPEG or PNG; other type; missing type; empty; normal; too large | 0 and 1 byte; 5242880 bytes (accepted); 5242881 bytes (rejected) | accepted, or ValidationException on field "image" |
 
 ## Coverage
 

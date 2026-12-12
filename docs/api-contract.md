@@ -139,6 +139,8 @@ The ticket is saved with status `REPORTED` and the call returns at once. AI anal
 ```
 `aiAnalysis` and `assignee` are `null` until they exist. `kind` is `REPORT` or `RESOLUTION`.
 Images are fetched with `GET /api/attachments/{attachmentId}` and the same bearer header.
+
+Photos must be JPEG or PNG and at most 5 MB. Otherwise `POST /api/tickets` answers `400` with `fieldErrors.image` and no ticket is created. `GET /api/attachments/{id}` answers `403` if the caller may not see the ticket and `404` if the photo does not exist.
 Internal comments are never returned to the reporting student. `403` if the caller is not allowed, `404` if the ticket does not exist.
 
 ### POST `/api/tickets/{id}/comments` (reporter, assignee or admin)
