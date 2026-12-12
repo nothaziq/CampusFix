@@ -18,6 +18,7 @@ target/
 .env
 application-local.properties
 google-services.json
+*.p12
 
 # Runtime data
 backend/uploads/
