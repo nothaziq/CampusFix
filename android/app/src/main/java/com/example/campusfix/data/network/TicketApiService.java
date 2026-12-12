@@ -1,11 +1,13 @@
 package com.example.campusfix.data.network;
 
+import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 
 import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.GET;
+import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 /** The ticket endpoints of the backend, described for Retrofit. */
@@ -18,4 +20,8 @@ public interface TicketApiService {
      */
     @GET("api/tickets")
     Call<List<TicketSummary>> list(@Query("status") String status);
+
+    /** Gets one ticket with its full detail and status timeline. */
+    @GET("api/tickets/{id}")
+    Call<TicketDetail> get(@Path("id") long id);
 }
