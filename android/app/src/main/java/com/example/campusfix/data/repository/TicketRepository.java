@@ -3,7 +3,9 @@ package com.example.campusfix.data.repository;
 import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.CommentRequest;
 import com.example.campusfix.data.model.ConfirmRequest;
+import com.example.campusfix.data.model.NewReport;
 import com.example.campusfix.data.model.ReopenRequest;
+import com.example.campusfix.data.model.TicketCreated;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
@@ -11,6 +13,10 @@ import com.example.campusfix.data.network.ApiResults;
 import com.example.campusfix.data.network.TicketApiService;
 
 import java.util.List;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -60,6 +66,39 @@ public class TicketRepository {
                 listener.onResult(ApiResults.fromFailure(networkMessage));
             }
         });
+    }
+
+    /**
+     * Sends a new report, with its photo when there is one.
+     *
+     * @param report what the student filled in
+     * @param listener told first "loading", then the new ticket or an error
+     */
+    public void submitReport(NewReport report, Listener<TicketCreated> listener) {
+        listener.onResult(ApiResult.loading());
+        MultipartBody.Part image = null;
+        if (report.photo != null) {
+            image = MultipartBody.Part.createFormData("image", report.photo.getName(),
+                    RequestBody.create(report.photo, MediaType.parse("image/jpeg")));
+        }
+        api.create(text(report.title), text(report.description), text(report.building),
+                        text(report.floor), text(report.room), text(report.category), image)
+                .enqueue(new Callback<TicketCreated>() {
+                    @Override
+                    public void onResponse(Call<TicketCreated> call,
+                                           Response<TicketCreated> response) {
+                        listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+                    }
+
+                    @Override
+                    public void onFailure(Call<TicketCreated> call, Throwable t) {
+                        listener.onResult(ApiResults.fromFailure(networkMessage));
+                    }
+                });
+    }
+
+    private static RequestBody text(String value) {
+        return RequestBody.create(value, MediaType.parse("text/plain; charset=utf-8"));
     }
 
     /**
