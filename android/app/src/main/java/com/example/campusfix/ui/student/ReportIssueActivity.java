@@ -7,6 +7,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -19,11 +20,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.draft.ReportDraftStore;
+import com.example.campusfix.data.model.NewReport;
+import com.example.campusfix.data.model.TicketCreated;
+import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.util.ImageCompressor;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
@@ -53,8 +59,12 @@ public class ReportIssueActivity extends AppCompatActivity {
     private MaterialAutoCompleteTextView dropdownCategory;
     private ImageView imagePreview;
     private View buttonRemovePhoto;
+    private MaterialButton buttonSubmit;
 
+    private ReportViewModel viewModel;
     private ReportDraftStore draftStore;
+    /** True once the report is accepted, so onPause does not save the draft again. */
+    private boolean reportSent;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     /** The photo the student chose, or null when there is none. */
@@ -105,6 +115,7 @@ public class ReportIssueActivity extends AppCompatActivity {
         dropdownCategory = findViewById(R.id.dropdownCategory);
         imagePreview = findViewById(R.id.imagePreview);
         buttonRemovePhoto = findViewById(R.id.buttonRemovePhoto);
+        buttonSubmit = findViewById(R.id.buttonSubmit);
 
         draftStore = new ReportDraftStore(this, new SessionManager(this).getUserId());
 
@@ -120,7 +131,7 @@ public class ReportIssueActivity extends AppCompatActivity {
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()));
         buttonRemovePhoto.setOnClickListener(view -> removePhoto());
-        findViewById(R.id.buttonSubmit).setOnClickListener(view -> onSubmitClicked());
+        buttonSubmit.setOnClickListener(view -> onSubmitClicked());
 
         if (savedInstanceState != null) {
             // A rotation: the text fields restore themselves, so only the photo is needed.
@@ -135,6 +146,9 @@ public class ReportIssueActivity extends AppCompatActivity {
         } else {
             restoreDraft();
         }
+
+        viewModel = new ViewModelProvider(this).get(ReportViewModel.class);
+        viewModel.getSubmitState().observe(this, this::onSubmitState);
     }
 
     @Override
@@ -162,6 +176,9 @@ public class ReportIssueActivity extends AppCompatActivity {
 
     /** Writes what the student has typed so far, so leaving the screen loses nothing. */
     private void saveDraft() {
+        if (reportSent) {
+            return;
+        }
         draftStore.save(new ReportDraftStore.Draft(
                 textOf(editTitle),
                 textOf(editDescription),
@@ -281,9 +298,52 @@ public class ReportIssueActivity extends AppCompatActivity {
         } else if (!roomOk) {
             editRoom.requestFocus();
         } else {
-            Snackbar.make(findViewById(R.id.main), R.string.report_submit_pending,
-                    Snackbar.LENGTH_SHORT).show();
+            sendReport();
         }
+    }
+
+    private void sendReport() {
+        if (photoUri != null && compressedPhoto == null) {
+            Snackbar.make(findViewById(R.id.main), R.string.report_submit_photo_wait,
+                    Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        String category = ReportCategory.apiValueFor(textOf(dropdownCategory),
+                getResources().getStringArray(R.array.report_category_options));
+        viewModel.submit(new NewReport(
+                textOf(editTitle).trim(),
+                textOf(editDescription).trim(),
+                textOf(editBuilding).trim(),
+                textOf(editFloor).trim(),
+                textOf(editRoom).trim(),
+                category,
+                compressedPhoto));
+    }
+
+    private void onSubmitState(ApiResult<TicketCreated> result) {
+        boolean sending = result != null && result.isLoading();
+        buttonSubmit.setEnabled(!sending);
+        buttonSubmit.setText(sending
+                ? R.string.report_submit_sending : R.string.report_button_submit);
+        if (result == null || sending) {
+            return;
+        }
+        if (result.isError()) {
+            Snackbar.make(findViewById(R.id.main), result.getMessage(),
+                    Snackbar.LENGTH_LONG).show();
+            viewModel.clearSubmitState();
+        } else {
+            onReportSent(result.getData());
+        }
+    }
+
+    private void onReportSent(TicketCreated ticket) {
+        reportSent = true;
+        draftStore.clear();
+        deleteCompressedPhoto();
+        Toast.makeText(this, getString(R.string.report_submit_sent, ticket.getDisplayId()),
+                Toast.LENGTH_SHORT).show();
+        finish();
     }
 
     /** Shows the error under the field, or clears it when the id is 0. True when valid. */
