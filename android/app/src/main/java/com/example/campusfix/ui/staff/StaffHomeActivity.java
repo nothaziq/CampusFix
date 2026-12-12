@@ -14,10 +14,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.data.network.ApiClient;
+import com.example.campusfix.data.network.ApiResult;
+import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.data.session.SessionManager;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.snackbar.Snackbar;
 
-import java.util.Arrays;
 import java.util.List;
 
 /** Home screen of a staff member: counts and the list of assigned tickets. */
@@ -26,6 +29,7 @@ public class StaffHomeActivity extends AppCompatActivity {
     private StaffTicketAdapter adapter;
     private RecyclerView recycler;
     private TextView emptyText;
+    private TicketRepository repository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +52,32 @@ public class StaffHomeActivity extends AppCompatActivity {
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(adapter);
 
-        showTickets(sampleTickets());
+        repository = new TicketRepository(ApiClient.tickets(this),
+                getString(R.string.staff_error_load),
+                getString(R.string.staff_error_network));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadAssignedTickets();
+    }
+
+    /** Asks the backend for the tickets assigned to the signed-in staff member. */
+    private void loadAssignedTickets() {
+        repository.loadTickets(null, this::onTicketsResult);
+    }
+
+    private void onTicketsResult(ApiResult<List<TicketSummary>> result) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (result.isSuccess()) {
+            showTickets(result.getData());
+        } else if (result.isError()) {
+            Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
+                    Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void showHeader() {
@@ -64,11 +93,12 @@ public class StaffHomeActivity extends AppCompatActivity {
     private void showTickets(List<TicketSummary> tickets) {
         List<TicketSummary> sorted = StaffTicketQueue.sortByPriority(tickets);
         adapter.submit(sorted);
-
         setCount(R.id.tvAssignedCount,
                 StaffTicketQueue.countWithStatus(sorted, "ASSIGNED", "REOPENED"));
-        setCount(R.id.tvInProgressCount, StaffTicketQueue.countWithStatus(sorted, "IN_PROGRESS"));
-        setCount(R.id.tvResolvedCount, StaffTicketQueue.countWithStatus(sorted, "RESOLVED"));
+        setCount(R.id.tvInProgressCount,
+                StaffTicketQueue.countWithStatus(sorted, "IN_PROGRESS"));
+        setCount(R.id.tvResolvedCount,
+                StaffTicketQueue.countWithStatus(sorted, "RESOLVED"));
 
         boolean empty = sorted.isEmpty();
         emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
@@ -78,30 +108,5 @@ public class StaffHomeActivity extends AppCompatActivity {
     private void setCount(int viewId, int count) {
         TextView view = findViewById(viewId);
         view.setText(String.valueOf(count));
-    }
-
-    /** Temporary sample data. The staff-api branch replaces it with tickets from the backend. */
-    private List<TicketSummary> sampleTickets() {
-        return Arrays.asList(
-                new TicketSummary(1, "CF-1024", "Broken light in classroom", "IN_PROGRESS",
-                        "ELECTRICAL", "HIGH",
-                        new TicketSummary.Location("Block A", "Floor 2", "Room 204"),
-                        "2026-12-01T08:45:00"),
-                new TicketSummary(2, "CF-1023", "Loose power socket in lab", "ASSIGNED",
-                        "ELECTRICAL", "MEDIUM",
-                        new TicketSummary.Location("Block A", "Floor 1", "Lab 103"),
-                        "2026-12-01T09:10:00"),
-                new TicketSummary(3, "CF-1019", "Emergency exit sign is out", "ASSIGNED",
-                        "ELECTRICAL", "LOW",
-                        new TicketSummary.Location("Block B", "Ground floor", ""),
-                        "2026-11-29T14:00:00"),
-                new TicketSummary(4, "CF-1015", "Sparking socket in corridor", "REOPENED",
-                        "ELECTRICAL", "CRITICAL",
-                        new TicketSummary.Location("Block C", "Floor 3", "Corridor"),
-                        "2026-11-28T11:30:00"),
-                new TicketSummary(5, "CF-1011", "Projector power cable", "RESOLVED",
-                        "ELECTRICAL", "LOW",
-                        new TicketSummary.Location("Block A", "Floor 2", "Room 210"),
-                        "2026-11-26T10:00:00"));
     }
 }

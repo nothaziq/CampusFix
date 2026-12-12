@@ -3,4 +3,6 @@
     <string name="staff_greeting">Hello, %1$s</string>
     <string name="staff_role_chip">Staff</string>
     <string name="staff_priority_format">%1$s priority</string>
+    <string name="staff_error_load">Could not load your tickets. Please try again.</string>
+    <string name="staff_error_network">No connection to the server. Check your network.</string>
 </resources>
