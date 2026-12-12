@@ -83,8 +83,12 @@ public abstract class User {
      * If an earlier lock has already run out, counting starts again from one.
      *
      * @param now the time of the failed attempt
+     * @throws IllegalArgumentException if now is null
      */
     public void registerFailedLogin(LocalDateTime now) {
+        if (now == null) {
+            throw new IllegalArgumentException("now must not be null");
+        }
         if (lockedUntil != null && !now.isBefore(lockedUntil)) {
             failedLoginAttempts = 0;
             lockedUntil = null;
