@@ -170,4 +170,17 @@ To test from a real phone over USB, forward the port and use `localhost` in `BAS
 adb reverse tcp:8443 tcp:8443
 ```
 
+#### Pointing the app at your laptop
+
+The backend address is set at build time. The default, `http://10.0.2.2:8080/`, works in the
+emulator. For a real phone over USB (after `adb reverse tcp:8080 tcp:8080`), create the file
+`%USERPROFILE%\.gradle\gradle.properties` with one line:
+
+```
+campusfix.baseUrl=http://localhost:8080/
+```
+
+Use `https://localhost:8443/` for the HTTPS profile. This file lives outside the repository, so
+it is never committed. Rebuild the app after changing it.
+
 More sections (setup, run, build badge) are added as the project grows.
