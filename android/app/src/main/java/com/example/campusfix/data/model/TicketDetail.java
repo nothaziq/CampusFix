@@ -1,0 +1,69 @@
+package com.example.campusfix.data.model;
+
+import java.util.List;
+
+/** The body of GET /api/tickets/{id}, as described in docs/api-contract.md. */
+public class TicketDetail {
+
+    private long id;
+    private String displayId;
+    private String title;
+    private String description;
+    private String status;
+    private String category;
+    private String priority;
+    private TicketSummary.Location location;
+    private String createdAt;
+    private String resolvedAt;
+    private Integer rating;
+    private String resolutionNote;
+    private String rejectionReason;
+    private Person reporter;
+    private Person assignee;
+    private List<TimelineEntry> timeline;
+    private List<Comment> comments;
+
+    public long getId() { return id; }
+    public String getDisplayId() { return displayId; }
+    public String getTitle() { return title; }
+    public String getDescription() { return description; }
+    public String getStatus() { return status; }
+    public String getCategory() { return category; }
+    public String getPriority() { return priority; }
+    public TicketSummary.Location getLocation() { return location; }
+    public String getCreatedAt() { return createdAt; }
+    public String getResolvedAt() { return resolvedAt; }
+    public Integer getRating() { return rating; }
+    public String getResolutionNote() { return resolutionNote; }
+    public String getRejectionReason() { return rejectionReason; }
+    public Person getReporter() { return reporter; }
+    public Person getAssignee() { return assignee; }
+
+    /** @return the status changes, oldest first; never null */
+    public List<TimelineEntry> getTimeline() {
+        return timeline == null ? java.util.Collections.emptyList() : timeline;
+    }
+
+    /** @return the comments, oldest first; never null */
+    public List<Comment> getComments() {
+        return comments == null ? java.util.Collections.emptyList() : comments;
+    }
+
+    /** A person shown on a ticket: the reporter or the assignee. */
+    public static class Person {
+        private long id;
+        private String fullName;
+
+        public long getId() { return id; }
+        public String getFullName() { return fullName; }
+    }
+
+    /** One step of the status timeline. */
+    public static class TimelineEntry {
+        private String status;
+        private String changedAt;
+
+        public String getStatus() { return status; }
+        public String getChangedAt() { return changedAt; }
+    }
+}

@@ -5,17 +5,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.annotation.AttrRes;
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
-import com.google.android.material.color.MaterialColors;
 
 import java.util.Objects;
 
@@ -72,67 +68,12 @@ public class TicketAdapter extends ListAdapter<TicketSummary, TicketAdapter.Tick
                 textLocation.setText("");
             }
 
-            bindStatus(ticket.getStatus());
+            StatusPill.bind(textStatus, ticket.getStatus());
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onTicketClick(ticket);
                 }
             });
-        }
-
-        private void bindStatus(String status) {
-            @StringRes int label;
-            @DrawableRes int background;
-            @AttrRes int textColor;
-
-            String value = status == null ? "" : status;
-            switch (value) {
-                case "UNDER_REVIEW":
-                    label = R.string.ticket_status_under_review;
-                    background = R.drawable.bg_status_info;
-                    textColor = com.google.android.material.R.attr.colorOnPrimaryContainer;
-                    break;
-                case "ASSIGNED":
-                    label = R.string.ticket_status_assigned;
-                    background = R.drawable.bg_status_info;
-                    textColor = com.google.android.material.R.attr.colorOnPrimaryContainer;
-                    break;
-                case "IN_PROGRESS":
-                    label = R.string.ticket_status_in_progress;
-                    background = R.drawable.bg_status_info;
-                    textColor = com.google.android.material.R.attr.colorOnPrimaryContainer;
-                    break;
-                case "RESOLVED":
-                    label = R.string.ticket_status_resolved;
-                    background = R.drawable.bg_status_success;
-                    textColor = R.attr.colorOnSuccessContainer;
-                    break;
-                case "CLOSED":
-                    label = R.string.ticket_status_closed;
-                    background = R.drawable.bg_status_success;
-                    textColor = R.attr.colorOnSuccessContainer;
-                    break;
-                case "REOPENED":
-                    label = R.string.ticket_status_reopened;
-                    background = R.drawable.bg_status_warning;
-                    textColor = R.attr.colorOnWarningContainer;
-                    break;
-                case "REJECTED":
-                    label = R.string.ticket_status_rejected;
-                    background = R.drawable.bg_status_error;
-                    textColor = com.google.android.material.R.attr.colorOnErrorContainer;
-                    break;
-                case "REPORTED":
-                default:
-                    label = R.string.ticket_status_reported;
-                    background = R.drawable.bg_status_neutral;
-                    textColor = com.google.android.material.R.attr.colorOnSurfaceVariant;
-                    break;
-            }
-
-            textStatus.setText(label);
-            textStatus.setBackgroundResource(background);
-            textStatus.setTextColor(MaterialColors.getColor(textStatus, textColor));
         }
     }
 

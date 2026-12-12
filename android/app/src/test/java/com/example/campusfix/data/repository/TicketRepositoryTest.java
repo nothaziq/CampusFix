@@ -8,6 +8,7 @@ import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.network.TicketApiService;
 
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,10 +58,17 @@ public class TicketRepositoryTest {
 
     @Before
     public void setUp() {
-        TicketApiService api = status -> {
-            requestedStatus[0] = status;
-            return new FakeCall();
-        };
+        // The api has several methods now, so a lambda no longer works.
+        // This fake answers every call with a FakeCall and records the status
+        // argument. Only the list endpoint is used by these tests.
+        TicketApiService api = (TicketApiService) Proxy.newProxyInstance(
+                TicketApiService.class.getClassLoader(),
+                new Class<?>[] {TicketApiService.class},
+                (proxy, method, args) -> {
+                    requestedStatus[0] = (args != null && args.length > 0
+                            && args[0] instanceof String) ? (String) args[0] : null;
+                    return new FakeCall();
+                });
         repository = new TicketRepository(api, FALLBACK, NETWORK);
     }
 
