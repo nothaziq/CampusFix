@@ -50,6 +50,46 @@ public class UploadValidatorTest {
         assertRejected("image/jpeg", 0);
     }
 
+    @Test
+    public void validate_oneByte_isAccepted() {
+        validator.validate("image/jpeg", 1);
+    }
+
+    @Test
+    public void validate_oneByteUnderMax_isAccepted() {
+        validator.validate("image/jpeg", UploadValidator.MAX_BYTES - 1);
+    }
+
+    @Test
+    public void validate_pngOneByteOverMax_isRejected() {
+        assertRejected("image/png", UploadValidator.MAX_BYTES + 1);
+    }
+
+    @Test
+    public void validate_negativeSize_isRejected() {
+        assertRejected("image/png", -1);
+    }
+
+    @Test
+    public void validate_uppercaseJpegType_isAccepted() {
+        validator.validate("IMAGE/JPEG", 1000);
+    }
+
+    @Test
+    public void validate_gifType_isRejected() {
+        assertRejected("image/gif", 1000);
+    }
+
+    @Test
+    public void validate_blankType_isRejected() {
+        assertRejected("", 1000);
+    }
+
+    @Test
+    public void validate_wrongTypeAndEmptyFile_isRejected() {
+        assertRejected("application/pdf", 0);
+    }
+
     private void assertRejected(String type, long size) {
         try {
             validator.validate(type, size);
