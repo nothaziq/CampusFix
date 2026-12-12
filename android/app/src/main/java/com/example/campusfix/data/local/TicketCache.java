@@ -1,6 +1,8 @@
 package com.example.campusfix.data.local;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.example.campusfix.data.model.TicketSummary;
 
@@ -12,7 +14,13 @@ import java.util.concurrent.Executors;
 /** Keeps a copy of the ticket list on the phone. All database work runs off the main thread. */
 public class TicketCache {
 
+    /** Receives the saved list on the main thread. */
+    public interface Callback {
+        void onLoaded(List<TicketSummary> tickets);
+    }
+
     private static final Executor DISK = Executors.newSingleThreadExecutor();
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private final TicketDao dao;
 
@@ -39,6 +47,22 @@ public class TicketCache {
                 rows.add(CachedTicket.from(ownerId, ticket));
             }
             dao.replaceAll(ownerId, rows);
+        });
+    }
+
+    /**
+     * Reads the saved list for this user, newest first. The list is empty when nothing is saved.
+     *
+     * @param ownerId the signed-in user's id
+     * @param callback called on the main thread with the saved list
+     */
+    public void load(long ownerId, Callback callback) {
+        DISK.execute(() -> {
+            List<TicketSummary> tickets = new ArrayList<>();
+            for (CachedTicket row : dao.forOwner(ownerId)) {
+                tickets.add(row.toSummary());
+            }
+            MAIN.post(() -> callback.onLoaded(tickets));
         });
     }
 }

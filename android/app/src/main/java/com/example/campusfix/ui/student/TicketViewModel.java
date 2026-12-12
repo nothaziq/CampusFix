@@ -19,7 +19,8 @@ import java.util.List;
 
 /**
  * Holds the ticket list for a screen. It survives rotation, so the list is not reloaded
- * every time the phone turns. Every full list from the server is also saved on the phone.
+ * every time the phone turns. The saved copy is shown while the server answers, and every
+ * full list from the server is saved for next time.
  */
 public class TicketViewModel extends AndroidViewModel {
 
@@ -28,6 +29,9 @@ public class TicketViewModel extends AndroidViewModel {
     private final SessionManager session;
     private final MutableLiveData<ApiResult<List<TicketSummary>>> tickets =
             new MutableLiveData<>();
+
+    /** True while the screen shows the saved copy because the server has not answered. */
+    private boolean showingSavedCopy;
 
     public TicketViewModel(@NonNull Application application) {
         super(application);
@@ -50,10 +54,32 @@ public class TicketViewModel extends AndroidViewModel {
      * @param status only tickets in this status, for example "ASSIGNED"; null for all
      */
     public void loadTickets(String status) {
+        long ownerId = session.getUserId();
+
+        if (status == null) {
+            cache.load(ownerId, saved -> {
+                ApiResult<List<TicketSummary>> current = tickets.getValue();
+                boolean serverHasNotAnswered = current == null || current.isLoading();
+                if (!saved.isEmpty() && serverHasNotAnswered) {
+                    showingSavedCopy = true;
+                    tickets.setValue(ApiResult.success(saved));
+                }
+            });
+        }
+
         repository.loadTickets(status, result -> {
-            // Only the full list is saved, never a filtered one.
-            if (status == null && result.isSuccess() && result.getData() != null) {
-                cache.save(session.getUserId(), result.getData());
+            if (result.isLoading() && showingSavedCopy) {
+                return; // keep the saved list on screen instead of a spinner
+            }
+            if (result.isError() && showingSavedCopy) {
+                return; // offline: keep the saved list instead of an error screen
+            }
+            if (result.isSuccess()) {
+                showingSavedCopy = false;
+                // Only the full list is saved, never a filtered one.
+                if (status == null && result.getData() != null) {
+                    cache.save(ownerId, result.getData());
+                }
             }
             tickets.setValue(result);
         });
