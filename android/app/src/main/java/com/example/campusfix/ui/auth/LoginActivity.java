@@ -18,6 +18,8 @@ import com.example.campusfix.data.model.LoginResponse;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiError;
 import com.example.campusfix.data.session.SessionManager;
+import com.example.campusfix.ui.admin.AdminHomeActivity;
+import com.example.campusfix.ui.staff.StaffHomeActivity;
 import com.example.campusfix.ui.student.StudentHomeActivity;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -135,14 +137,22 @@ public class LoginActivity extends AppCompatActivity {
     /**
      * Opens the home screen for a role.
      *
-     * @return false when that role has no screen in the app yet
+     * @return false when that role has no screen in the app
      */
     private boolean openHomeFor(String role) {
-        if (RoleRouter.destinationFor(role) == RoleRouter.Destination.STUDENT) {
-            startActivity(new Intent(this, StudentHomeActivity.class));
-            return true;
+        switch (RoleRouter.destinationFor(role)) {
+            case STUDENT:
+                startActivity(new Intent(this, StudentHomeActivity.class));
+                return true;
+            case STAFF:
+                startActivity(new Intent(this, StaffHomeActivity.class));
+                return true;
+            case ADMIN:
+                startActivity(new Intent(this, AdminHomeActivity.class));
+                return true;
+            default:
+                return false;
         }
-        return false;
     }
 
     private String errorMessageOf(Response<LoginResponse> response) {
