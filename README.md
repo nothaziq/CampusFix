@@ -57,4 +57,19 @@ has a light value in `res/values/colors.xml` and a dark value in `res/values-nig
 - Use the spacing and radius values in `res/values/dimens.xml` instead of raw numbers.
 - Every Android pull request shows one screenshot in light mode and one in dark mode.
 
+## Data folder and file formats
+
+The backend keeps its files under one data folder, set with `CAMPUSFIX_DATA_DIR`
+(default: `data`, next to where the backend is started; it is git-ignored).
+
+| Folder | Contents | Format |
+|---|---|---|
+| `data/attachments/` | Photos sent with a report | One JPEG or PNG file per photo, named with a random UUID (for example `3f2a...c9.jpg`). Only JPEG and PNG, at most 5 MB. |
+| `data/exports/` | Analytics CSV exports | CSV text file, one `analytics-<date>-<time>.csv` per export |
+
+Photos are never public. The database stores only the file name, type and kind
+(`REPORT` or `RESOLUTION`). The app downloads a photo with
+`GET /api/attachments/{id}` and its bearer token, and only the reporter, the
+assigned staff member and admins are allowed to see it.
+
 More sections (setup, run, build badge) are added as the project grows.

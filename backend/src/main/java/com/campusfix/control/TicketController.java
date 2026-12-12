@@ -1,5 +1,6 @@
 package com.campusfix.control;
 
+import com.campusfix.dto.AttachmentView;
 import com.campusfix.dto.CommentAuthor;
 import com.campusfix.dto.CommentView;
 import com.campusfix.dto.LocationInfo;
@@ -325,6 +326,10 @@ public class TicketController {
                 ticket.getHistory().stream()
                         .map(change -> new TimelineEntry(change.getStatus().name(),
                                 toIso(change.getChangedAt())))
+                        .toList(),
+                ticket.getAttachments().stream()
+                        .map(photo -> new AttachmentView(photo.getAttachmentId(),
+                                photo.getFileType(), photo.getKind().name()))
                         .toList());
     }
 
