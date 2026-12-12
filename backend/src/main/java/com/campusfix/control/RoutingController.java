@@ -1,12 +1,14 @@
 package com.campusfix.control;
 
 import com.campusfix.entity.Category;
+import com.campusfix.entity.Department;
+import com.campusfix.entity.Staff;
+import com.campusfix.entity.Ticket;
+import com.campusfix.entity.TicketStatus;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import com.campusfix.entity.Department;
-import com.campusfix.entity.Staff;
-import java.util.Comparator;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -49,6 +51,40 @@ public class RoutingController {
     }
 
     /**
+     * Routes a ticket to the department for its category and assigns the available staff
+     * member with the fewest active tickets.
+     *
+     * <p>Precondition: the ticket is not null and is REPORTED.
+     * <p>Postcondition: when true is returned, the ticket is ASSIGNED and has both a
+     * department and an assignee. When false is returned, the ticket is unchanged.
+     *
+     * @param ticket      the ticket to route
+     * @param departments all departments
+     * @return true if the ticket was routed; false if its category has no department or
+     *         nobody in the department is available
+     * @throws IllegalArgumentException if the ticket is null
+     */
+    public boolean routeTicket(Ticket ticket, List<Department> departments) {
+        if (ticket == null) {
+            throw new IllegalArgumentException("ticket must not be null");
+        }
+        Optional<Department> department = findDepartment(ticket.getCategory(), departments);
+        if (department.isEmpty()) {
+            log.info("No department for category {}", ticket.getCategory());
+            return false;
+        }
+        Optional<Staff> staff = selectLeastLoadedStaff(department.get());
+        if (staff.isEmpty()) {
+            return false;
+        }
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.setDepartment(department.get());
+        ticket.assignTo(staff.get());
+        log.info("Ticket {} routed to {}", ticket.getTicketId(), department.get().getName());
+        return true;
+    }
+
+    /**
      * Picks the available staff member with the fewest active tickets.
      *
      * @param department the department to choose from
@@ -62,6 +98,7 @@ public class RoutingController {
                 chosen.isPresent() ? "found" : "none available");
         return chosen;
     }
+
     /**
      * Finds the department that handles a category.
      *
