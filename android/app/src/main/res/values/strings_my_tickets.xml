@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tickets_filter_all">All</string>
+    <string name="tickets_filter_pending">Pending</string>
+    <string name="tickets_filter_in_progress">In progress</string>
+    <string name="tickets_filter_resolved">Resolved</string>
+</resources>

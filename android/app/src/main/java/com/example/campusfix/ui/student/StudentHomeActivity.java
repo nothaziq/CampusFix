@@ -43,7 +43,7 @@ public class StudentHomeActivity extends AppCompatActivity {
 
     private Fragment fragmentFor(int itemId) {
         if (itemId == R.id.nav_tickets) {
-            return new StudentTicketsFragment();
+            return new MyTicketsFragment();
         }
         if (itemId == R.id.nav_profile) {
             return new StudentProfileFragment();
