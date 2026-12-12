@@ -116,6 +116,7 @@ public class AIAnalysisController {
             return false;
         }
         AIAnalysis analysis = result.get();
+        ticket.setAiAnalysis(analysis);
         if (!analysis.isConfident(CONFIDENCE_THRESHOLD)) {
             LOG.info("AI confidence {} for ticket {} is below {}", analysis.getConfidence(),
                     ticket.getTicketId(), CONFIDENCE_THRESHOLD);
