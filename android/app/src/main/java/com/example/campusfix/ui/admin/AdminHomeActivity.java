@@ -11,18 +11,23 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.example.campusfix.ui.staff.StaffTicketAdapter;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Arrays;
 import java.util.List;
 
-/** Home screen of an admin: ticket counts and an overview for each department. */
+/** Home screen of an admin: ticket counts, a department overview and the review queue. */
 public class AdminHomeActivity extends AppCompatActivity {
+
+    private final StaffTicketAdapter queueAdapter = new StaffTicketAdapter();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +47,10 @@ public class AdminHomeActivity extends AppCompatActivity {
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         bottomNav.setSelectedItemId(R.id.nav_overview);
 
+        RecyclerView queue = findViewById(R.id.reviewQueue);
+        queue.setLayoutManager(new LinearLayoutManager(this));
+        queue.setAdapter(queueAdapter);
+
         showOverview(sampleTickets());
     }
 
@@ -59,6 +68,14 @@ public class AdminHomeActivity extends AppCompatActivity {
         setCount(R.id.tvAssignedCount, AdminOverview.assigned(tickets));
         setCount(R.id.tvResolvedCount, AdminOverview.resolved(tickets));
         showDepartments(AdminOverview.byCategory(tickets));
+        showReviewQueue(tickets);
+    }
+
+    private void showReviewQueue(List<TicketSummary> tickets) {
+        List<TicketSummary> waiting = AdminOverview.reviewQueue(tickets);
+        queueAdapter.submit(waiting);
+        View emptyText = findViewById(R.id.tvQueueEmpty);
+        emptyText.setVisibility(waiting.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void showDepartments(List<AdminOverview.DepartmentRow> rows) {
