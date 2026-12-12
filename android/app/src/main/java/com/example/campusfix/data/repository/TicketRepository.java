@@ -1,5 +1,10 @@
 package com.example.campusfix.data.repository;
 
+import com.example.campusfix.data.model.Comment;
+import com.example.campusfix.data.model.CommentRequest;
+import com.example.campusfix.data.model.ConfirmRequest;
+import com.example.campusfix.data.model.ReopenRequest;
+import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.network.ApiResults;
@@ -52,6 +57,93 @@ public class TicketRepository {
 
             @Override
             public void onFailure(Call<List<TicketSummary>> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Loads one ticket with its full detail.
+     *
+     * @param id the ticket's database id
+     * @param listener told first "loading", then the outcome
+     */
+    public void loadTicket(long id, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.get(id).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Adds a comment to a ticket.
+     *
+     * @param id the ticket's database id
+     * @param text what the user wrote
+     * @param listener told first "loading", then the saved comment or an error
+     */
+    public void postComment(long id, String text, Listener<Comment> listener) {
+        listener.onResult(ApiResult.loading());
+        api.addComment(id, new CommentRequest(text)).enqueue(new Callback<Comment>() {
+            @Override
+            public void onResponse(Call<Comment> call, Response<Comment> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<Comment> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Confirms a resolved ticket and rates the work.
+     *
+     * @param id the ticket's database id
+     * @param rating from 1 to 5
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void confirmTicket(long id, int rating, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.confirm(id, new ConfirmRequest(rating)).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Reopens a resolved ticket because the problem is not fixed.
+     *
+     * @param id the ticket's database id
+     * @param reason what is still wrong
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void reopenTicket(long id, String reason, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.reopen(id, new ReopenRequest(reason)).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
                 listener.onResult(ApiResults.fromFailure(networkMessage));
             }
         });

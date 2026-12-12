@@ -41,9 +41,8 @@ public class MyTicketsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        adapter = new TicketAdapter(ticket -> {
-            // The detail screen is added in feature/ticket-detail-screen.
-        });
+        adapter = new TicketAdapter(ticket -> startActivity(
+                TicketDetailActivity.newIntent(requireContext(), ticket.getId())));
         RecyclerView list = view.findViewById(R.id.recyclerTickets);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
