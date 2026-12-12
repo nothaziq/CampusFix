@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_title">CampusFix Admin</string>
+    <string name="admin_university_placeholder">University</string>
+    <string name="admin_stat_total">Total Tickets</string>
+    <string name="admin_stat_pending">Pending Review</string>
+    <string name="admin_stat_assigned">Assigned Tickets</string>
+    <string name="admin_stat_resolved">Resolved Tickets</string>
+    <string name="admin_department_overview">Department Overview</string>
+    <string name="admin_department_empty">No department data yet</string>
+    <string name="admin_recent_activity">Recent Activity</string>
+    <string name="admin_open_review_queue">Review queue</string>
+    <string name="admin_queue_empty">No tickets waiting for review</string>
+    <string name="admin_nav_overview">Overview</string>
+    <string name="admin_nav_review">Review</string>
+    <string name="admin_nav_users">Users</string>
+    <string name="admin_nav_analytics">Analytics</string>
+</resources>
