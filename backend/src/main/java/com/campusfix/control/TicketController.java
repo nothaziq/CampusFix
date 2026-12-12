@@ -308,7 +308,7 @@ public class TicketController {
     private static TicketSummary toSummary(Ticket ticket) {
         return new TicketSummary(
                 ticket.getTicketId(),
-                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                displayId(ticket),
                 ticket.getTitle(),
                 ticket.getStatus().name(),
                 nameOf(ticket.getCategory()),
@@ -320,7 +320,7 @@ public class TicketController {
     private static TicketDetail toDetail(Ticket ticket) {
         return new TicketDetail(
                 ticket.getTicketId(),
-                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                displayId(ticket),
                 ticket.getTitle(),
                 ticket.getDescription(),
                 ticket.getStatus().name(),
@@ -335,14 +335,26 @@ public class TicketController {
                 toUserRef(ticket.getReporter()),
                 toUserRef(ticket.getAssignee()),
                 toAiView(ticket.getAiAnalysis()),
-                ticket.getHistory().stream()
-                        .map(change -> new TimelineEntry(change.getStatus().name(),
-                                toIso(change.getChangedAt())))
-                        .toList(),
-                ticket.getAttachments().stream()
-                        .map(photo -> new AttachmentView(photo.getAttachmentId(),
-                                photo.getFileType(), photo.getKind().name()))
-                        .toList());
+                toTimeline(ticket),
+                toAttachmentViews(ticket));
+    }
+
+    private static String displayId(Ticket ticket) {
+        return DISPLAY_ID_PREFIX + ticket.getTicketId();
+    }
+
+    private static List<TimelineEntry> toTimeline(Ticket ticket) {
+        return ticket.getHistory().stream()
+                .map(change -> new TimelineEntry(change.getStatus().name(),
+                        toIso(change.getChangedAt())))
+                .toList();
+    }
+
+    private static List<AttachmentView> toAttachmentViews(Ticket ticket) {
+        return ticket.getAttachments().stream()
+                .map(photo -> new AttachmentView(photo.getAttachmentId(),
+                        photo.getFileType(), photo.getKind().name()))
+                .toList();
     }
 
     private static LocationInfo toLocationInfo(Location where) {
