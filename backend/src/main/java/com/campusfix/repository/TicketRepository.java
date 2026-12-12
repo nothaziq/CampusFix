@@ -21,4 +21,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     /** How many of a staff member's tickets are in any of the given statuses. */
     long countByAssigneeUserIdAndStatusIn(Long assigneeId, Collection<TicketStatus> statuses);
+
+    /** All tickets in one status, for example RESOLVED for the auto-close job. */
+    List<Ticket> findByStatus(TicketStatus status);
 }
