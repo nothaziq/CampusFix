@@ -1,6 +1,8 @@
 package com.campusfix.control;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -11,11 +13,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.campusfix.entity.Category;
+import com.campusfix.entity.Department;
 import com.campusfix.entity.Location;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
+import com.campusfix.entity.TicketStatus;
 import com.campusfix.event.TicketEventPublisher;
+import com.campusfix.repository.DepartmentRepository;
 import com.campusfix.repository.TicketRepository;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -31,6 +38,7 @@ public class TicketAiWorkerTest {
     private static final long WAIT_SECONDS = 2;
 
     private TicketRepository tickets;
+    private DepartmentRepository departments;
     private AIAnalysisController analysis;
     private TicketEventPublisher events;
     private TicketAiWorker worker;
@@ -39,9 +47,11 @@ public class TicketAiWorkerTest {
     @Before
     public void setUp() {
         tickets = mock(TicketRepository.class);
+        departments = mock(DepartmentRepository.class);
         analysis = mock(AIAnalysisController.class);
         events = mock(TicketEventPublisher.class);
-        worker = new TicketAiWorker(tickets, analysis, events,
+        worker = new TicketAiWorker(tickets, departments, analysis,
+                new RoutingController(staff -> 0), events,
                 mock(PlatformTransactionManager.class));
         Student student = new Student("Ayesha Khan", "ayesha@example.edu", "hash",
                 "242001", "BSSE", 5);
@@ -79,6 +89,44 @@ public class TicketAiWorkerTest {
         worker.analyze(TICKET_ID);
 
         verify(tickets, never()).save(any(Ticket.class));
+    }
+
+    @Test
+    public void analyze_notConfident_isNotRouted() {
+        when(analysis.processTicket(ticket)).thenReturn(false);
+
+        worker.analyze(TICKET_ID);
+
+        verify(departments, never()).findAll();
+        assertEquals(TicketStatus.REPORTED, ticket.getStatus());
+    }
+
+    @Test
+    public void analyze_confidentAndStaffAvailable_ticketIsAssignedAndSaved() {
+        Staff plumber = new Staff("Bilal", "bilal@example.edu", "hash", "E-1", "plumbing");
+        Department plumbing = new Department("Plumbing", "plumbing@example.edu");
+        plumbing.addStaff(plumber);
+        when(departments.findAll()).thenReturn(List.of(plumbing));
+        when(analysis.processTicket(ticket)).thenReturn(true);
+
+        worker.analyze(TICKET_ID);
+
+        assertEquals(TicketStatus.ASSIGNED, ticket.getStatus());
+        assertSame(plumber, ticket.getAssignee());
+        verify(tickets).save(ticket);
+        verify(analysis, never()).fallbackToManual(any(Ticket.class));
+    }
+
+    @Test
+    public void analyze_confidentButNobodyToRouteTo_fallsBackToManualReview() {
+        when(departments.findAll()).thenReturn(
+                List.of(new Department("Plumbing", "plumbing@example.edu")));
+        when(analysis.processTicket(ticket)).thenReturn(true);
+
+        worker.analyze(TICKET_ID);
+
+        verify(analysis).fallbackToManual(ticket);
+        verify(tickets).save(ticket);
     }
 
     @Test
