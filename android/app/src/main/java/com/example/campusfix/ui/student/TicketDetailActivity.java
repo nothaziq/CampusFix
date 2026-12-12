@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -16,15 +17,19 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusfix.R;
+import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
-/** Shows one ticket in full: its details and the timeline of status changes. */
+/** Shows one ticket in full: its details, the status timeline and the comments. */
 public class TicketDetailActivity extends AppCompatActivity {
 
     private static final String EXTRA_TICKET_ID = "ticket_id";
@@ -50,7 +55,12 @@ public class TicketDetailActivity extends AppCompatActivity {
     private TextView textDescription;
     private TextView textNoteLabel;
     private TextView textNote;
-    private android.widget.LinearLayout layoutTimeline;
+    private LinearLayout layoutTimeline;
+    private LinearLayout layoutComments;
+    private TextView textCommentsEmpty;
+    private TextInputLayout inputCommentLayout;
+    private TextInputEditText editComment;
+    private View buttonSendComment;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,14 +96,49 @@ public class TicketDetailActivity extends AppCompatActivity {
         textNoteLabel = findViewById(R.id.textNoteLabel);
         textNote = findViewById(R.id.textNote);
         layoutTimeline = findViewById(R.id.layoutTimeline);
-
-        findViewById(R.id.buttonRetry).setOnClickListener(v -> viewModel.load(ticketId));
+        layoutComments = findViewById(R.id.layoutComments);
+        textCommentsEmpty = findViewById(R.id.textCommentsEmpty);
+        inputCommentLayout = findViewById(R.id.inputCommentLayout);
+        editComment = findViewById(R.id.editComment);
+        buttonSendComment = findViewById(R.id.buttonSendComment);
 
         viewModel = new ViewModelProvider(this).get(TicketDetailViewModel.class);
+
+        findViewById(R.id.buttonRetry).setOnClickListener(v -> viewModel.load(ticketId));
+        buttonSendComment.setOnClickListener(v -> onSendClicked());
+
         viewModel.getTicket().observe(this, this::render);
+        viewModel.getCommentState().observe(this, this::onCommentState);
 
         if (viewModel.getTicket().getValue() == null) {
             viewModel.load(ticketId);
+        }
+    }
+
+    private void onSendClicked() {
+        String text = editComment.getText() == null
+                ? "" : editComment.getText().toString().trim();
+        if (text.isEmpty()) {
+            inputCommentLayout.setError(getString(R.string.comments_error_empty));
+            return;
+        }
+        inputCommentLayout.setError(null);
+        viewModel.postComment(ticketId, text);
+    }
+
+    private void onCommentState(ApiResult<Comment> result) {
+        if (result == null) {
+            return;
+        }
+        buttonSendComment.setEnabled(!result.isLoading());
+        if (result.isSuccess()) {
+            editComment.setText("");
+            viewModel.clearCommentState();
+            viewModel.refresh(ticketId);
+        } else if (result.isError()) {
+            Snackbar.make(findViewById(R.id.main), result.getMessage(),
+                    Snackbar.LENGTH_LONG).show();
+            viewModel.clearCommentState();
         }
     }
 
@@ -134,6 +179,7 @@ public class TicketDetailActivity extends AppCompatActivity {
 
         showNote(ticket);
         showTimeline(ticket);
+        showComments(ticket);
     }
 
     /** Shows the resolution note or the rejection reason, when the ticket has one. */
@@ -168,6 +214,22 @@ public class TicketDetailActivity extends AppCompatActivity {
                     .setText(formatDate(entry.getChangedAt()));
             layoutTimeline.addView(row);
         }
+    }
+
+    private void showComments(TicketDetail ticket) {
+        layoutComments.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Comment comment : ticket.getComments()) {
+            View row = inflater.inflate(R.layout.item_comment, layoutComments, false);
+            String author = comment.getAuthor() == null ? "" : comment.getAuthor().getFullName();
+            ((TextView) row.findViewById(R.id.textCommentAuthor)).setText(author);
+            ((TextView) row.findViewById(R.id.textCommentText)).setText(comment.getText());
+            ((TextView) row.findViewById(R.id.textCommentDate))
+                    .setText(formatDate(comment.getPostedAt()));
+            layoutComments.addView(row);
+        }
+        textCommentsEmpty.setVisibility(
+                ticket.getComments().isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     /** Turns a server timestamp such as 2026-12-12T09:30:00Z into a readable local date. */

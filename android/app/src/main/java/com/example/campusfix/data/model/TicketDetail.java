@@ -21,6 +21,7 @@ public class TicketDetail {
     private Person reporter;
     private Person assignee;
     private List<TimelineEntry> timeline;
+    private List<Comment> comments;
 
     public long getId() { return id; }
     public String getDisplayId() { return displayId; }
@@ -41,6 +42,11 @@ public class TicketDetail {
     /** @return the status changes, oldest first; never null */
     public List<TimelineEntry> getTimeline() {
         return timeline == null ? java.util.Collections.emptyList() : timeline;
+    }
+
+    /** @return the comments, oldest first; never null */
+    public List<Comment> getComments() {
+        return comments == null ? java.util.Collections.emptyList() : comments;
     }
 
     /** A person shown on a ticket: the reporter or the assignee. */

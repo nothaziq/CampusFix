@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="comments_label">Comments</string>
+    <string name="comments_empty">No comments yet</string>
+    <string name="comments_hint">Write a comment</string>
+    <string name="comments_send">Send</string>
+    <string name="comments_error_empty">Write something first</string>
+</resources>
