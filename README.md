@@ -72,4 +72,42 @@ Photos are never public. The database stores only the file name, type and kind
 `GET /api/attachments/{id}` and its bearer token, and only the reporter, the
 assigned staff member and admins are allowed to see it.
 
+## Database setup
+
+By default the backend uses an in-memory H2 database. It needs no setup, and it forgets
+all data (including accounts) every time the backend stops. The tests always use H2.
+
+For persistent data, use the `mysql` profile with MySQL 8 or newer.
+
+1. Install MySQL Server and create the database and a dedicated user (not root):
+
+   ```sql
+   CREATE DATABASE campusfix CHARACTER SET utf8mb4;
+   CREATE USER 'campusfix'@'localhost' IDENTIFIED BY '<choose-a-password>';
+   GRANT ALL PRIVILEGES ON campusfix.* TO 'campusfix'@'localhost';
+   ```
+
+2. Set the environment variables in the window that starts the backend (PowerShell):
+
+   ```powershell
+   $env:SPRING_PROFILES_ACTIVE = "mysql"
+   $env:DB_PASSWORD = "<the password from step 1>"
+   $env:ADMIN_PASSWORD = "<first admin password, 8 or more characters>"
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. On the first start the backend creates its tables and the admin account. Data now
+   survives restarts.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | none (H2) | Set to `mysql` to use MySQL |
+| `DB_URL` | `jdbc:mysql://localhost:3306/campusfix` | Database address |
+| `DB_USER` | `campusfix` | Database user |
+| `DB_PASSWORD` | empty | Database password. Never commit it. |
+
+The password and the other secrets only ever live in environment variables, never in
+the repository.
+
 More sections (setup, run, build badge) are added as the project grows.
