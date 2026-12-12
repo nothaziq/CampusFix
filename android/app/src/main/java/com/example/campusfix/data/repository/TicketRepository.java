@@ -2,6 +2,7 @@ package com.example.campusfix.data.repository;
 
 import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.CommentRequest;
+import com.example.campusfix.data.model.ConfirmRequest;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
@@ -98,6 +99,28 @@ public class TicketRepository {
 
             @Override
             public void onFailure(Call<Comment> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Confirms a resolved ticket and rates the work.
+     *
+     * @param id the ticket's database id
+     * @param rating from 1 to 5
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void confirmTicket(long id, int rating, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.confirm(id, new ConfirmRequest(rating)).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
                 listener.onResult(ApiResults.fromFailure(networkMessage));
             }
         });

@@ -2,6 +2,7 @@ package com.example.campusfix.data.network;
 
 import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.CommentRequest;
+import com.example.campusfix.data.model.ConfirmRequest;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 
@@ -32,4 +33,8 @@ public interface TicketApiService {
     /** Adds a comment to a ticket and returns the saved comment. */
     @POST("api/tickets/{id}/comments")
     Call<Comment> addComment(@Path("id") long id, @Body CommentRequest body);
+
+    /** Confirms a resolved ticket with a rating and returns the updated ticket. */
+    @POST("api/tickets/{id}/confirm")
+    Call<TicketDetail> confirm(@Path("id") long id, @Body ConfirmRequest body);
 }

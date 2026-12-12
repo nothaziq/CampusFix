@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ticket_detail_confirm_button">Confirm and rate</string>
+    <string name="rate_dialog_title">Rate the repair</string>
+    <string name="rate_dialog_message">The issue is marked as resolved. Did it get fixed? Give it 1 to 5 stars.</string>
+    <string name="rate_dialog_submit">Confirm</string>
+    <string name="rate_dialog_cancel">Not now</string>
+    <string name="rate_dialog_error">Pick at least one star.</string>
+    <string name="rate_confirmed">Thanks. The ticket is now closed.</string>
+</resources>
