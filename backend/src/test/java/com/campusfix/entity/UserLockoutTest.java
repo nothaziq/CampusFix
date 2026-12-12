@@ -62,4 +62,9 @@ public class UserLockoutTest {
 
         assertEquals(0, user.getFailedLoginAttempts());
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void registerFailedLogin_nullTime_throwsIllegalArgument() {
+        user.registerFailedLogin(null);
+    }
 }
