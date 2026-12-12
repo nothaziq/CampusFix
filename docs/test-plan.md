@@ -42,6 +42,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 30 | Uploads accept only JPEG and PNG photos up to 5 MB | test: add failing test for unsupported file type | feat: validate image type and size on upload | Hareem |
 | 31 | A ticket with a blank title, description, building or category is rejected | test: add failing test for blank ticket title returning 400 | fix: reject blank title, description, building and category | Haziq |
 | 32 | registerFailedLogin rejects a null time | test: add failing test for null time in registerFailedLogin | fix: reject a null time in registerFailedLogin | Haziq |
+| 33 | A CLOSED or REJECTED ticket gives a clear message | test: add failing test for message on a CLOSED or REJECTED ticket | fix: say a CLOSED or REJECTED ticket cannot be changed | Haziq |
 
 ## Equivalence partitions and boundaries
 
