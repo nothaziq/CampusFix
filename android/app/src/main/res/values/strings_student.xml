@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="student_home_greeting">Hello, Student</string>
+    <string name="student_home_greeting_name">Hello, %1$s</string>
     <string name="student_home_subtitle">Report a problem on campus or follow your open tickets.</string>
     <string name="student_home_report_button">Report an Issue</string>
     <string name="student_home_recent_tickets">Recent Tickets</string>

@@ -2,6 +2,7 @@ package com.campusfix.api;
 
 import static org.junit.Assert.assertEquals;
 
+import com.campusfix.exception.AccountLockedException;
 import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.ValidationException;
 import java.util.Map;
@@ -31,5 +32,14 @@ public class GlobalExceptionHandlerTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertEquals("BAD_CREDENTIALS", response.getBody().get("error"));
+    }
+
+    @Test
+    public void handleAccountLocked_lockedAccount_answers401WithAccountLockedCode() {
+        ResponseEntity<Map<String, Object>> response = handler.handleAccountLocked(
+                new AccountLockedException("Too many failed attempts. Try again in 15 minutes."));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("ACCOUNT_LOCKED", response.getBody().get("error"));
     }
 }

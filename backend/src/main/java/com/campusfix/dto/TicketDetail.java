@@ -19,5 +19,7 @@ public record TicketDetail(
         String rejectionReason,
         UserRef reporter,
         UserRef assignee,
-        List<TimelineEntry> timeline) {
+        AIAnalysisView aiAnalysis,
+        List<TimelineEntry> timeline,
+        List<AttachmentView> attachments) {
 }

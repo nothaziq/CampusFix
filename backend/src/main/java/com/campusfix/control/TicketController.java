@@ -1,5 +1,9 @@
 package com.campusfix.control;
 
+import com.campusfix.dto.AIAnalysisView;
+import com.campusfix.dto.AttachmentView;
+import com.campusfix.dto.CommentAuthor;
+import com.campusfix.dto.CommentView;
 import com.campusfix.dto.LocationInfo;
 import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
@@ -7,6 +11,7 @@ import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
 import com.campusfix.dto.TimelineEntry;
 import com.campusfix.dto.UserRef;
+import com.campusfix.entity.AIAnalysis;
 import com.campusfix.entity.Comment;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Role;
@@ -57,11 +62,18 @@ public class TicketController {
      * @return the id, display id and status of the new ticket
      * @throws InvalidCredentialsException if the token's user no longer exists
      * @throws AccessDeniedException if the user is not a student
+     * @throws ValidationException if the title, description, building or category is missing
      */
     public TicketCreated submitTicket(Long reporterId, SubmitTicketRequest request) {
         User user = requireUser(reporterId);
         if (!(user instanceof Student reporter)) {
             throw new AccessDeniedException("Only students can report issues");
+        }
+        requireText("title", request.title(), "Title is required");
+        requireText("description", request.description(), "Description is required");
+        requireText("building", request.building(), "Building is required");
+        if (request.category() == null) {
+            throw new ValidationException("category", "Category is required");
         }
         Location location = new Location(request.building(), request.floor(), request.room());
         Ticket ticket = new Ticket(reporter, request.title(), request.description(),
@@ -219,6 +231,36 @@ public class TicketController {
         LOG.info("Ticket {} reopened by student {}", ticketId, userId);
         return toDetail(ticket);
     }
+    /**
+     * Adds a comment to a ticket. Allowed for the reporter, the assigned staff member
+     * and admins: whoever may view the ticket.
+     *
+     * @param userId the id of the signed-in user, taken from the token
+     * @param ticketId the ticket to comment on
+     * @param text what the user wrote
+     * @return the saved comment
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller may not see this ticket
+     * @throws ValidationException if the text is missing or blank
+     */
+    @Transactional
+    public CommentView addComment(Long userId, Long ticketId, String text) {
+        User user = requireUser(userId);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        if (!canView(user, ticket)) {
+            throw new AccessDeniedException("You are not allowed to comment on this ticket");
+        }
+        if (text == null || text.isBlank()) {
+            throw new ValidationException("text", "Comment cannot be empty");
+        }
+        Comment comment = new Comment(user, text.trim(), false);
+        ticket.addComment(comment);
+        tickets.save(ticket);
+        tickets.flush();
+        LOG.info("User {} commented on ticket {}", userId, ticketId);
+        return toCommentView(comment);
+    }
 
     /** Finds a ticket and checks that the caller is the student who reported it. */
     private Ticket requireReporterTicket(Long userId, Long ticketId) {
@@ -261,6 +303,12 @@ public class TicketController {
                 .orElseThrow(() -> new InvalidCredentialsException("Unknown user"));
     }
 
+    private static void requireText(String field, String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new ValidationException(field, message);
+        }
+    }
+
     private static TicketSummary toSummary(Ticket ticket) {
         return new TicketSummary(
                 ticket.getTicketId(),
@@ -290,9 +338,14 @@ public class TicketController {
                 ticket.getRejectionReason(),
                 toUserRef(ticket.getReporter()),
                 toUserRef(ticket.getAssignee()),
+                toAiView(ticket.getAiAnalysis()),
                 ticket.getHistory().stream()
                         .map(change -> new TimelineEntry(change.getStatus().name(),
                                 toIso(change.getChangedAt())))
+                        .toList(),
+                ticket.getAttachments().stream()
+                        .map(photo -> new AttachmentView(photo.getAttachmentId(),
+                                photo.getFileType(), photo.getKind().name()))
                         .toList());
     }
 
@@ -305,6 +358,23 @@ public class TicketController {
         return user == null ? null : new UserRef(user.getUserId(), user.getFullName());
     }
 
+    private static AIAnalysisView toAiView(AIAnalysis analysis) {
+        return analysis == null ? null : new AIAnalysisView(
+                analysis.getPredictedCategory().name(),
+                analysis.getPredictedPriority().name(),
+                analysis.getConfidence(),
+                analysis.getSummary());
+    }
+
+    private static CommentView toCommentView(Comment comment) {
+        User author = comment.getAuthor();
+        return new CommentView(
+                comment.getCommentId(),
+                comment.getText(),
+                toIso(comment.getPostedAt()),
+                new CommentAuthor(author.getUserId(), author.getFullName(),
+                        author.getRole().name()));
+    }
     private static String nameOf(Enum<?> value) {
         return value == null ? null : value.name();
     }

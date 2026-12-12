@@ -57,4 +57,116 @@ has a light value in `res/values/colors.xml` and a dark value in `res/values-nig
 - Use the spacing and radius values in `res/values/dimens.xml` instead of raw numbers.
 - Every Android pull request shows one screenshot in light mode and one in dark mode.
 
+## Data folder and file formats
+
+The backend keeps its files under one data folder, set with `CAMPUSFIX_DATA_DIR`
+(default: `data`, next to where the backend is started; it is git-ignored).
+
+| Folder | Contents | Format |
+|---|---|---|
+| `data/attachments/` | Photos sent with a report | One JPEG or PNG file per photo, named with a random UUID (for example `3f2a...c9.jpg`). Only JPEG and PNG, at most 5 MB. |
+| `data/exports/` | Analytics CSV exports | CSV text file, one `analytics-<date>-<time>.csv` per export |
+
+Photos are never public. The database stores only the file name, type and kind
+(`REPORT` or `RESOLUTION`). The app downloads a photo with
+`GET /api/attachments/{id}` and its bearer token, and only the reporter, the
+assigned staff member and admins are allowed to see it.
+
+## Database setup
+
+By default the backend uses an in-memory H2 database. It needs no setup, and it forgets
+all data (including accounts) every time the backend stops. The tests always use H2.
+
+For persistent data, use the `mysql` profile with MySQL 8 or newer.
+
+1. Install MySQL Server and create the database and a dedicated user (not root):
+
+   ```sql
+   CREATE DATABASE campusfix CHARACTER SET utf8mb4;
+   CREATE USER 'campusfix'@'localhost' IDENTIFIED BY '<choose-a-password>';
+   GRANT ALL PRIVILEGES ON campusfix.* TO 'campusfix'@'localhost';
+   ```
+
+2. Set the environment variables in the window that starts the backend (PowerShell):
+
+   ```powershell
+   $env:SPRING_PROFILES_ACTIVE = "mysql"
+   $env:DB_PASSWORD = "<the password from step 1>"
+   $env:ADMIN_PASSWORD = "<first admin password, 8 or more characters>"
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+3. On the first start the backend creates its tables and the admin account. Data now
+   survives restarts.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | none (H2) | Set to `mysql` to use MySQL |
+| `DB_URL` | `jdbc:mysql://localhost:3306/campusfix` | Database address |
+| `DB_USER` | `campusfix` | Database user |
+| `DB_PASSWORD` | empty | Database password. Never commit it. |
+
+The password and the other secrets only ever live in environment variables, never in
+the repository.
+
+## HTTPS for local development
+
+The backend can serve HTTPS on port 8443 with the `https` profile. It is off by default, so
+normal HTTP on port 8080 keeps working. The keystore and its password are never committed:
+`*.p12` is git-ignored and the password lives in an environment variable.
+
+1. Create a local keystore in the `backend` folder (PowerShell). Use the `keytool` that comes
+   with your JDK; if PowerShell cannot find it, call it with its full path using `&`.
+
+   ```powershell
+   cd backend
+   $env:HTTPS_KEYSTORE_PASSWORD = "<choose a password, 6 or more characters>"
+   keytool -genkeypair -alias campusfix -keyalg RSA -keysize 2048 -validity 365 -storetype PKCS12 -keystore campusfix-dev.p12 -storepass $env:HTTPS_KEYSTORE_PASSWORD -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1,ip:10.0.2.2"
+   ```
+
+2. Start the backend with the profile, in the same window:
+
+   ```powershell
+   $env:SPRING_PROFILES_ACTIVE = "https"
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   To keep using MySQL, set the profile to `"mysql,https"` and set `DB_PASSWORD` as usual.
+
+3. Check it from a second window:
+
+   ```powershell
+   curl.exe -k https://localhost:8443/api/health
+   ```
+
+   The answer is `{"status":"UP"}`. The `-k` flag is needed because the certificate is
+   self-signed.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HTTPS_KEYSTORE_PASSWORD` | none | Password of the keystore. Required by the `https` profile. Never commit it. |
+| `HTTPS_KEYSTORE` | `file:./campusfix-dev.p12` | Location of the keystore |
+
+### Android debug builds
+
+Debug builds trust the development certificate through
+`android/app/src/debug/res/xml/network_security_config.xml`. Release builds do not include it.
+The app still uses HTTP on port 8080 until `BASE_URL` in `ApiClient.java` is changed to
+`https://...:8443/`.
+
+The certificate in `android/app/src/debug/res/raw/campusfix_dev.pem` belongs to one
+keystore. If you create your own keystore, export its public certificate over that file
+and do not commit the change:
+
+```powershell
+keytool -exportcert -rfc -alias campusfix -keystore backend\campusfix-dev.p12 -storepass $env:HTTPS_KEYSTORE_PASSWORD -file android\app\src\debug\res\raw\campusfix_dev.pem
+```
+
+To test from a real phone over USB, forward the port and use `localhost` in `BASE_URL`:
+
+```powershell
+adb reverse tcp:8443 tcp:8443
+```
+
 More sections (setup, run, build badge) are added as the project grows.
