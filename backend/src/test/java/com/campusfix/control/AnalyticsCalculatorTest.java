@@ -95,4 +95,73 @@ public class AnalyticsCalculatorTest {
 
         assertEquals(0, hours.size());
     }
+
+    @Test
+    public void countByCategory_ticketWithoutCategory_isLeftOut() {
+        Map<Category, Long> counts = calculator.countByCategory(
+                List.of(ticket(null), ticket(Category.SECURITY)));
+
+        long total = counts.values().stream().mapToLong(Long::longValue).sum();
+        assertEquals(1, total);
+        assertEquals(Long.valueOf(1), counts.get(Category.SECURITY));
+    }
+
+    @Test
+    public void countByStatus_everyStatus_isCountedSeparately() {
+        Ticket reopened = resolvedAfterHours(new Department("IT", "it@example.edu"), 1);
+        reopened.changeStatus(TicketStatus.REOPENED);
+        Ticket closed = resolvedAfterHours(new Department("HVAC", "hvac@example.edu"), 1);
+        closed.changeStatus(TicketStatus.CLOSED);
+
+        Map<TicketStatus, Long> counts = calculator.countByStatus(List.of(reopened, closed,
+                ticketIn(TicketStatus.ASSIGNED)));
+
+        assertEquals(Long.valueOf(1), counts.get(TicketStatus.REOPENED));
+        assertEquals(Long.valueOf(1), counts.get(TicketStatus.CLOSED));
+        assertEquals(Long.valueOf(1), counts.get(TicketStatus.ASSIGNED));
+        assertEquals(Long.valueOf(0), counts.get(TicketStatus.RESOLVED));
+    }
+
+    @Test
+    public void averageResolutionHours_ticketDepartmentWinsOverAssigneeDepartment() {
+        Ticket ticket = resolvedAfterHours(new Department("Electrical", "e@example.edu"), 4);
+        ticket.setDepartment(new Department("Plumbing", "p@example.edu"));
+
+        Map<String, Double> hours =
+                calculator.averageResolutionHoursByDepartment(List.of(ticket));
+
+        assertEquals(Map.of("Plumbing", 4.0), hours);
+    }
+
+    @Test
+    public void averageResolutionHours_resolvedTicketWithoutAnyDepartment_isLeftOut() {
+        Ticket ticket = ticket(Category.OTHER);
+        ticket.changeStatus(TicketStatus.ASSIGNED);
+        ticket.changeStatus(TicketStatus.IN_PROGRESS);
+        ticket.resolve("Done");
+
+        assertEquals(0, calculator.averageResolutionHoursByDepartment(List.of(ticket)).size());
+    }
+
+    @Test
+    public void averageResolutionHours_twoDepartments_areSortedByName() {
+        List<Ticket> tickets = List.of(
+                resolvedAfterHours(new Department("Plumbing", "p@example.edu"), 1),
+                resolvedAfterHours(new Department("Cleaning", "c@example.edu"), 2));
+
+        Map<String, Double> hours = calculator.averageResolutionHoursByDepartment(tickets);
+
+        assertEquals(List.of("Cleaning", "Plumbing"), List.copyOf(hours.keySet()));
+    }
+
+    @Test
+    public void averageResolutionHours_twentyMinutes_isRoundedToOneDecimal() {
+        Ticket ticket = resolvedAfterHours(new Department("IT", "it@example.edu"), 0);
+        ReflectionTestUtils.setField(ticket, "createdAt", ticket.getResolvedAt().minusMinutes(20));
+
+        Map<String, Double> hours =
+                calculator.averageResolutionHoursByDepartment(List.of(ticket));
+
+        assertEquals(0.3, hours.get("IT"), 0.0001);
+    }
 }

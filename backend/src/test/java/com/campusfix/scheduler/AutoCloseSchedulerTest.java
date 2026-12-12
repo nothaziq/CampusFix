@@ -9,6 +9,7 @@ import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
 import java.util.List;
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -91,5 +92,72 @@ public class AutoCloseSchedulerTest {
 
         assertEquals(1, total);
         assertEquals(TicketStatus.CLOSED, ticket.getStatus());
+    }
+
+    @Test
+    public void closeExpired_exactly72Hours_closesTheTicket() {
+        Ticket ticket = resolvedTicket();
+
+        int closed = new AutoCloseScheduler().closeExpired(List.of(ticket),
+                ticket.getResolvedAt().plusHours(72));
+
+        assertEquals(1, closed);
+        assertEquals(TicketStatus.CLOSED, ticket.getStatus());
+    }
+
+    @Test
+    public void closeExpired_oneMinuteBefore72Hours_leavesTheTicketResolved() {
+        Ticket ticket = resolvedTicket();
+
+        int closed = new AutoCloseScheduler().closeExpired(List.of(ticket),
+                ticket.getResolvedAt().plusHours(72).minusMinutes(1));
+
+        assertEquals(0, closed);
+        assertEquals(TicketStatus.RESOLVED, ticket.getStatus());
+    }
+
+    @Test
+    public void closeExpired_oneMinuteAfter72Hours_closesTheTicket() {
+        Ticket ticket = resolvedTicket();
+
+        int closed = new AutoCloseScheduler().closeExpired(List.of(ticket),
+                ticket.getResolvedAt().plusHours(72).plusMinutes(1));
+
+        assertEquals(1, closed);
+    }
+
+    @Test
+    public void closeExpired_reopenedTicketPast72Hours_staysReopened() {
+        Ticket ticket = resolvedTicket();
+        LocalDateTime resolvedAt = ticket.getResolvedAt();
+        ticket.changeStatus(TicketStatus.REOPENED);
+
+        int closed = new AutoCloseScheduler().closeExpired(List.of(ticket),
+                resolvedAt.plusHours(100));
+
+        assertEquals(0, closed);
+        assertEquals(TicketStatus.REOPENED, ticket.getStatus());
+    }
+
+    @Test
+    public void closeExpired_mixedTickets_closesOnlyTheExpiredOnes() {
+        Ticket expired = resolvedTicket();
+        Ticket fresh = resolvedTicket();
+        Ticket open = newTicket();
+        LocalDateTime now = expired.getResolvedAt().plusHours(80);
+        ReflectionTestUtils.setField(fresh, "resolvedAt",
+                now.minusHours(10));
+
+        int closed = new AutoCloseScheduler().closeExpired(List.of(expired, fresh, open), now);
+
+        assertEquals(1, closed);
+        assertEquals(TicketStatus.CLOSED, expired.getStatus());
+        assertEquals(TicketStatus.RESOLVED, fresh.getStatus());
+        assertEquals(TicketStatus.REPORTED, open.getStatus());
+    }
+
+    @Test
+    public void closeExpired_noTickets_closesNothing() {
+        assertEquals(0, new AutoCloseScheduler().closeExpired(List.of(), LocalDateTime.now()));
     }
 }
