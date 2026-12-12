@@ -7,7 +7,7 @@ the code is written.
 | Pattern | Category | Classes involved | Problem it solves | Status |
 |---|---|---|---|---|
 | Factory | Creational | `UserFactory`, `NewUserData`, `User`, `Student`, `Staff`, `Admin` | Creating the right kind of user from a role in one place, so the rest of the code never repeats `if role == ...` | Implemented (Hareem) |
-| Adapter | Structural | `AIServiceGateway`, `NotificationGateway` | Hides the external Gemini and FCM services behind our own interfaces, so the provider can be swapped by changing one class | Planned |
+| Adapter | Structural | `AIServiceGateway`, `NotificationGateway` | Hides the external Gemini and FCM services behind our own interfaces, so the provider can be swapped by changing one class | Implemented (Haziq: AI; Shozab: notifications) |
 | Observer | Behavioral | `TicketEventPublisher`, `TicketListener`, `TicketEvent`, `LoggingTicketListener`, `Ticket` (backend); `LiveData` (Android) | Notifying the student, staff and admin when a ticket changes status without the ticket knowing who is listening | Implemented on the backend (Shozab) |
 
 ## Factory: UserFactory
@@ -51,6 +51,26 @@ happened, and anything interested subscribes.
 
 On Android the same idea is `LiveData`: the screen observes a ViewModel and redraws when
 the data changes, without the ViewModel knowing which screen is showing it.
+
+## Adapter: AI and notification gateways
+
+Gemini and Firebase Cloud Messaging each have their own request and reply formats. If the
+control classes spoke those formats directly, switching or mocking a provider would mean
+editing the business logic. The adapters translate each provider into our own types.
+
+- Target interface: `AIServiceGateway.analyze(title, description, category)` returns an
+  `AIAnalysis`. `NotificationGateway` plays the same role for push messages.
+- Adapters: `GeminiAIServiceGateway` builds the prompt, calls Gemini through a
+  `GeminiTransport`, and checks the reply (valid JSON, known category and priority,
+  confidence from 0.0 to 1.0) before it becomes an `AIAnalysis`. `MockAIServiceGateway` is a
+  rule-based stand-in. `FcmNotificationGateway` adapts Firebase.
+- Swapping: `AIConfig` picks Gemini when `GEMINI_API_KEY` is set and the mock otherwise;
+  nothing else changes (NFR7).
+- Failure: any problem throws `AIServiceException`, and `AIAnalysisController` retries and
+  then sends the ticket to manual review.
+- Tests: `GeminiAIServiceGatewayTest` (offline, with a fake transport) and
+  `MockAIServiceGatewayTest`.
+- Location: `backend/src/main/java/com/campusfix/gateway/`.
 
 ## Notes
 
