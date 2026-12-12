@@ -42,6 +42,11 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 30 | Uploads accept only JPEG and PNG photos up to 5 MB | test: add failing test for unsupported file type | feat: validate image type and size on upload | Hareem |
 | 31 | A ticket with a blank title, description, building or category is rejected | test: add failing test for blank ticket title returning 400 | fix: reject blank title, description, building and category | Haziq |
 | 32 | registerFailedLogin rejects a null time | test: add failing test for null time in registerFailedLogin | fix: reject a null time in registerFailedLogin | Haziq |
+| Ticket.changeStatus | current status and requested status | allowed move; move not in the table; REOPENED from a state other than RESOLVED | all 63 pairs except IN_PROGRESS to RESOLVED (which also needs a note); CLOSED and REJECTED as dead ends | allowed: new status, one history entry, one event; otherwise ReopenWindowException or InvalidStatusTransitionException and nothing changes |
+| Ticket.confirm | rating | below range; in range; above range; ticket not RESOLVED | 0, 1, 5, 6 | 0 and 6: IllegalArgumentException; 1 and 5: CLOSED with that rating; not RESOLVED: InvalidStatusTransitionException and no rating |
+| User.registerFailedLogin | consecutive failures and time | 1 to 4; 5th; after the lock expired; null time | 4 and 5 failures; 14 min 59 s and 15 min after the lock | locked from the 5th failure for 15 minutes; null: IllegalArgumentException |
+| JwtService.isValid | token | fresh; expired; wrong secret; garbage; empty; null; tampered; unsigned; truncated | expiry of -1 and 60 minutes | true only for a fresh token signed with the right secret |
+| AIAnalysis.isConfident | confidence against 0.70 | below; at; above | 0.69, 0.70 | true when confidence is at or above the threshold |
 
 ## Equivalence partitions and boundaries
 
