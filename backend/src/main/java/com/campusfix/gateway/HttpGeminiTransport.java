@@ -58,7 +58,7 @@ public class HttpGeminiTransport implements GeminiTransport {
             }
             return response.body();
         } catch (IOException e) {
-            throw new AIServiceException("Gemini could not be reached", e);
+            throw new AIServiceException("Gemini could not be reached" + e, e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new AIServiceException("Gemini call was interrupted", e);
