@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_department_counts">%1$d open · %2$d resolved</string>
+</resources>
