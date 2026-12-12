@@ -41,7 +41,10 @@ public class TicketController {
 
     private static final Logger LOG = LoggerFactory.getLogger(TicketController.class);
     private static final String DISPLAY_ID_PREFIX = "CF-";
-
+    private static final String NOT_REPORTER_MESSAGE =
+            "Only the student who reported this ticket can do that";
+    private static final String NOT_ASSIGNEE_MESSAGE =
+            "Only the assigned staff member can change this ticket";
     private final TicketRepository tickets;
     private final UserRepository users;
     private final TicketEventPublisher events;
@@ -271,7 +274,7 @@ public class TicketController {
         boolean isReporter = user.getRole() == Role.STUDENT
                 && Objects.equals(ticket.getReporter().getUserId(), userId);
         if (!isReporter) {
-            throw new AccessDeniedException("Only the student who reported this ticket can do that");
+            throw new AccessDeniedException(NOT_REPORTER_MESSAGE);
         }
         return ticket;
     }
@@ -284,7 +287,7 @@ public class TicketController {
                 && ticket.getAssignee() != null
                 && Objects.equals(ticket.getAssignee().getUserId(), userId);
         if (!isAssignee) {
-            throw new AccessDeniedException("Only the assigned staff member can change this ticket");
+            throw new AccessDeniedException(NOT_ASSIGNEE_MESSAGE);
         }
         return ticket;
     }
