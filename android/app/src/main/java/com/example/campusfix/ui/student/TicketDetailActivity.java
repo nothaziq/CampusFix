@@ -193,6 +193,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         }
 
         showNote(ticket);
+        AiSuggestionCard.bind(this, ticket.getAiAnalysis());
         showTimeline(ticket);
         showComments(ticket);
         showActionButtons(ticket);
