@@ -110,4 +110,63 @@ For persistent data, use the `mysql` profile with MySQL 8 or newer.
 The password and the other secrets only ever live in environment variables, never in
 the repository.
 
+## HTTPS for local development
+
+The backend can serve HTTPS on port 8443 with the `https` profile. It is off by default, so
+normal HTTP on port 8080 keeps working. The keystore and its password are never committed:
+`*.p12` is git-ignored and the password lives in an environment variable.
+
+1. Create a local keystore in the `backend` folder (PowerShell). Use the `keytool` that comes
+   with your JDK; if PowerShell cannot find it, call it with its full path using `&`.
+
+   ```powershell
+   cd backend
+   $env:HTTPS_KEYSTORE_PASSWORD = "<choose a password, 6 or more characters>"
+   keytool -genkeypair -alias campusfix -keyalg RSA -keysize 2048 -validity 365 -storetype PKCS12 -keystore campusfix-dev.p12 -storepass $env:HTTPS_KEYSTORE_PASSWORD -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1,ip:10.0.2.2"
+   ```
+
+2. Start the backend with the profile, in the same window:
+
+   ```powershell
+   $env:SPRING_PROFILES_ACTIVE = "https"
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   To keep using MySQL, set the profile to `"mysql,https"` and set `DB_PASSWORD` as usual.
+
+3. Check it from a second window:
+
+   ```powershell
+   curl.exe -k https://localhost:8443/api/health
+   ```
+
+   The answer is `{"status":"UP"}`. The `-k` flag is needed because the certificate is
+   self-signed.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HTTPS_KEYSTORE_PASSWORD` | none | Password of the keystore. Required by the `https` profile. Never commit it. |
+| `HTTPS_KEYSTORE` | `file:./campusfix-dev.p12` | Location of the keystore |
+
+### Android debug builds
+
+Debug builds trust the development certificate through
+`android/app/src/debug/res/xml/network_security_config.xml`. Release builds do not include it.
+The app still uses HTTP on port 8080 until `BASE_URL` in `ApiClient.java` is changed to
+`https://...:8443/`.
+
+The certificate in `android/app/src/debug/res/raw/campusfix_dev.pem` belongs to one
+keystore. If you create your own keystore, export its public certificate over that file
+and do not commit the change:
+
+```powershell
+keytool -exportcert -rfc -alias campusfix -keystore backend\campusfix-dev.p12 -storepass $env:HTTPS_KEYSTORE_PASSWORD -file android\app\src\debug\res\raw\campusfix_dev.pem
+```
+
+To test from a real phone over USB, forward the port and use `localhost` in `BASE_URL`:
+
+```powershell
+adb reverse tcp:8443 tcp:8443
+```
+
 More sections (setup, run, build badge) are added as the project grows.
