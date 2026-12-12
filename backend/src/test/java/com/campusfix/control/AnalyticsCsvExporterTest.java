@@ -61,4 +61,22 @@ public class AnalyticsCsvExporterTest {
     public void escape_valueWithQuote_doublesTheQuote() {
         assertEquals("\"Block \"\"A\"\"\"", AnalyticsCsvExporter.escape("Block \"A\""));
     }
+
+    @Test
+    public void escape_plainValue_isLeftUnchanged() {
+        assertEquals("Plumbing", AnalyticsCsvExporter.escape("Plumbing"));
+    }
+
+    @Test
+    public void escape_valueWithLineBreak_isQuoted() {
+        assertEquals("\"Block\nA\"", AnalyticsCsvExporter.escape("Block\nA"));
+    }
+
+    @Test
+    public void toCsv_emptyReport_writesHeaderAndTotalOnly() {
+        AnalyticsCsvExporter exporter = new AnalyticsCsvExporter(folder.getRoot().getPath());
+        AnalyticsReport empty = new AnalyticsReport(0, Map.of(), Map.of(), Map.of());
+
+        assertEquals("section,key,value\ntotal,tickets,0\n", exporter.toCsv(empty));
+    }
 }
