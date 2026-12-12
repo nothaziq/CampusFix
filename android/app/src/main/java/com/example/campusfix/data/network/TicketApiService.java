@@ -4,15 +4,20 @@ import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.CommentRequest;
 import com.example.campusfix.data.model.ConfirmRequest;
 import com.example.campusfix.data.model.ReopenRequest;
+import com.example.campusfix.data.model.TicketCreated;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 
 import java.util.List;
 
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -26,6 +31,17 @@ public interface TicketApiService {
      */
     @GET("api/tickets")
     Call<List<TicketSummary>> list(@Query("status") String status);
+
+    /** Reports a new issue. A null image part is left out of the request. */
+    @Multipart
+    @POST("api/tickets")
+    Call<TicketCreated> create(@Part("title") RequestBody title,
+                               @Part("description") RequestBody description,
+                               @Part("building") RequestBody building,
+                               @Part("floor") RequestBody floor,
+                               @Part("room") RequestBody room,
+                               @Part("category") RequestBody category,
+                               @Part MultipartBody.Part image);
 
     /** Gets one ticket with its full detail and status timeline. */
     @GET("api/tickets/{id}")
