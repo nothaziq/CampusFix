@@ -1,8 +1,9 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -14,7 +15,9 @@ import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
 import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
+import com.campusfix.entity.AIAnalysis;
 import com.campusfix.entity.Category;
+import com.campusfix.entity.Priority;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
@@ -216,6 +219,29 @@ public class TicketControllerTest {
         assertEquals(1, detail.timeline().size());
         assertEquals("REPORTED", detail.timeline().get(0).status());
     }
+
+    @Test
+    public void getTicket_withAnalysis_returnsTheAiSuggestion() {
+        Ticket ticket = ticketOf(10, student);
+        ticket.setAiAnalysis(new AIAnalysis(Category.PLUMBING, Priority.HIGH, 0.86,
+                "Leaking tap, needs plumber"));
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticket));
+
+        TicketDetail detail = controller.getTicket(STUDENT_ID, 10L);
+
+        assertEquals("PLUMBING", detail.aiAnalysis().predictedCategory());
+        assertEquals("HIGH", detail.aiAnalysis().predictedPriority());
+        assertEquals(0.86, detail.aiAnalysis().confidence(), 0.0001);
+        assertEquals("Leaking tap, needs plumber", detail.aiAnalysis().summary());
+    }
+
+    @Test
+    public void getTicket_withoutAnalysis_aiAnalysisIsNull() {
+        when(tickets.findById(10L)).thenReturn(Optional.of(ticketOf(10, student)));
+
+        assertNull(controller.getTicket(STUDENT_ID, 10L).aiAnalysis());
+    }
+
     private Ticket assignedTicket(long id, User staff) {
         Ticket ticket = ticketOf(id, student);
         ticket.changeStatus(TicketStatus.ASSIGNED);

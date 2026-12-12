@@ -3,6 +3,7 @@ package com.campusfix.control;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.campusfix.entity.AIAnalysis;
@@ -148,5 +149,43 @@ public class AIAnalysisControllerTest {
 
         assertEquals(Category.PLUMBING, ticket.getCategory());
         assertNull(ticket.getPriority());
+    }
+
+    @Test
+    public void processTicket_confident_analysisIsStoredOnTheTicket() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.90), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        controller.processTicket(ticket);
+
+        assertNotNull(ticket.getAiAnalysis());
+        assertEquals(0.90, ticket.getAiAnalysis().getConfidence(), 0.0001);
+    }
+
+    @Test
+    public void processTicket_notConfident_analysisIsStillStoredForTheAdmin() {
+        AIAnalysisController controller = new AIAnalysisController(
+                answeringWithConfidence(0.30), SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        controller.processTicket(ticket);
+
+        assertNotNull(ticket.getAiAnalysis());
+        assertEquals(TicketStatus.UNDER_REVIEW, ticket.getStatus());
+    }
+
+    @Test
+    public void processTicket_gatewayFails_noAnalysisIsStored() {
+        AIServiceGateway failing = (title, description, category) -> {
+            throw new AIServiceException("AI is down");
+        };
+        AIAnalysisController controller =
+                new AIAnalysisController(failing, SHORT_TIMEOUT_MILLIS, TWO_RETRIES);
+        Ticket ticket = newTicket();
+
+        controller.processTicket(ticket);
+
+        assertNull(ticket.getAiAnalysis());
     }
 }
