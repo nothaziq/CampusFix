@@ -1,5 +1,7 @@
 package com.campusfix.control;
 
+import com.campusfix.entity.AIAnalysis;
+import com.campusfix.dto.AIAnalysisView;
 import com.campusfix.dto.AttachmentView;
 import com.campusfix.dto.CommentAuthor;
 import com.campusfix.dto.CommentView;
@@ -354,6 +356,15 @@ public class TicketController {
     private static UserRef toUserRef(User user) {
         return user == null ? null : new UserRef(user.getUserId(), user.getFullName());
     }
+
+    private static AIAnalysisView toAiView(AIAnalysis analysis) {
+        return analysis == null ? null : new AIAnalysisView(
+                analysis.getPredictedCategory().name(),
+                analysis.getPredictedPriority().name(),
+                analysis.getConfidence(),
+                analysis.getSummary());
+    }
+
     private static CommentView toCommentView(Comment comment) {
         User author = comment.getAuthor();
         return new CommentView(

@@ -45,7 +45,7 @@ public class TicketApiTest {
 
     private TicketDetail detail() {
         return new TicketDetail(10L, "CF-10", "Leaking tap", "Water drips", "ASSIGNED",
-                "PLUMBING", "MEDIUM", null, null, null, null, null, null, null, null,
+                "PLUMBING", "MEDIUM", null, null, null, null, null, null, null, null, null,
                 List.of(), List.of());
     }
 
