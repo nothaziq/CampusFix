@@ -20,6 +20,8 @@ public class TicketDetailViewModel extends AndroidViewModel {
     private final TicketRepository repository;
     private final MutableLiveData<ApiResult<TicketDetail>> ticket = new MutableLiveData<>();
     private final MutableLiveData<ApiResult<Comment>> commentState = new MutableLiveData<>();
+    private final MutableLiveData<ApiResult<TicketDetail>> confirmState =
+            new MutableLiveData<>();
 
     public TicketDetailViewModel(@NonNull Application application) {
         super(application);
@@ -37,6 +39,11 @@ public class TicketDetailViewModel extends AndroidViewModel {
     /** @return the state of the last comment being sent; null when nothing is pending */
     public LiveData<ApiResult<Comment>> getCommentState() {
         return commentState;
+    }
+
+    /** @return the state of the last confirm request; null when nothing is pending */
+    public LiveData<ApiResult<TicketDetail>> getConfirmState() {
+        return confirmState;
     }
 
     /** Loads the ticket from the backend. */
@@ -61,5 +68,15 @@ public class TicketDetailViewModel extends AndroidViewModel {
     /** Call after the screen has handled a finished comment, so it is not handled twice. */
     public void clearCommentState() {
         commentState.setValue(null);
+    }
+
+    /** Confirms the ticket with a rating. The screen reacts to {@link #getConfirmState()}. */
+    public void confirm(long id, int rating) {
+        repository.confirmTicket(id, rating, confirmState::setValue);
+    }
+
+    /** Call after the screen has handled a finished confirm, so it is not handled twice. */
+    public void clearConfirmState() {
+        confirmState.setValue(null);
     }
 }

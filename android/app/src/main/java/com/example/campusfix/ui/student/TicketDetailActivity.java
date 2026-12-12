@@ -6,9 +6,11 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.RatingBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -20,7 +22,9 @@ import com.example.campusfix.R;
 import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
+import com.example.campusfix.data.session.SessionManager;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -29,7 +33,10 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
-/** Shows one ticket in full: its details, the status timeline and the comments. */
+/**
+ * Shows one ticket in full: its details, the status timeline and the comments, and lets
+ * the reporter confirm and rate a resolved ticket.
+ */
 public class TicketDetailActivity extends AppCompatActivity {
 
     private static final String EXTRA_TICKET_ID = "ticket_id";
@@ -41,6 +48,7 @@ public class TicketDetailActivity extends AppCompatActivity {
     }
 
     private TicketDetailViewModel viewModel;
+    private SessionManager session;
     private long ticketId;
 
     private View scrollContent;
@@ -61,6 +69,7 @@ public class TicketDetailActivity extends AppCompatActivity {
     private TextInputLayout inputCommentLayout;
     private TextInputEditText editComment;
     private View buttonSendComment;
+    private View buttonConfirm;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -101,7 +110,9 @@ public class TicketDetailActivity extends AppCompatActivity {
         inputCommentLayout = findViewById(R.id.inputCommentLayout);
         editComment = findViewById(R.id.editComment);
         buttonSendComment = findViewById(R.id.buttonSendComment);
+        buttonConfirm = findViewById(R.id.buttonConfirm);
 
+        session = new SessionManager(this);
         viewModel = new ViewModelProvider(this).get(TicketDetailViewModel.class);
 
         findViewById(R.id.buttonRetry).setOnClickListener(v -> viewModel.load(ticketId));
@@ -109,6 +120,7 @@ public class TicketDetailActivity extends AppCompatActivity {
 
         viewModel.getTicket().observe(this, this::render);
         viewModel.getCommentState().observe(this, this::onCommentState);
+        viewModel.getConfirmState().observe(this, this::onConfirmState);
 
         if (viewModel.getTicket().getValue() == null) {
             viewModel.load(ticketId);
@@ -180,6 +192,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         showNote(ticket);
         showTimeline(ticket);
         showComments(ticket);
+        showConfirmButton(ticket);
     }
 
     /** Shows the resolution note or the rejection reason, when the ticket has one. */
@@ -230,6 +243,58 @@ public class TicketDetailActivity extends AppCompatActivity {
         }
         textCommentsEmpty.setVisibility(
                 ticket.getComments().isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Only the reporter can confirm, and only while the ticket is RESOLVED. */
+    private void showConfirmButton(TicketDetail ticket) {
+        boolean isReporter = ticket.getReporter() != null
+                && ticket.getReporter().getId() == session.getUserId();
+        boolean canConfirm = isReporter && "RESOLVED".equals(ticket.getStatus());
+        buttonConfirm.setVisibility(canConfirm ? View.VISIBLE : View.GONE);
+        buttonConfirm.setOnClickListener(v -> showRateDialog());
+    }
+
+    private void showRateDialog() {
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_rate_ticket, null);
+        RatingBar ratingBar = content.findViewById(R.id.ratingBar);
+        View error = content.findViewById(R.id.textRatingError);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.rate_dialog_title)
+                .setView(content)
+                .setPositiveButton(R.string.rate_dialog_submit, null)
+                .setNegativeButton(R.string.rate_dialog_cancel, null)
+                .create();
+
+        // The click is set here so a missing rating keeps the dialog open.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    int rating = Math.round(ratingBar.getRating());
+                    if (rating < 1) {
+                        error.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    dialog.dismiss();
+                    viewModel.confirm(ticketId, rating);
+                }));
+        dialog.show();
+    }
+
+    private void onConfirmState(ApiResult<TicketDetail> result) {
+        if (result == null) {
+            return;
+        }
+        buttonConfirm.setEnabled(!result.isLoading());
+        if (result.isSuccess()) {
+            viewModel.clearConfirmState();
+            viewModel.refresh(ticketId);
+            Snackbar.make(findViewById(R.id.main), R.string.rate_confirmed,
+                    Snackbar.LENGTH_LONG).show();
+        } else if (result.isError()) {
+            Snackbar.make(findViewById(R.id.main), result.getMessage(),
+                    Snackbar.LENGTH_LONG).show();
+            viewModel.clearConfirmState();
+        }
     }
 
     /** Turns a server timestamp such as 2026-12-12T09:30:00Z into a readable local date. */
