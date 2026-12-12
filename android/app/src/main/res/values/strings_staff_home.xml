@@ -5,4 +5,5 @@
     <string name="staff_priority_format">%1$s priority</string>
     <string name="staff_error_load">Could not load your tickets. Please try again.</string>
     <string name="staff_error_network">No connection to the server. Check your network.</string>
+    <string name="staff_retry">Try again</string>
 </resources>
