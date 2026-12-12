@@ -16,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Transient;
@@ -78,6 +79,10 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "ai_analysis_id")
+    private AIAnalysis aiAnalysis;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ticket_id")
@@ -273,6 +278,8 @@ public class Ticket {
     public Staff getAssignee() { return assignee; }
     public Department getDepartment() { return department; }
     public void setDepartment(Department department) { this.department = department; }
+    public AIAnalysis getAiAnalysis() { return aiAnalysis; }
+    public void setAiAnalysis(AIAnalysis aiAnalysis) { this.aiAnalysis = aiAnalysis; }
     public List<Comment> getComments() { return Collections.unmodifiableList(comments); }
     public List<Attachment> getAttachments() { return Collections.unmodifiableList(attachments); }
     public List<StatusChange> getHistory() { return Collections.unmodifiableList(history); }
