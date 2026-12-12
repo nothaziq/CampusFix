@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="14.5.0">
+<file name="backend\src\main\java\com\campusfix\ai\AccuracyResult.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\ai\AIAccuracyChecker.java">
+<error line="33" severity="warning" message="Line is longer than 100 characters (found 101)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\ai\SampleReport.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\api\AttachmentApi.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\api\GlobalExceptionHandler.java">
+<error line="25" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleConflict&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="29" column="28" severity="warning" message="&apos;409&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="36" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleValidation&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="40" column="28" severity="warning" message="&apos;400&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="47" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleBadCredentials&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="51" column="28" severity="warning" message="&apos;401&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="57" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleAccountLocked&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="60" column="28" severity="warning" message="&apos;401&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="66" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleForbidden&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="70" column="28" severity="warning" message="&apos;403&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="76" column="5" severity="warning" message="Missing a Javadoc comment for &apos;handleNotFound&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="79" column="28" severity="warning" message="&apos;404&apos; is a magic number." source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\api\HealthController.java">
+<error line="7" column="1" severity="warning" message="Missing a Javadoc comment for &apos;HealthController&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocTypeCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\api\NotificationApi.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\api\TicketApi.java">
+<error line="74" column="42" severity="warning" message="More than 5 parameters (found 8)." source="com.puppycrawl.tools.checkstyle.checks.sizes.ParameterNumberCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\CampusfixBackendApplication.java">
+<error line="6" column="1" severity="warning" message="Missing a Javadoc comment for &apos;CampusfixBackendApplication&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocTypeCheck"/>
+<error line="9" column="1" severity="warning" message="File contains tab characters (this is the first instance)." source="com.puppycrawl.tools.checkstyle.checks.whitespace.FileTabCharacterCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\config\AdminSeeder.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\config\AIConfig.java">
+<error line="32" column="5" severity="warning" message="Missing a Javadoc comment for &apos;aiServiceGateway&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\config\SecurityConfig.java">
+<error line="34" column="5" severity="warning" message="Missing a Javadoc comment for &apos;securityFilterChain&apos;." source="com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck"/>
+<error line="46" severity="warning" message="Line is longer than 100 characters (found 101)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AdminController.java">
+<error line="165" severity="warning" message="Line is longer than 100 characters (found 102)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AIAnalysisController.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AttachmentController.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AttachmentStorage.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AuthController.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\NotificationController.java">
+<error line="136" column="9" severity="warning" message="switch without &quot;default&quot; clause." source="com.puppycrawl.tools.checkstyle.checks.coding.MissingSwitchDefaultCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\RoutingController.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\TicketAiWorker.java">
+<error line="48" column="12" severity="warning" message="More than 5 parameters (found 6)." source="com.puppycrawl.tools.checkstyle.checks.sizes.ParameterNumberCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\TicketAnalysisTrigger.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\control\TicketController.java">
+<error line="273" severity="warning" message="Line is longer than 100 characters (found 101)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+<error line="287" severity="warning" message="Line is longer than 100 characters (found 101)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\UploadValidator.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\AIAnalysisView.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\AttachmentFile.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\AttachmentView.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\CommentAuthor.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\CommentView.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\DeviceTokenRequest.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\NotificationView.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\dto\TicketDetail.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\AIAnalysis.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Attachment.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\AttachmentKind.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Comment.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Notification.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Student.java">
+<error line="16" column="12" severity="warning" message="More than 5 parameters (found 6)." source="com.puppycrawl.tools.checkstyle.checks.sizes.ParameterNumberCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Ticket.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\User.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\exception\AccountLockedException.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\exception\AIServiceException.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\AIServiceGateway.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\GeminiAIServiceGateway.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\GeminiTransport.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\HttpGeminiTransport.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\MockAIServiceGateway.java">
+<error line="39" severity="warning" message="Line is longer than 100 characters (found 101)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+<error line="92" severity="warning" message="Line is longer than 100 characters (found 103)." source="com.puppycrawl.tools.checkstyle.checks.sizes.LineLengthCheck"/>
+</file>
+<file name="backend\src\main\java\com\campusfix\repository\NotificationRepository.java">
+</file>
+<file name="backend\src\main\java\com\campusfix\repository\TicketRepository.java">
+</file>
+<file name="backend\src\main\resources\application-https.properties">
+</file>
+<file name="backend\src\main\resources\application-mysql.properties">
+</file>
+<file name="backend\src\main\resources\application.properties">
+</file>
+</checkstyle>

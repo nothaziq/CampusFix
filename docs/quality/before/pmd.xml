@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-12T20:32:17.549">
+<file name="backend\src\main\java\com\campusfix\CampusfixBackendApplication.java">
+<violation beginline="7" endline="7" begincolumn="8" endcolumn="13" rule="UseUtilityClass" ruleset="Design" package="com.campusfix" class="CampusfixBackendApplication" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_design.html#useutilityclass" priority="3">
+All methods are static. Consider adding a private no-args constructor to prevent instantiation.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\api\GlobalExceptionHandler.java">
+<violation beginline="27" endline="27" begincolumn="9" endcolumn="65" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.api" class="GlobalExceptionHandler" method="handleConflict" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="38" endline="38" begincolumn="9" endcolumn="82" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.api" class="GlobalExceptionHandler" method="handleValidation" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="68" endline="68" begincolumn="9" endcolumn="56" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.api" class="GlobalExceptionHandler" method="handleForbidden" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\config\AdminSeeder.java">
+<violation beginline="72" endline="72" begincolumn="9" endcolumn="79" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.config" class="AdminSeeder" method="seedAdmin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AIAnalysisController.java">
+<violation beginline="88" endline="88" begincolumn="9" endcolumn="74" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="analyzeTicket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="99" endline="99" begincolumn="9" endcolumn="75" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="fallbackToManual" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="121" endline="122" begincolumn="13" endcolumn="65" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="processTicket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="138" endline="139" begincolumn="13" endcolumn="62" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="tryOnce" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="141" endline="142" begincolumn="13" endcolumn="89" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="tryOnce" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="146" endline="146" begincolumn="13" endcolumn="88" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AIAnalysisController" method="tryOnce" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AdminController.java">
+<violation beginline="181" endline="181" begincolumn="9" endcolumn="91" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AdminController" method="createStaff" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AnalyticsCsvExporter.java">
+<violation beginline="65" endline="65" begincolumn="9" endcolumn="69" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AnalyticsCsvExporter" method="save" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\AuthController.java">
+<violation beginline="75" endline="75" begincolumn="9" endcolumn="62" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AuthController" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="94" endline="94" begincolumn="13" endcolumn="88" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AuthController" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="105" endline="105" begincolumn="13" endcolumn="68" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AuthController" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="113" endline="113" begincolumn="9" endcolumn="57" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="AuthController" method="login" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\NotificationController.java">
+<violation beginline="75" endline="75" begincolumn="13" endcolumn="85" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="NotificationController" method="notifyStatusChange" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="97" endline="97" begincolumn="9" endcolumn="98" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="NotificationController" method="notifyUser" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\RoutingController.java">
+<violation beginline="73" endline="73" begincolumn="13" endcolumn="77" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="RoutingController" method="routeTicket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="83" endline="83" begincolumn="9" endcolumn="94" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="RoutingController" method="routeTicket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="97" endline="98" begincolumn="9" endcolumn="66" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="RoutingController" method="selectLeastLoadedStaff" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\control\TicketController.java">
+<violation beginline="83" endline="83" begincolumn="9" endcolumn="87" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.control" class="TicketController" method="submitTicket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\AIAnalysis.java">
+<violation beginline="41" endline="41" begincolumn="15" endcolumn="25" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="AIAnalysis" method="AIAnalysis" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Admin.java">
+<violation beginline="11" endline="11" begincolumn="15" endcolumn="20" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Admin" method="Admin" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Attachment.java">
+<violation beginline="32" endline="32" begincolumn="15" endcolumn="25" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Attachment" method="Attachment" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Comment.java">
+<violation beginline="31" endline="31" begincolumn="15" endcolumn="22" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Comment" method="Comment" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+<violation beginline="50" endline="52" begincolumn="9" endcolumn="10" rule="SimplifyBooleanReturns" ruleset="Design" package="com.campusfix.entity" class="Comment" method="isVisibleTo" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_design.html#simplifybooleanreturns" priority="3">
+This if statement can be replaced by `return {condition} || {elseBranch};`
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Department.java">
+<violation beginline="29" endline="29" begincolumn="15" endcolumn="25" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Department" method="Department" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Location.java">
+<violation beginline="13" endline="13" begincolumn="15" endcolumn="23" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Location" method="Location" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Notification.java">
+<violation beginline="37" endline="37" begincolumn="15" endcolumn="27" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Notification" method="Notification" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Staff.java">
+<violation beginline="17" endline="17" begincolumn="15" endcolumn="20" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Staff" method="Staff" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\StatusChange.java">
+<violation beginline="20" endline="20" begincolumn="15" endcolumn="27" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="StatusChange" method="StatusChange" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Student.java">
+<violation beginline="13" endline="13" begincolumn="15" endcolumn="22" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Student" method="Student" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\Ticket.java">
+<violation beginline="124" endline="124" begincolumn="15" endcolumn="21" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="Ticket" method="Ticket" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\entity\User.java">
+<violation beginline="50" endline="50" begincolumn="15" endcolumn="19" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.campusfix.entity" class="User" method="User" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\event\LoggingTicketListener.java">
+<violation beginline="15" endline="16" begincolumn="9" endcolumn="36" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.event" class="LoggingTicketListener" method="onStatusChanged" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\event\TicketEventPublisher.java">
+<violation beginline="52" endline="53" begincolumn="17" endcolumn="47" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.event" class="TicketEventPublisher" method="publish" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\FcmNotificationGateway.java">
+<violation beginline="46" endline="47" begincolumn="17" endcolumn="55" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.gateway" class="FcmNotificationGateway" method="sendPush" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\GeminiAIServiceGateway.java">
+<violation beginline="39" endline="40" begincolumn="9" endcolumn="76" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.gateway" class="GeminiAIServiceGateway" method="analyze" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\gateway\MockAIServiceGateway.java">
+<violation beginline="146" endline="148" begincolumn="9" endcolumn="10" rule="SimplifyBooleanReturns" ruleset="Design" package="com.campusfix.gateway" class="MockAIServiceGateway" method="matches" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_design.html#simplifybooleanreturns" priority="3">
+This if statement can be replaced by `return {condition} || {elseBranch};`
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\scheduler\AutoCloseScheduler.java">
+<violation beginline="35" endline="35" begincolumn="9" endcolumn="86" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.scheduler" class="AutoCloseScheduler" method="closeExpired" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+<file name="backend\src\main\java\com\campusfix\security\JwtService.java">
+<violation beginline="64" endline="64" begincolumn="13" endcolumn="62" rule="GuardLogStatement" ruleset="Best Practices" package="com.campusfix.security" class="JwtService" method="isValid" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+</file>
+</pmd>
