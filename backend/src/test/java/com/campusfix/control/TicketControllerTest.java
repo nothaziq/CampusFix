@@ -1,8 +1,9 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -14,6 +15,7 @@ import com.campusfix.dto.SubmitTicketRequest;
 import com.campusfix.dto.TicketCreated;
 import com.campusfix.dto.TicketDetail;
 import com.campusfix.dto.TicketSummary;
+import com.campusfix.entity.AIAnalysis;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Priority;
 import com.campusfix.entity.Role;
