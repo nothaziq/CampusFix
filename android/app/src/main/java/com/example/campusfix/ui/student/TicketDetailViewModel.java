@@ -22,6 +22,8 @@ public class TicketDetailViewModel extends AndroidViewModel {
     private final MutableLiveData<ApiResult<Comment>> commentState = new MutableLiveData<>();
     private final MutableLiveData<ApiResult<TicketDetail>> confirmState =
             new MutableLiveData<>();
+    private final MutableLiveData<ApiResult<TicketDetail>> reopenState =
+            new MutableLiveData<>();
 
     public TicketDetailViewModel(@NonNull Application application) {
         super(application);
@@ -44,6 +46,11 @@ public class TicketDetailViewModel extends AndroidViewModel {
     /** @return the state of the last confirm request; null when nothing is pending */
     public LiveData<ApiResult<TicketDetail>> getConfirmState() {
         return confirmState;
+    }
+
+    /** @return the state of the last reopen request; null when nothing is pending */
+    public LiveData<ApiResult<TicketDetail>> getReopenState() {
+        return reopenState;
     }
 
     /** Loads the ticket from the backend. */
@@ -78,5 +85,15 @@ public class TicketDetailViewModel extends AndroidViewModel {
     /** Call after the screen has handled a finished confirm, so it is not handled twice. */
     public void clearConfirmState() {
         confirmState.setValue(null);
+    }
+
+    /** Reopens the ticket with a reason. The screen reacts to {@link #getReopenState()}. */
+    public void reopen(long id, String reason) {
+        repository.reopenTicket(id, reason, reopenState::setValue);
+    }
+
+    /** Call after the screen has handled a finished reopen, so it is not handled twice. */
+    public void clearReopenState() {
+        reopenState.setValue(null);
     }
 }

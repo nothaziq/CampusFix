@@ -3,6 +3,7 @@ package com.example.campusfix.data.network;
 import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.CommentRequest;
 import com.example.campusfix.data.model.ConfirmRequest;
+import com.example.campusfix.data.model.ReopenRequest;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 
@@ -37,4 +38,8 @@ public interface TicketApiService {
     /** Confirms a resolved ticket with a rating and returns the updated ticket. */
     @POST("api/tickets/{id}/confirm")
     Call<TicketDetail> confirm(@Path("id") long id, @Body ConfirmRequest body);
+
+    /** Reopens a resolved ticket with a reason and returns the updated ticket. */
+    @POST("api/tickets/{id}/reopen")
+    Call<TicketDetail> reopen(@Path("id") long id, @Body ReopenRequest body);
 }
