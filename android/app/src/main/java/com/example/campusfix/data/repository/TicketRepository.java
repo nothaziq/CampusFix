@@ -1,5 +1,6 @@
 package com.example.campusfix.data.repository;
 
+import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.network.ApiResults;
@@ -52,6 +53,27 @@ public class TicketRepository {
 
             @Override
             public void onFailure(Call<List<TicketSummary>> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Loads one ticket with its full detail.
+     *
+     * @param id the ticket's database id
+     * @param listener told first "loading", then the outcome
+     */
+    public void loadTicket(long id, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.get(id).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
                 listener.onResult(ApiResults.fromFailure(networkMessage));
             }
         });
