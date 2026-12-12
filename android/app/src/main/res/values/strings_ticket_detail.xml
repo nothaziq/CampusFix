@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ticket_detail_title">Ticket details</string>
+    <string name="ticket_detail_description_label">Description</string>
+    <string name="ticket_detail_timeline_label">Status timeline</string>
+    <string name="ticket_detail_assignee_format">Assigned to %1$s</string>
+    <string name="ticket_detail_resolution_label">Resolution note</string>
+    <string name="ticket_detail_rejection_label">Reason for rejection</string>
+    <string name="ticket_detail_back">Back</string>
+</resources>
