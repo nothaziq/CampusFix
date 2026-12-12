@@ -1,6 +1,7 @@
 package com.example.campusfix.data.network;
 
 import android.content.Context;
+import com.example.campusfix.BuildConfig;
 import com.example.campusfix.data.session.SessionManager;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
@@ -12,10 +13,10 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public final class ApiClient {
 
     /**
-     * Address of the backend. 10.0.2.2 is how the Android emulator reaches the
-     * laptop it runs on. A real phone needs the laptop's Wi-Fi address instead.
+     * Address of the backend, set at build time with the Gradle property
+     * campusfix.baseUrl. The default, 10.0.2.2, is how the emulator reaches the laptop.
      */
-    private static final String BASE_URL = "http://10.0.2.2:8080/";
+    private static final String BASE_URL = BuildConfig.BASE_URL;
     private static final long TIMEOUT_SECONDS = 15;
 
     private static Retrofit retrofit;
