@@ -121,8 +121,7 @@ public class TicketController {
      */
     public TicketDetail getTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
@@ -246,8 +245,7 @@ public class TicketController {
     @Transactional
     public CommentView addComment(Long userId, Long ticketId, String text) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to comment on this ticket");
         }
@@ -265,8 +263,7 @@ public class TicketController {
     /** Finds a ticket and checks that the caller is the student who reported it. */
     private Ticket requireReporterTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         boolean isReporter = user.getRole() == Role.STUDENT
                 && Objects.equals(ticket.getReporter().getUserId(), userId);
         if (!isReporter) {
@@ -278,8 +275,7 @@ public class TicketController {
     /** Finds a ticket and checks that the caller is the staff member assigned to it. */
     private Ticket requireAssignedTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         boolean isAssignee = user.getRole() == Role.STAFF
                 && ticket.getAssignee() != null
                 && Objects.equals(ticket.getAssignee().getUserId(), userId);
@@ -287,6 +283,11 @@ public class TicketController {
             throw new AccessDeniedException("Only the assigned staff member can change this ticket");
         }
         return ticket;
+    }
+
+    private Ticket findTicket(Long ticketId) {
+        return tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
     }
 
     private User requireUser(Long userId) {
