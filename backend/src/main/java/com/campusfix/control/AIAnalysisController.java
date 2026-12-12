@@ -100,14 +100,31 @@ public class AIAnalysisController {
     }
 
     /**
-     * Analyses a ticket and falls back to manual review when the AI cannot answer.
+     * Analyses a ticket and decides whether it can be routed without an admin.
+     *
+     * <p>If the AI cannot answer, or is less sure than {@link #CONFIDENCE_THRESHOLD}, the
+     * ticket goes to manual review. Otherwise the AI's category and priority are applied.
      *
      * @param ticket the ticket to process
+     * @return true if the AI was confident and the ticket is ready to be routed;
+     *         false if it was sent to manual review
      */
-    public void processTicket(Ticket ticket) {
-        if (analyzeTicket(ticket).isEmpty()) {
+    public boolean processTicket(Ticket ticket) {
+        Optional<AIAnalysis> result = analyzeTicket(ticket);
+        if (result.isEmpty()) {
             fallbackToManual(ticket);
+            return false;
         }
+        AIAnalysis analysis = result.get();
+        if (!analysis.isConfident(CONFIDENCE_THRESHOLD)) {
+            LOG.info("AI confidence {} for ticket {} is below {}", analysis.getConfidence(),
+                    ticket.getTicketId(), CONFIDENCE_THRESHOLD);
+            fallbackToManual(ticket);
+            return false;
+        }
+        ticket.setCategory(analysis.getPredictedCategory());
+        ticket.setPriority(analysis.getPredictedPriority());
+        return true;
     }
 
     private Optional<AIAnalysis> tryOnce(Ticket ticket, int attempt, int attempts) {
