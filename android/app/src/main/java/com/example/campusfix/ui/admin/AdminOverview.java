@@ -47,6 +47,22 @@ public final class AdminOverview {
     }
 
     /**
+     * Picks the tickets that wait for an admin to review them.
+     *
+     * @param tickets all tickets
+     * @return only the tickets in UNDER_REVIEW, in the same order
+     */
+    public static List<TicketSummary> reviewQueue(List<TicketSummary> tickets) {
+        List<TicketSummary> queue = new ArrayList<>();
+        for (TicketSummary ticket : tickets) {
+            if ("UNDER_REVIEW".equalsIgnoreCase(ticket.getStatus())) {
+                queue.add(ticket);
+            }
+        }
+        return queue;
+    }
+
+    /**
      * Groups the tickets by category, one row for each, ordered by category name.
      *
      * @param tickets the tickets to group
@@ -69,7 +85,8 @@ public final class AdminOverview {
         }
         List<DepartmentRow> rows = new ArrayList<>();
         for (Map.Entry<String, int[]> entry : counts.entrySet()) {
-            rows.add(new DepartmentRow(entry.getKey(), entry.getValue()[0], entry.getValue()[1]));
+            rows.add(new DepartmentRow(entry.getKey(), entry.getValue()[0],
+                    entry.getValue()[1]));
         }
         return rows;
     }
