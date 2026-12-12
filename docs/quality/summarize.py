@@ -1,0 +1,185 @@
+"""Summarise the static analysis and coverage reports of the backend.
+
+Run after `mvnw verify` in backend/:
+
+    python docs/quality/summarize.py before
+    python docs/quality/summarize.py after
+
+It copies the Checkstyle, PMD, CPD and SpotBugs XML reports into docs/quality/<label>/
+(with machine-specific paths removed) and writes docs/quality/<label>/summary.md with the
+metrics the refactoring report compares: warning counts per tool, the most frequent rules,
+duplicated blocks, the longest methods and JaCoCo line coverage.
+"""
+
+import csv
+import re
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BACKEND = ROOT / "backend"
+TARGET = BACKEND / "target"
+SOURCES = BACKEND / "src" / "main" / "java"
+CORE_PACKAGES = ("control", "entity", "scheduler", "event", "gateway", "ai", "factory")
+REPORTS = ("checkstyle-result.xml", "pmd.xml", "cpd.xml", "spotbugsXml.xml")
+METHOD_START = re.compile(r"^\s+(public|protected|private|static)\b[^=;]*\(")
+NAME = re.compile(r"(\w+)\s*\(")
+
+
+def local_name(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def checkstyle():
+    tree = ET.parse(TARGET / "checkstyle-result.xml")
+    rules = Counter(e.get("source", "").rsplit(".", 1)[-1].replace("Check", "")
+                    for e in tree.iter() if local_name(e.tag) == "error")
+    return sum(rules.values()), rules
+
+
+def pmd():
+    tree = ET.parse(TARGET / "pmd.xml")
+    rules = Counter(e.get("rule") for e in tree.iter() if local_name(e.tag) == "violation")
+    return sum(rules.values()), rules
+
+
+def cpd():
+    tree = ET.parse(TARGET / "cpd.xml")
+    blocks = [e for e in tree.iter() if local_name(e.tag) == "duplication"]
+    lines = sum(int(b.get("lines", 0)) for b in blocks)
+    return len(blocks), lines
+
+
+def spotbugs():
+    tree = ET.parse(TARGET / "spotbugsXml.xml")
+    bugs = [e for e in tree.iter() if local_name(e.tag) == "BugInstance"]
+    types = Counter(b.get("type") for b in bugs)
+    priorities = Counter({"1": "High", "2": "Medium", "3": "Low"}.get(b.get("priority"), "?")
+                         for b in bugs)
+    return len(bugs), types, priorities
+
+
+def longest_methods(limit=5):
+    found = []
+    for path in SOURCES.rglob("*.java"):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        i = 0
+        while i < len(lines):
+            if METHOD_START.match(lines[i]) and not lines[i].strip().endswith(";"):
+                start = i
+                while i < len(lines) and "{" not in lines[i]:
+                    i += 1
+                depth = 0
+                for j in range(i, len(lines)):
+                    depth += lines[j].count("{") - lines[j].count("}")
+                    if depth == 0:
+                        match = NAME.search(lines[start])
+                        name = match.group(1) if match else "?"
+                        found.append((j - start + 1, f"{path.stem}.{name}"))
+                        i = j
+                        break
+            i += 1
+    return sorted(found, reverse=True)[:limit]
+
+
+def coverage():
+    rows = list(csv.DictReader((TARGET / "site" / "jacoco" / "jacoco.csv").open()))
+
+    def percent(selected):
+        missed = sum(int(r["LINE_MISSED"]) for r in selected)
+        covered = sum(int(r["LINE_COVERED"]) for r in selected)
+        return 100.0 * covered / (missed + covered) if missed + covered else 0.0
+
+    core = [r for r in rows if r["PACKAGE"].rsplit(".", 1)[-1] in CORE_PACKAGES]
+    per_package = {}
+    for name in sorted({r["PACKAGE"] for r in rows}):
+        per_package[name] = percent([r for r in rows if r["PACKAGE"] == name])
+    return percent(rows), percent(core), per_package
+
+
+def copy_reports(out):
+    for name in REPORTS:
+        text = (TARGET / name).read_text(encoding="utf-8")
+        text = text.replace(str(ROOT) + "\\", "").replace(str(ROOT) + "/", "")
+        text = text.replace(str(ROOT), ".")
+        text = re.sub(r"[A-Za-z]:\\Users\\[^\\\"<]+", "~", text)
+        (out / name).write_text(text, encoding="utf-8")
+
+
+def table(counter, limit=8):
+    return "\n".join(f"| {key} | {value} |" for key, value in counter.most_common(limit))
+
+
+def main():
+    label = sys.argv[1] if len(sys.argv) > 1 else "before"
+    out = ROOT / "docs" / "quality" / label
+    out.mkdir(parents=True, exist_ok=True)
+    copy_reports(out)
+
+    cs_total, cs_rules = checkstyle()
+    pmd_total, pmd_rules = pmd()
+    dup_blocks, dup_lines = cpd()
+    bug_total, bug_types, bug_priorities = spotbugs()
+    longest = longest_methods()
+    all_cov, core_cov, per_package = coverage()
+
+    md = f"""# Static analysis and coverage: {label}
+
+Measured on {date.today().isoformat()} with `mvnw verify` (Checkstyle 14.5 with
+`backend/config/checkstyle.xml`, PMD 7 quickstart rules, CPD with 50 tokens, SpotBugs 4.10
+at effort Max and threshold Low, JaCoCo 0.8.14). Generated by `docs/quality/summarize.py`.
+
+## Metrics
+
+| Metric | Value |
+|---|---|
+| Checkstyle warnings | {cs_total} |
+| PMD violations | {pmd_total} |
+| SpotBugs findings | {bug_total} ({", ".join(f"{k} {v}" for k, v in sorted(bug_priorities.items()))}) |
+| Duplicated blocks (CPD) | {dup_blocks} ({dup_lines} lines) |
+| Longest method | {longest[0][1]} ({longest[0][0]} lines) |
+| Line coverage, all code | {all_cov:.1f}% |
+| Line coverage, core logic ({", ".join(CORE_PACKAGES)}) | {core_cov:.1f}% |
+
+## Most frequent Checkstyle rules
+
+| Rule | Count |
+|---|---|
+{table(cs_rules)}
+
+## Most frequent PMD rules
+
+| Rule | Count |
+|---|---|
+{table(pmd_rules)}
+
+## Most frequent SpotBugs types
+
+| Bug type | Count |
+|---|---|
+{table(bug_types)}
+
+## Longest methods
+
+| Method | Lines |
+|---|---|
+""" + "\n".join(f"| {name} | {size} |" for size, name in longest) + """
+
+## Line coverage per package
+
+| Package | Line coverage |
+|---|---|
+""" + "\n".join(f"| {name} | {value:.1f}% |" for name, value in per_package.items()) + """
+
+The full reports are next to this file: `checkstyle-result.xml`, `pmd.xml`, `cpd.xml` and
+`spotbugsXml.xml`.
+"""
+    (out / "summary.md").write_text(md, encoding="utf-8")
+    print(md)
+
+
+if __name__ == "__main__":
+    main()
