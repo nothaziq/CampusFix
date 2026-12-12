@@ -129,7 +129,7 @@ public class AdminController {
         if (ticket.getStatus() != TicketStatus.REJECTED) {
             throw new IllegalStateException("Postcondition failed: ticket is not REJECTED");
         }
-        log.info("Ticket rejected by admin");
+        log.info("Ticket {} rejected by admin", ticket.getTicketId());
     }
 
     /**
