@@ -124,7 +124,6 @@ public class TicketController {
      * @throws InvalidCredentialsException if the token's user no longer exists
      * @throws NotFoundException if there is no such ticket
      * @throws AccessDeniedException if the caller may not see this ticket
-     * @Transactional(readOnly = true)
      */
     public TicketDetail getTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
