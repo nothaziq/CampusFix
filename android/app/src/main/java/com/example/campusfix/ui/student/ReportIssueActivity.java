@@ -343,6 +343,7 @@ public class ReportIssueActivity extends AppCompatActivity {
         deleteCompressedPhoto();
         Toast.makeText(this, getString(R.string.report_submit_sent, ticket.getDisplayId()),
                 Toast.LENGTH_SHORT).show();
+        startActivity(TicketDetailActivity.newIntent(this, ticket.getId()));
         finish();
     }
 
