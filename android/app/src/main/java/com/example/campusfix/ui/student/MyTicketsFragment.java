@@ -7,19 +7,22 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.data.network.ApiResult;
 import com.google.android.material.chip.ChipGroup;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
-/** My Tickets tab for students: the list of their tickets with a status filter. */
+/** My Tickets tab for students: their tickets from the backend, with a status filter. */
 public class MyTicketsFragment extends Fragment {
 
+    private TicketViewModel viewModel;
     private TicketAdapter adapter;
     private ChipGroup chipGroup;
     private View recycler;
@@ -29,7 +32,7 @@ public class MyTicketsFragment extends Fragment {
     private TextView textEmptyTitle;
     private TextView textEmptyBody;
     private TextView textErrorMessage;
-    private List<TicketSummary> allTickets = Arrays.asList();
+    private List<TicketSummary> allTickets = new ArrayList<>();
 
     public MyTicketsFragment() {
         super(R.layout.fragment_student_tickets);
@@ -52,12 +55,18 @@ public class MyTicketsFragment extends Fragment {
         textEmptyTitle = view.findViewById(R.id.textEmptyTitle);
         textEmptyBody = view.findViewById(R.id.textEmptyBody);
         textErrorMessage = view.findViewById(R.id.textErrorMessage);
-        view.findViewById(R.id.buttonRetry).setOnClickListener(button -> loadTickets());
 
         chipGroup = view.findViewById(R.id.chipGroupFilter);
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> showTickets());
 
-        loadTickets();
+        // The ViewModel survives rotation, so the list is not downloaded again each time.
+        viewModel = new ViewModelProvider(this).get(TicketViewModel.class);
+        viewModel.getTickets().observe(getViewLifecycleOwner(), this::render);
+        view.findViewById(R.id.buttonRetry).setOnClickListener(button ->
+                viewModel.loadTickets(null));
+        if (viewModel.getTickets().getValue() == null) {
+            viewModel.loadTickets(null);
+        }
     }
 
     @Override
@@ -67,10 +76,17 @@ public class MyTicketsFragment extends Fragment {
         showTickets();
     }
 
-    /** Temporary sample data, replaced by the real list in "load tickets from the api". */
-    private void loadTickets() {
-        allTickets = sampleTickets();
-        showTickets();
+    /** Shows whichever state the request is in: loading, the tickets, or an error. */
+    private void render(ApiResult<List<TicketSummary>> result) {
+        if (result.isLoading()) {
+            showLoading();
+        } else if (result.isError()) {
+            showError(result.getMessage());
+        } else {
+            allTickets = result.getData() == null
+                    ? new ArrayList<>() : result.getData();
+            showTickets();
+        }
     }
 
     private TicketFilter selectedFilter() {
@@ -117,24 +133,5 @@ public class MyTicketsFragment extends Fragment {
         for (View area : new View[] {recycler, layoutEmpty, layoutError, progress}) {
             area.setVisibility(area == visibleView ? View.VISIBLE : View.GONE);
         }
-    }
-
-    private static List<TicketSummary> sampleTickets() {
-        return Arrays.asList(
-                new TicketSummary(1024, "CF-1024", "Broken light in classroom", "IN_PROGRESS",
-                        "ELECTRICAL", "HIGH",
-                        new TicketSummary.Location("Block A", "2", "204"), "2026-12-01T08:45:00Z"),
-                new TicketSummary(1023, "CF-1023", "Water leakage in washroom", "REPORTED",
-                        "PLUMBING", "MEDIUM",
-                        new TicketSummary.Location("Block B", "1", "Washroom"), "2026-11-30T10:10:00Z"),
-                new TicketSummary(1021, "CF-1021", "Wi-Fi not working in library", "ASSIGNED",
-                        "NETWORK_IT", "MEDIUM",
-                        new TicketSummary.Location("Central Library", "3", "Reading hall"), "2026-11-29T14:20:00Z"),
-                new TicketSummary(1018, "CF-1018", "Damaged classroom chair", "RESOLVED",
-                        "FURNITURE", "LOW",
-                        new TicketSummary.Location("Block A", "1", "112"), "2026-11-26T09:00:00Z"),
-                new TicketSummary(1015, "CF-1015", "Overflowing bin in cafeteria", "CLOSED",
-                        "CLEANING", "LOW",
-                        new TicketSummary.Location("Cafeteria", "0", "Main hall"), "2026-11-24T12:30:00Z"));
     }
 }
