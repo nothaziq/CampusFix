@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tickets_empty_filtered_title">Nothing here</string>
+    <string name="tickets_empty_filtered_body">No tickets match this filter. Try another one.</string>
+    <string name="tickets_retry">Try again</string>
+</resources>
