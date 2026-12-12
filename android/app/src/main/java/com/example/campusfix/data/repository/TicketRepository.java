@@ -1,5 +1,7 @@
 package com.example.campusfix.data.repository;
 
+import com.example.campusfix.data.model.Comment;
+import com.example.campusfix.data.model.CommentRequest;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiResult;
@@ -74,6 +76,28 @@ public class TicketRepository {
 
             @Override
             public void onFailure(Call<TicketDetail> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Adds a comment to a ticket.
+     *
+     * @param id the ticket's database id
+     * @param text what the user wrote
+     * @param listener told first "loading", then the saved comment or an error
+     */
+    public void postComment(long id, String text, Listener<Comment> listener) {
+        listener.onResult(ApiResult.loading());
+        api.addComment(id, new CommentRequest(text)).enqueue(new Callback<Comment>() {
+            @Override
+            public void onResponse(Call<Comment> call, Response<Comment> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<Comment> call, Throwable t) {
                 listener.onResult(ApiResults.fromFailure(networkMessage));
             }
         });

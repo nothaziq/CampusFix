@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/textCommentAuthor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.CampusFix.LabelLg"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:id="@+id/textCommentText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:id="@+id/textCommentDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

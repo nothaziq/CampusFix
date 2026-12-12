@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.campusfix.R;
+import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
@@ -18,6 +19,7 @@ public class TicketDetailViewModel extends AndroidViewModel {
 
     private final TicketRepository repository;
     private final MutableLiveData<ApiResult<TicketDetail>> ticket = new MutableLiveData<>();
+    private final MutableLiveData<ApiResult<Comment>> commentState = new MutableLiveData<>();
 
     public TicketDetailViewModel(@NonNull Application application) {
         super(application);
@@ -32,8 +34,32 @@ public class TicketDetailViewModel extends AndroidViewModel {
         return ticket;
     }
 
+    /** @return the state of the last comment being sent; null when nothing is pending */
+    public LiveData<ApiResult<Comment>> getCommentState() {
+        return commentState;
+    }
+
     /** Loads the ticket from the backend. */
     public void load(long id) {
         repository.loadTicket(id, ticket::setValue);
+    }
+
+    /** Reloads the ticket without showing the loading spinner, so the screen does not flash. */
+    public void refresh(long id) {
+        repository.loadTicket(id, result -> {
+            if (!result.isLoading()) {
+                ticket.setValue(result);
+            }
+        });
+    }
+
+    /** Sends a comment. The screen reacts to {@link #getCommentState()}. */
+    public void postComment(long id, String text) {
+        repository.postComment(id, text, commentState::setValue);
+    }
+
+    /** Call after the screen has handled a finished comment, so it is not handled twice. */
+    public void clearCommentState() {
+        commentState.setValue(null);
     }
 }
