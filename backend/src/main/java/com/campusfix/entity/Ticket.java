@@ -102,8 +102,10 @@ public class Ticket {
     @Transient
     private final List<TicketEvent> pendingEvents = new ArrayList<>();
 
-    /** Lowest and highest rating a student can give. */
+    /** Lowest rating a student can give. */
     public static final int MIN_RATING = 1;
+
+    /** Highest rating a student can give. */
     public static final int MAX_RATING = 5;
     private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
             new EnumMap<>(TicketStatus.class);
@@ -121,6 +123,8 @@ public class Ticket {
         ALLOWED.put(TicketStatus.CLOSED, EnumSet.noneOf(TicketStatus.class));
         ALLOWED.put(TicketStatus.REJECTED, EnumSet.noneOf(TicketStatus.class));
     }
+
+    /** Needed by JPA. Not for application code. */
     protected Ticket() {
 
     }
@@ -140,9 +144,11 @@ public class Ticket {
      * Moves the ticket to a new status if the life-cycle rules allow it.
      *
      * @param newStatus the status to move to
-     * @throws InvalidStatusTransitionException if the move is not allowed, including and change to a CLOSED or REJECTED ticket
+     * @throws InvalidStatusTransitionException if the move is not allowed, including any
+     *         change to a CLOSED or REJECTED ticket
      * @throws ReopenWindowException if a ticket that is not RESOLVED is reopened
-     * @throws IllegalArgumentException if newStatus is null
+     * @throws IllegalArgumentException if newStatus is null, or if the ticket is moved to
+     *         RESOLVED without a resolution note
      */
     public synchronized void changeStatus(TicketStatus newStatus) {
         if (newStatus == null) {
@@ -221,6 +227,7 @@ public class Ticket {
         }
         this.resolvedAt = LocalDateTime.now();
     }
+
     /**
      * Rejects the ticket with a reason.
      *
@@ -252,39 +259,101 @@ public class Ticket {
         changeStatus(TicketStatus.CLOSED);
         this.rating = rating;
     }
+
+    /**
+     * Sets the staff member responsible for this ticket. This does not change the status;
+     * call {@link #changeStatus(TicketStatus)} with ASSIGNED for that.
+     *
+     * @param staff the staff member who will work on the ticket
+     */
     public void assignTo(Staff staff) {
         this.assignee = staff;
     }
 
+    /**
+     * Adds a comment to this ticket.
+     *
+     * @param comment the comment to add
+     */
     public void addComment(Comment comment) {
         comments.add(comment);
     }
 
+    /**
+     * Adds a photo to this ticket.
+     *
+     * @param attachment the attachment to add
+     */
     public void addAttachment(Attachment attachment) {
         attachments.add(attachment);
     }
 
+    /** @return the database id, or null until the ticket has been saved */
     public Long getTicketId() { return ticketId; }
+
+    /** @return the short title the student gave */
     public String getTitle() { return title; }
+
+    /** @return the student's description of the problem */
     public String getDescription() { return description; }
+
+    /** @return the current life-cycle status */
     public synchronized TicketStatus getStatus() { return status; }
+
+    /** @return the priority, or null until the AI or staff sets it */
     public Priority getPriority() { return priority; }
+
+    /** @param priority the new priority */
     public void setPriority(Priority priority) { this.priority = priority; }
+
+    /** @return the category: the student's hint at first, later the AI's or staff's choice */
     public Category getCategory() { return category; }
+
+    /** @param category the new category */
     public void setCategory(Category category) { this.category = category; }
+
+    /** @return when the ticket was reported */
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    /** @return when the ticket was resolved, or null if it has not been */
     public LocalDateTime getResolvedAt() { return resolvedAt; }
+
+    /** @return the student's rating from MIN_RATING to MAX_RATING, or null if not rated */
     public Integer getRating() { return rating; }
+
+    /** @return the note describing the fix, or null if the ticket is not resolved */
     public String getResolutionNote() { return resolutionNote; }
+
+    /** @return why the ticket was rejected, or null if it was not rejected */
     public String getRejectionReason() { return rejectionReason; }
+
+    /** @return where the problem is */
     public Location getLocation() { return location; }
+
+    /** @return the student who reported the ticket */
     public Student getReporter() { return reporter; }
+
+    /** @return the staff member working on the ticket, or null if unassigned */
     public Staff getAssignee() { return assignee; }
+
+    /** @return the department the ticket is routed to, or null if it has none */
     public Department getDepartment() { return department; }
+
+    /** @param department the department that should handle the ticket, or null for none */
     public void setDepartment(Department department) { this.department = department; }
+
+    /** @return the AI's analysis, or null if there is none yet */
     public AIAnalysis getAiAnalysis() { return aiAnalysis; }
+
+    /** @param aiAnalysis the AI's analysis to store on the ticket */
     public void setAiAnalysis(AIAnalysis aiAnalysis) { this.aiAnalysis = aiAnalysis; }
+
+    /** @return the comments, oldest first, as a read-only list */
     public List<Comment> getComments() { return Collections.unmodifiableList(comments); }
+
+    /** @return the attached photos as a read-only list */
     public List<Attachment> getAttachments() { return Collections.unmodifiableList(attachments); }
+
+    /** @return every status the ticket has had, oldest first, as a read-only list */
     public List<StatusChange> getHistory() { return Collections.unmodifiableList(history); }
 }
