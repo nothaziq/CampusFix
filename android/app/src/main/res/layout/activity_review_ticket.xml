@@ -242,7 +242,7 @@
                 <!-- Dropdown filled with staff from the API later -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/staffLayout"
-                    style="?attr/textInputExposedDropdownMenuStyle"
+                    style="?attr/textInputOutlinedExposedDropdownMenuStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
