@@ -33,6 +33,9 @@ Decisions already made. Reopening one needs the team's agreement and a pull requ
 15. AI sits behind `AIServiceGateway`: a Gemini implementation and a rule-based mock for tests and fallback.
 16. Error codes: 400 validation, 401 bad credentials or no token, 403 forbidden, 404 not found, 409 invalid status transition.
 17. Ticket ids are shown as `CF-XXXX`.
+18. The categories SECURITY and OTHER have no department. A ticket the AI puts in one of them goes
+        to manual review (`UNDER_REVIEW`) even when the AI is confident, so an admin decides who
+        handles it. The backend log shows "No department for category ...".
 
 ## Android design
 
