@@ -41,7 +41,10 @@ public class TicketController {
 
     private static final Logger LOG = LoggerFactory.getLogger(TicketController.class);
     private static final String DISPLAY_ID_PREFIX = "CF-";
-
+    private static final String NOT_REPORTER_MESSAGE =
+            "Only the student who reported this ticket can do that";
+    private static final String NOT_ASSIGNEE_MESSAGE =
+            "Only the assigned staff member can change this ticket";
     private final TicketRepository tickets;
     private final UserRepository users;
     private final TicketEventPublisher events;
@@ -69,12 +72,7 @@ public class TicketController {
         if (!(user instanceof Student reporter)) {
             throw new AccessDeniedException("Only students can report issues");
         }
-        requireText("title", request.title(), "Title is required");
-        requireText("description", request.description(), "Description is required");
-        requireText("building", request.building(), "Building is required");
-        if (request.category() == null) {
-            throw new ValidationException("category", "Category is required");
-        }
+        validate(request);
         Location location = new Location(request.building(), request.floor(), request.room());
         Ticket ticket = new Ticket(reporter, request.title(), request.description(),
                 location, request.category());
@@ -83,6 +81,15 @@ public class TicketController {
         LOG.info("Ticket {} reported by student {}", saved.getTicketId(), reporterId);
         return new TicketCreated(saved.getTicketId(),
                 DISPLAY_ID_PREFIX + saved.getTicketId(), saved.getStatus().name());
+    }
+
+    private void validate(SubmitTicketRequest request) {
+        requireText("title", request.title(), "Title is required");
+        requireText("description", request.description(), "Description is required");
+        requireText("building", request.building(), "Building is required");
+        if (request.category() == null) {
+            throw new ValidationException("category", "Category is required");
+        }
     }
 
     /**
@@ -121,9 +128,8 @@ public class TicketController {
      */
     public TicketDetail getTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
-        if (!canView(user, ticket)) {
+        Ticket ticket = findTicket(ticketId);
+        if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
         return toDetail(ticket);
@@ -246,9 +252,8 @@ public class TicketController {
     @Transactional
     public CommentView addComment(Long userId, Long ticketId, String text) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
-        if (!canView(user, ticket)) {
+        Ticket ticket = findTicket(ticketId);
+        if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to comment on this ticket");
         }
         if (text == null || text.isBlank()) {
@@ -265,12 +270,11 @@ public class TicketController {
     /** Finds a ticket and checks that the caller is the student who reported it. */
     private Ticket requireReporterTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         boolean isReporter = user.getRole() == Role.STUDENT
                 && Objects.equals(ticket.getReporter().getUserId(), userId);
         if (!isReporter) {
-            throw new AccessDeniedException("Only the student who reported this ticket can do that");
+            throw new AccessDeniedException(NOT_REPORTER_MESSAGE);
         }
         return ticket;
     }
@@ -278,24 +282,19 @@ public class TicketController {
     /** Finds a ticket and checks that the caller is the staff member assigned to it. */
     private Ticket requireAssignedTicket(Long userId, Long ticketId) {
         User user = requireUser(userId);
-        Ticket ticket = tickets.findById(ticketId)
-                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        Ticket ticket = findTicket(ticketId);
         boolean isAssignee = user.getRole() == Role.STAFF
                 && ticket.getAssignee() != null
                 && Objects.equals(ticket.getAssignee().getUserId(), userId);
         if (!isAssignee) {
-            throw new AccessDeniedException("Only the assigned staff member can change this ticket");
+            throw new AccessDeniedException(NOT_ASSIGNEE_MESSAGE);
         }
         return ticket;
     }
 
-    private static boolean canView(User user, Ticket ticket) {
-        return switch (user.getRole()) {
-            case ADMIN -> true;
-            case STUDENT -> Objects.equals(ticket.getReporter().getUserId(), user.getUserId());
-            case STAFF -> ticket.getAssignee() != null
-                    && Objects.equals(ticket.getAssignee().getUserId(), user.getUserId());
-        };
+    private Ticket findTicket(Long ticketId) {
+        return tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
     }
 
     private User requireUser(Long userId) {
@@ -312,7 +311,7 @@ public class TicketController {
     private static TicketSummary toSummary(Ticket ticket) {
         return new TicketSummary(
                 ticket.getTicketId(),
-                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                displayId(ticket),
                 ticket.getTitle(),
                 ticket.getStatus().name(),
                 nameOf(ticket.getCategory()),
@@ -324,7 +323,7 @@ public class TicketController {
     private static TicketDetail toDetail(Ticket ticket) {
         return new TicketDetail(
                 ticket.getTicketId(),
-                DISPLAY_ID_PREFIX + ticket.getTicketId(),
+                displayId(ticket),
                 ticket.getTitle(),
                 ticket.getDescription(),
                 ticket.getStatus().name(),
@@ -339,14 +338,26 @@ public class TicketController {
                 toUserRef(ticket.getReporter()),
                 toUserRef(ticket.getAssignee()),
                 toAiView(ticket.getAiAnalysis()),
-                ticket.getHistory().stream()
-                        .map(change -> new TimelineEntry(change.getStatus().name(),
-                                toIso(change.getChangedAt())))
-                        .toList(),
-                ticket.getAttachments().stream()
-                        .map(photo -> new AttachmentView(photo.getAttachmentId(),
-                                photo.getFileType(), photo.getKind().name()))
-                        .toList());
+                toTimeline(ticket),
+                toAttachmentViews(ticket));
+    }
+
+    private static String displayId(Ticket ticket) {
+        return DISPLAY_ID_PREFIX + ticket.getTicketId();
+    }
+
+    private static List<TimelineEntry> toTimeline(Ticket ticket) {
+        return ticket.getHistory().stream()
+                .map(change -> new TimelineEntry(change.getStatus().name(),
+                        toIso(change.getChangedAt())))
+                .toList();
+    }
+
+    private static List<AttachmentView> toAttachmentViews(Ticket ticket) {
+        return ticket.getAttachments().stream()
+                .map(photo -> new AttachmentView(photo.getAttachmentId(),
+                        photo.getFileType(), photo.getKind().name()))
+                .toList();
     }
 
     private static LocationInfo toLocationInfo(Location where) {
