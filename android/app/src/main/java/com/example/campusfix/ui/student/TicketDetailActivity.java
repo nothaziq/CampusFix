@@ -34,8 +34,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
 /**
- * Shows one ticket in full: its details, the status timeline and the comments, and lets
- * the reporter confirm and rate a resolved ticket.
+ * Shows one ticket in full: its details, the status timeline and the comments. The reporter
+ * of a resolved ticket can confirm and rate it, or reopen it with a reason.
  */
 public class TicketDetailActivity extends AppCompatActivity {
 
@@ -70,6 +70,7 @@ public class TicketDetailActivity extends AppCompatActivity {
     private TextInputEditText editComment;
     private View buttonSendComment;
     private View buttonConfirm;
+    private View buttonReopen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,6 +112,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         editComment = findViewById(R.id.editComment);
         buttonSendComment = findViewById(R.id.buttonSendComment);
         buttonConfirm = findViewById(R.id.buttonConfirm);
+        buttonReopen = findViewById(R.id.buttonReopen);
 
         session = new SessionManager(this);
         viewModel = new ViewModelProvider(this).get(TicketDetailViewModel.class);
@@ -121,6 +123,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         viewModel.getTicket().observe(this, this::render);
         viewModel.getCommentState().observe(this, this::onCommentState);
         viewModel.getConfirmState().observe(this, this::onConfirmState);
+        viewModel.getReopenState().observe(this, this::onReopenState);
 
         if (viewModel.getTicket().getValue() == null) {
             viewModel.load(ticketId);
@@ -192,7 +195,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         showNote(ticket);
         showTimeline(ticket);
         showComments(ticket);
-        showConfirmButton(ticket);
+        showActionButtons(ticket);
     }
 
     /** Shows the resolution note or the rejection reason, when the ticket has one. */
@@ -245,13 +248,16 @@ public class TicketDetailActivity extends AppCompatActivity {
                 ticket.getComments().isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    /** Only the reporter can confirm, and only while the ticket is RESOLVED. */
-    private void showConfirmButton(TicketDetail ticket) {
+    /** Only the reporter can confirm or reopen, and only while the ticket is RESOLVED. */
+    private void showActionButtons(TicketDetail ticket) {
         boolean isReporter = ticket.getReporter() != null
                 && ticket.getReporter().getId() == session.getUserId();
-        boolean canConfirm = isReporter && "RESOLVED".equals(ticket.getStatus());
-        buttonConfirm.setVisibility(canConfirm ? View.VISIBLE : View.GONE);
+        boolean canAct = isReporter && "RESOLVED".equals(ticket.getStatus());
+        int visibility = canAct ? View.VISIBLE : View.GONE;
+        buttonConfirm.setVisibility(visibility);
+        buttonReopen.setVisibility(visibility);
         buttonConfirm.setOnClickListener(v -> showRateDialog());
+        buttonReopen.setOnClickListener(v -> showReopenDialog());
     }
 
     private void showRateDialog() {
@@ -280,6 +286,33 @@ public class TicketDetailActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private void showReopenDialog() {
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_reopen_ticket, null);
+        TextInputLayout reasonLayout = content.findViewById(R.id.inputReasonLayout);
+        TextInputEditText editReason = content.findViewById(R.id.editReason);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.reopen_dialog_title)
+                .setView(content)
+                .setPositiveButton(R.string.reopen_dialog_submit, null)
+                .setNegativeButton(R.string.reopen_dialog_cancel, null)
+                .create();
+
+        // The click is set here so an empty reason keeps the dialog open.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String reason = editReason.getText() == null
+                            ? "" : editReason.getText().toString().trim();
+                    if (reason.isEmpty()) {
+                        reasonLayout.setError(getString(R.string.reopen_error_empty));
+                        return;
+                    }
+                    dialog.dismiss();
+                    viewModel.reopen(ticketId, reason);
+                }));
+        dialog.show();
+    }
+
     private void onConfirmState(ApiResult<TicketDetail> result) {
         if (result == null) {
             return;
@@ -294,6 +327,23 @@ public class TicketDetailActivity extends AppCompatActivity {
             Snackbar.make(findViewById(R.id.main), result.getMessage(),
                     Snackbar.LENGTH_LONG).show();
             viewModel.clearConfirmState();
+        }
+    }
+
+    private void onReopenState(ApiResult<TicketDetail> result) {
+        if (result == null) {
+            return;
+        }
+        buttonReopen.setEnabled(!result.isLoading());
+        if (result.isSuccess()) {
+            viewModel.clearReopenState();
+            viewModel.refresh(ticketId);
+            Snackbar.make(findViewById(R.id.main), R.string.reopen_done,
+                    Snackbar.LENGTH_LONG).show();
+        } else if (result.isError()) {
+            Snackbar.make(findViewById(R.id.main), result.getMessage(),
+                    Snackbar.LENGTH_LONG).show();
+            viewModel.clearReopenState();
         }
     }
 
