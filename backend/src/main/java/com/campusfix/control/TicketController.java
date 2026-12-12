@@ -123,7 +123,7 @@ public class TicketController {
         User user = requireUser(userId);
         Ticket ticket = tickets.findById(ticketId)
                 .orElseThrow(() -> new NotFoundException("Ticket not found"));
-        if (!canView(user, ticket)) {
+        if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
         return toDetail(ticket);
@@ -248,7 +248,7 @@ public class TicketController {
         User user = requireUser(userId);
         Ticket ticket = tickets.findById(ticketId)
                 .orElseThrow(() -> new NotFoundException("Ticket not found"));
-        if (!canView(user, ticket)) {
+        if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to comment on this ticket");
         }
         if (text == null || text.isBlank()) {
@@ -287,15 +287,6 @@ public class TicketController {
             throw new AccessDeniedException("Only the assigned staff member can change this ticket");
         }
         return ticket;
-    }
-
-    private static boolean canView(User user, Ticket ticket) {
-        return switch (user.getRole()) {
-            case ADMIN -> true;
-            case STUDENT -> Objects.equals(ticket.getReporter().getUserId(), user.getUserId());
-            case STAFF -> ticket.getAssignee() != null
-                    && Objects.equals(ticket.getAssignee().getUserId(), user.getUserId());
-        };
     }
 
     private User requireUser(Long userId) {
