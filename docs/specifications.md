@@ -62,7 +62,7 @@ too many.
 
 | Kind | Rule | Checked by |
 |---|---|---|
-| Precondition | `now` is not null | not checked explicitly; a null `now` fails with `NullPointerException` |
+| Precondition | `now` is not null | `IllegalArgumentException` |
 | Precondition | the caller has already refused the login if `isLockedAt(now)` | `AuthController` calls `isLockedAt` first |
 | Postcondition | if an earlier lock had run out, the count restarts from 1 | by construction |
 | Postcondition | after the 5th failure in a row (`MAX_FAILED_LOGINS`), `lockedUntil` is `now` plus 15 minutes (`LOCK_MINUTES`) | by construction |
