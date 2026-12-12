@@ -20,6 +20,7 @@ public class TicketDetail {
     private String rejectionReason;
     private Person reporter;
     private Person assignee;
+    private AiAnalysis aiAnalysis;
     private List<TimelineEntry> timeline;
     private List<Comment> comments;
 
@@ -38,6 +39,9 @@ public class TicketDetail {
     public String getRejectionReason() { return rejectionReason; }
     public Person getReporter() { return reporter; }
     public Person getAssignee() { return assignee; }
+
+    /** @return the AI's suggestion, or null while the ticket has not been analysed yet */
+    public AiAnalysis getAiAnalysis() { return aiAnalysis; }
 
     /** @return the status changes, oldest first; never null */
     public List<TimelineEntry> getTimeline() {
@@ -65,5 +69,18 @@ public class TicketDetail {
 
         public String getStatus() { return status; }
         public String getChangedAt() { return changedAt; }
+    }
+
+    /** The AI's suggestion for the ticket. */
+    public static class AiAnalysis {
+        private String predictedCategory;
+        private String predictedPriority;
+        private double confidence;
+        private String summary;
+
+        public String getPredictedCategory() { return predictedCategory; }
+        public String getPredictedPriority() { return predictedPriority; }
+        public double getConfidence() { return confidence; }
+        public String getSummary() { return summary; }
     }
 }
