@@ -5,4 +5,10 @@
     <string name="review_screen_retry">Try again</string>
     <string name="review_screen_submitted_by">Submitted by %1$s on %2$s</string>
     <string name="review_screen_confidence">%1$d%%</string>
+    <string name="review_screen_staff_label">%1$s · %2$s</string>
+    <string name="review_screen_no_staff">No available staff members</string>
+    <string name="review_screen_pick_staff">Choose a staff member first</string>
+    <string name="review_screen_assigning">Assigning…</string>
+    <string name="review_screen_assigned">Ticket assigned to %1$s</string>
+    <string name="review_screen_not_pending">This ticket is no longer waiting for review</string>
 </resources>
