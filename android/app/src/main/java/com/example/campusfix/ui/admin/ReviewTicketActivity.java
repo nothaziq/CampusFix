@@ -4,8 +4,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.Filter;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,23 +19,42 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
+import com.example.campusfix.data.model.StaffSummary;
 import com.example.campusfix.data.model.TicketDetail;
+import com.example.campusfix.data.network.AdminApiService;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
+import com.example.campusfix.data.repository.AdminRepository;
 import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputLayout;
 
-/** Lets an admin look at one ticket that waits for review, with the AI's suggestion. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Lets an admin look at one ticket that waits for review and assign it to staff. */
 public class ReviewTicketActivity extends AppCompatActivity {
 
     private static final String EXTRA_TICKET_ID = "ticket_id";
+    private static final String STATUS_UNDER_REVIEW = "UNDER_REVIEW";
     private static final long NO_TICKET = -1L;
     private static final int DATE_LENGTH = 10;
 
-    private TicketRepository repository;
+    private TicketRepository tickets;
+    private AdminRepository admin;
     private long ticketId;
+
+    private final List<StaffSummary> staffChoices = new ArrayList<>();
+    private final List<String> staffLabels = new ArrayList<>();
+    private StaffSummary selectedStaff;
+    private boolean pendingReview;
+    private boolean busy;
+
+    private Button assignButton;
+    private AutoCompleteTextView staffDropdown;
+    private TextInputLayout staffLayout;
 
     /**
      * Opens the review screen for one ticket.
@@ -65,19 +90,38 @@ public class ReviewTicketActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 
-        // No image library yet, so the photo box stays hidden. Assign and reject come next.
+        // No image library yet, so the photo box stays hidden. Reject comes in the next step.
         findViewById(R.id.ivTicketPhoto).setVisibility(View.GONE);
-        findViewById(R.id.btnAssign).setEnabled(false);
         findViewById(R.id.btnReject).setEnabled(false);
 
-        repository = new TicketRepository(ApiClient.tickets(this),
-                getString(R.string.review_screen_error_load),
-                getString(R.string.review_screen_error_network));
+        assignButton = findViewById(R.id.btnAssign);
+        staffDropdown = findViewById(R.id.actvStaff);
+        staffLayout = findViewById(R.id.staffLayout);
+        assignButton.setOnClickListener(view -> onAssignClicked());
+        staffDropdown.setOnItemClickListener((parent, view, position, id) -> {
+            String label = (String) parent.getItemAtPosition(position);
+            int index = staffLabels.indexOf(label);
+            selectedStaff = index >= 0 ? staffChoices.get(index) : null;
+            updateButtons();
+        });
+        updateButtons();
+
+        String fallback = getString(R.string.review_screen_error_load);
+        String network = getString(R.string.review_screen_error_network);
+        tickets = new TicketRepository(ApiClient.tickets(this), fallback, network);
+        admin = new AdminRepository(
+                ApiClient.get(this).create(AdminApiService.class), fallback, network);
+
         loadTicket();
+        loadStaff();
     }
 
     private void loadTicket() {
-        repository.loadTicket(ticketId, this::onTicketResult);
+        tickets.loadTicket(ticketId, this::onTicketResult);
+    }
+
+    private void loadStaff() {
+        admin.loadStaff(this::onStaffResult);
     }
 
     private void onTicketResult(ApiResult<TicketDetail> result) {
@@ -94,6 +138,31 @@ public class ReviewTicketActivity extends AppCompatActivity {
         }
     }
 
+    private void onStaffResult(ApiResult<List<StaffSummary>> result) {
+        if (isFinishing() || isDestroyed() || result.isLoading()) {
+            return;
+        }
+        if (result.isError()) {
+            Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
+                            Snackbar.LENGTH_INDEFINITE)
+                    .setAction(R.string.review_screen_retry, view -> loadStaff())
+                    .show();
+            return;
+        }
+        staffChoices.clear();
+        staffLabels.clear();
+        for (StaffSummary staff : result.getData()) {
+            if (staff.isAvailable() && staff.isActive()) {
+                staffChoices.add(staff);
+                staffLabels.add(getString(R.string.review_screen_staff_label,
+                        staff.getFullName(), staff.getDepartment()));
+            }
+        }
+        staffDropdown.setAdapter(new AllItemsAdapter(this, staffLabels));
+        staffLayout.setHelperText(staffChoices.isEmpty()
+                ? getString(R.string.review_screen_no_staff) : null);
+    }
+
     private void showTicket(TicketDetail ticket) {
         setText(R.id.tvTicketId, ticket.getDisplayId());
         Chip status = findViewById(R.id.chipStatus);
@@ -107,6 +176,45 @@ public class ReviewTicketActivity extends AppCompatActivity {
         setText(R.id.tvTicketLocation, TicketLabels.location(ticket.getLocation()));
 
         showAiSuggestion(ticket.getAiAnalysis());
+
+        pendingReview = STATUS_UNDER_REVIEW.equalsIgnoreCase(ticket.getStatus());
+        updateButtons();
+        if (!pendingReview) {
+            Snackbar.make(findViewById(android.R.id.content),
+                    R.string.review_screen_not_pending, Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    private void onAssignClicked() {
+        if (selectedStaff == null) {
+            Snackbar.make(findViewById(android.R.id.content),
+                    R.string.review_screen_pick_staff, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        StaffSummary chosen = selectedStaff;
+        busy = true;
+        assignButton.setText(R.string.review_screen_assigning);
+        updateButtons();
+        admin.assignTicket(ticketId, chosen.getId(), result -> {
+            if (isFinishing() || isDestroyed() || result.isLoading()) {
+                return;
+            }
+            busy = false;
+            assignButton.setText(R.string.review_assign);
+            updateButtons();
+            if (result.isSuccess()) {
+                Toast.makeText(this, getString(R.string.review_screen_assigned,
+                        chosen.getFullName()), Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
+                        Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void updateButtons() {
+        assignButton.setEnabled(pendingReview && selectedStaff != null && !busy);
     }
 
     private void showAiSuggestion(TicketDetail.AiAnalysis analysis) {
@@ -138,5 +246,34 @@ public class ReviewTicketActivity extends AppCompatActivity {
     private void setText(int viewId, String text) {
         TextView view = findViewById(viewId);
         view.setText(text == null ? "" : text);
+    }
+
+    /** A dropdown list that always shows every staff member, even after one is picked. */
+    private static class AllItemsAdapter extends ArrayAdapter<String> {
+        private final List<String> items;
+
+        AllItemsAdapter(Context context, List<String> items) {
+            super(context, android.R.layout.simple_list_item_1, items);
+            this.items = items;
+        }
+
+        @NonNull
+        @Override
+        public Filter getFilter() {
+            return new Filter() {
+                @Override
+                protected FilterResults performFiltering(CharSequence constraint) {
+                    FilterResults results = new FilterResults();
+                    results.values = items;
+                    results.count = items.size();
+                    return results;
+                }
+
+                @Override
+                protected void publishResults(CharSequence constraint, FilterResults results) {
+                    notifyDataSetChanged();
+                }
+            };
+        }
     }
 }
