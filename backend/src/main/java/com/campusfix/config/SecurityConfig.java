@@ -20,17 +20,40 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * Provides the hasher used to store and check passwords.
+     *
+     * @return the password hasher
+     */
     @Bean
     public PasswordHasher passwordHasher() {
         return new PasswordHasher();
     }
 
+    /**
+     * Provides the service that creates and checks login tokens.
+     *
+     * @param secret the signing secret from the configuration, never committed to git
+     * @param expiryMinutes how long a token stays valid
+     * @return the token service
+     */
     @Bean
     public JwtService jwtService(@Value("${campusfix.jwt.secret}") String secret,
                                  @Value("${campusfix.jwt.expiry-minutes}") long expiryMinutes) {
         return new JwtService(secret, expiryMinutes);
     }
 
+    /**
+     * Sets the access rules. Login, registration, the health check and error pages are
+     * open, the admin endpoints need the ADMIN role, and everything else needs a valid
+     * token. Sessions are not kept, so each request is checked on its own, and a missing
+     * or bad token gets 401.
+     *
+     * @param http the Spring Security builder
+     * @param jwtService used by the filter that reads the token
+     * @return the finished filter chain
+     * @throws Exception if Spring Security cannot build the chain
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService)
             throws Exception {
@@ -43,7 +66,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                        .authenticationEntryPoint(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
