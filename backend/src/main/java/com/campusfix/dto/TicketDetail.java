@@ -21,5 +21,6 @@ public record TicketDetail(
         UserRef assignee,
         AIAnalysisView aiAnalysis,
         List<TimelineEntry> timeline,
-        List<AttachmentView> attachments) {
+        List<AttachmentView> attachments,
+        List<CommentView> comments) {
 }
