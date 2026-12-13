@@ -16,6 +16,7 @@ import com.campusfix.entity.AttachmentKind;
 import com.campusfix.entity.Category;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Role;
+import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.User;
@@ -166,5 +167,30 @@ public class AttachmentControllerTest {
         when(tickets.findByAttachmentsAttachmentId(99L)).thenReturn(Optional.of(ticket));
 
         assertThrows(NotFoundException.class, () -> controller.load(STUDENT_ID, 99L));
+    }
+
+    @Test
+    public void addResolutionPhoto_assignee_storesAResolutionAttachment() {
+        Staff staff = (Staff) userWithRole(Role.STAFF, 31L, "bilal@example.edu");
+        ticket.assignTo(staff);
+        when(storage.save("image/jpeg", BYTES)).thenReturn("fixed.jpg");
+
+        controller.addResolutionPhoto(31L, TICKET_ID, "image/jpeg", BYTES);
+
+        Attachment saved = ticket.getAttachments().get(0);
+        assertEquals("fixed.jpg", saved.getUrl());
+        assertEquals(AttachmentKind.RESOLUTION, saved.getKind());
+        verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void addResolutionPhoto_notTheAssignee_throwsAccessDenied() {
+        ticket.assignTo((Staff) userWithRole(Role.STAFF, 31L, "bilal@example.edu"));
+        userWithRole(Role.STAFF, 32L, "sara@example.edu");
+
+        assertThrows(AccessDeniedException.class, () ->
+                controller.addResolutionPhoto(32L, TICKET_ID, "image/jpeg", BYTES));
+
+        verify(storage, never()).save(anyString(), any(byte[].class));
     }
 }
