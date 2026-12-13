@@ -3,6 +3,7 @@ package com.example.campusfix.ui.student;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageView;
@@ -120,6 +121,10 @@ public class ReportIssueActivity extends AppCompatActivity {
 
         draftStore = new ReportDraftStore(this, new SessionManager(this).getUserId());
 
+        // Shows a Next key on the multi-line description instead of Enter; the text still wraps.
+        editDescription.setRawInputType(
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+
         clearErrorWhenTyping(editTitle, inputTitleLayout);
         clearErrorWhenTyping(editDescription, inputDescriptionLayout);
         clearErrorWhenTyping(editBuilding, inputBuildingLayout);
@@ -146,6 +151,8 @@ public class ReportIssueActivity extends AppCompatActivity {
             }
         } else {
             restoreDraft();
+            // Start on the title so the student can type straight away.
+            editTitle.requestFocus();
         }
 
         viewModel = new ViewModelProvider(this).get(ReportViewModel.class);
