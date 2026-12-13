@@ -17,14 +17,24 @@ public class StatusChange {
     @Column(nullable = false)
     private LocalDateTime changedAt;
 
+    /** Needed by JPA. Not for application code. */
     protected StatusChange() {
     }
 
+    /**
+     * Records that a ticket entered a status.
+     *
+     * @param status the status the ticket entered
+     * @param changedAt when it happened
+     */
     public StatusChange(TicketStatus status, LocalDateTime changedAt) {
         this.status = status;
         this.changedAt = changedAt;
     }
 
+    /** @return the status the ticket entered */
     public TicketStatus getStatus() { return status; }
+
+    /** @return when the ticket entered that status */
     public LocalDateTime getChangedAt() { return changedAt; }
 }

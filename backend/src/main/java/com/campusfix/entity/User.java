@@ -47,9 +47,17 @@ public abstract class User {
 
     private LocalDateTime lockedUntil;
 
+    /** Needed by JPA. Not for application code. */
     protected User() {
     }
 
+    /**
+     * Sets the details every user has. Called by the subclasses.
+     *
+     * @param fullName the user's full name
+     * @param email the login email, unique across all users
+     * @param passwordHash the already hashed password, never the plain text
+     */
     protected User(String fullName, String email, String passwordHash) {
         this.fullName = fullName;
         this.email = email;
@@ -59,11 +67,18 @@ public abstract class User {
     /** @return the role of this user, stated by each subclass */
     public abstract Role getRole();
 
+    /**
+     * Changes the name and phone number shown on the profile.
+     *
+     * @param name the new full name
+     * @param phone the new phone number, may be null
+     */
     public void updateProfile(String name, String phone) {
         this.fullName = name;
         this.phone = phone;
     }
 
+    /** Marks the account as inactive. The user can no longer log in. */
     public void deactivate() {
         this.active = false;
     }
@@ -105,19 +120,44 @@ public abstract class User {
         lockedUntil = null;
     }
 
+    /** @return the database id, or null until the user has been saved */
     public Long getUserId() { return userId; }
+
+    /** @return the user's full name */
     public String getFullName() { return fullName; }
+
+    /** @return the login email */
     public String getEmail() { return email; }
+
+    /** @return the hashed password; the plain password is never stored */
     public String getPasswordHash() { return passwordHash; }
+
+    /** @return the phone number, or null if none was given */
     public String getPhone() { return phone; }
+
+    /** @return true while the account may log in */
     public boolean isActive() { return active; }
+
+    /** @return when the account was created */
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    /** @return the Firebase push token of the user's phone, or null if none is registered */
     public String getFcmToken() { return fcmToken; }
+
+    /** @param fcmToken the Firebase push token of the user's phone */
     public void setFcmToken(String fcmToken) { this.fcmToken = fcmToken; }
+
+    /** @return the number of wrong passwords in a row */
     public int getFailedLoginAttempts() { return failedLoginAttempts; }
+
+    /** @param failedLoginAttempts the new count of wrong passwords in a row */
     public void setFailedLoginAttempts(int failedLoginAttempts) {
         this.failedLoginAttempts = failedLoginAttempts;
     }
+
+    /** @return when the lock ends, or null if the account is not locked */
     public LocalDateTime getLockedUntil() { return lockedUntil; }
+
+    /** @param lockedUntil when the lock ends, or null to unlock the account */
     public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
 }
