@@ -55,11 +55,18 @@ public class Notification {
         this.read = true;
     }
 
+    /** @return the notification id, or null until it is saved */
     public Long getNotificationId() { return notificationId; }
+    /** @return who the notification is for */
     public User getRecipient() { return recipient; }
+    /** @return the ticket it is about, or null */
     public Long getTicketId() { return ticketId; }
+    /** @return the short title */
     public String getTitle() { return title; }
+    /** @return the message text */
     public String getMessage() { return message; }
+    /** @return true once the recipient has seen it */
     public boolean isRead() { return read; }
+    /** @return when the notification was created */
     public LocalDateTime getSentAt() { return sentAt; }
 }

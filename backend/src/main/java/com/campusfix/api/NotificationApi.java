@@ -19,6 +19,9 @@ public class NotificationApi {
 
     private final NotificationController notifications;
 
+    /**
+     * @param notifications the notification and device-token operations
+     */
     public NotificationApi(NotificationController notifications) {
         this.notifications = notifications;
     }
