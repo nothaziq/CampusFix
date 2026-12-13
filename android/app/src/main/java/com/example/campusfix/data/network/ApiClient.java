@@ -33,6 +33,7 @@ public final class ApiClient {
             logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
             OkHttpClient client = new OkHttpClient.Builder()
                     .addInterceptor(new AuthInterceptor(session))
+                    .addInterceptor(new SessionExpiryInterceptor(context, session))
                     .addInterceptor(logging)
                     .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
                     .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
