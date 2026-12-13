@@ -16,14 +16,15 @@ or more of 50 sample reports**.
   equals the label. The target is met at exactly 80% or more.
 - **How to run:** from `backend/`, `.\mvnw.cmd test -Dtest=AIAccuracyRunTest`. The mock run
   always happens. The Gemini run happens only when `GEMINI_API_KEY` is set (and optionally
-  `GEMINI_MODEL`), so CI skips it. Mismatches are written to the log.
+  `GEMINI_MODEL` and `GEMINI_PAUSE_MS`), so CI skips it. Mismatches and unanswered reports
+  are written to the log.
 
 ## Results
 
 | Gateway | Date | Correct | Accuracy | Target met |
 |---|---|---|---|---|
 | `MockAIServiceGateway` (rule-based) | 12 Dec 2026 | 50 of 50 | 100.0% | Yes |
-| `GeminiAIServiceGateway` | not run yet | | | |
+| `GeminiAIServiceGateway`, model `gemini-3.1-flash-lite` | 13 Dec 2026 | 50 of 50 | 100.0% | Yes |
 
 ### How to read the mock result
 
@@ -32,8 +33,24 @@ hours later), so its words match these 50 reports closely. Its 100% shows that t
 the loading and the scoring work end to end, but it overstates how the mock would do on new
 reports. It is not evidence for the 80% objective.
 
-The Gemini run is the real measure, because Gemini has never seen these reports. Record it
-here with the model name once it has been run with a key.
+### How to read the Gemini result
+
+The Gemini run is the real measure, because Gemini has never seen these reports. It put all
+50 in the labelled category, with every call answered (no time-outs and no rate-limit
+retries), so the 80% objective is met.
+
+Two limits keep this honest:
+
+- The 50 reports were written by the team, so each one describes a single, clear problem.
+  Real student reports are often vaguer or mix two problems, and accuracy on them will be
+  lower. That is why routing also requires a confidence of 0.70 (below).
+- This is one run on 13 Dec 2026. Gemini is not deterministic, so a repeat run can differ
+  by a report or two.
+
+The run asks Gemini once per report and pauses 4.5 seconds between calls to stay under the
+free-tier rate limit (about 4 minutes for 50 reports). If Gemini still answers HTTP 429, the
+run waits 30 seconds and asks again, up to 3 times; a report that never gets an answer counts
+as wrong and is logged as "no answer".
 
 ## What happens below the target
 
