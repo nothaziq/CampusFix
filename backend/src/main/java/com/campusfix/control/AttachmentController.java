@@ -76,6 +76,36 @@ public class AttachmentController {
     }
 
     /**
+     * Stores the photo the assigned staff member took of the finished work and attaches it to
+     * the ticket as a resolution photo.
+     *
+     * @param staffId the id of the signed-in staff member, taken from the token
+     * @param ticketId the ticket to attach the photo to
+     * @param contentType image/jpeg or image/png
+     * @param content the photo's bytes
+     * @throws com.campusfix.exception.ValidationException if the photo is not acceptable
+     * @throws NotFoundException if there is no such ticket
+     * @throws AccessDeniedException if the caller is not the ticket's assignee
+     */
+    @Transactional
+    public void addResolutionPhoto(Long staffId, Long ticketId, String contentType,
+                                   byte[] content) {
+        validator.validate(contentType, content.length);
+        Ticket ticket = tickets.findById(ticketId)
+                .orElseThrow(() -> new NotFoundException("Ticket not found"));
+        if (ticket.getAssignee() == null
+                || !Objects.equals(ticket.getAssignee().getUserId(), staffId)) {
+            throw new AccessDeniedException(
+                    "Only the assigned staff member can attach a resolution photo");
+        }
+        String fileName = storage.save(contentType, content);
+        ticket.addAttachment(new Attachment(fileName, contentType.toLowerCase(Locale.ROOT),
+                AttachmentKind.RESOLUTION));
+        tickets.save(ticket);
+        LOG.info("Resolution photo {} attached to ticket {}", fileName, ticketId);
+    }
+
+    /**
      * Loads a photo for someone allowed to see its ticket: the reporter, the assigned
      * staff member or an admin.
      *

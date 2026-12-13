@@ -114,7 +114,7 @@ public class TicketApiTest {
     public void resolve_passesTheNoteToTheController() {
         when(tickets.resolveTicket(20L, 10L, "Replaced washer")).thenReturn(detail());
 
-        assertEquals(detail(), api.resolve(20L, 10L, "Replaced washer"));
+        assertEquals(detail(), api.resolve(20L, 10L, "Replaced washer", null));
     }
 
     @Test
@@ -155,5 +155,18 @@ public class TicketApiTest {
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(comment, response.getBody());
+    }
+
+    @Test
+    public void resolve_withPhoto_attachesItAsTheResolutionPhoto() {
+        byte[] bytes = {4, 5, 6};
+        MockMultipartFile photo = new MockMultipartFile("image", "fixed.jpg", "image/jpeg", bytes);
+        when(tickets.resolveTicket(20L, 10L, "Replaced washer")).thenReturn(detail());
+        when(tickets.getTicket(20L, 10L)).thenReturn(detail());
+
+        assertEquals(detail(), api.resolve(20L, 10L, "Replaced washer", photo));
+
+        verify(attachments).checkUpload("image/jpeg", 3);
+        verify(attachments).addResolutionPhoto(20L, 10L, "image/jpeg", bytes);
     }
 }
