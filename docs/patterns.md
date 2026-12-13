@@ -32,8 +32,10 @@ happened, and anything interested subscribes.
 
 - Subject: `TicketEventPublisher` keeps the listeners in a `CopyOnWriteArrayList` and calls
   each one. Spring passes in every `TicketListener` bean at start-up; `subscribe` adds more.
-- Observer: the `TicketListener` interface with one method, `onStatusChanged(TicketEvent)`.
-  `LoggingTicketListener` is the first one; the notification adapter is the next.
+- Observers: the `TicketListener` interface with one method, `onStatusChanged(TicketEvent)`.
+  Two classes implement it: `LoggingTicketListener` writes every change to the log, and
+  `NotificationController` works out who must be told (FR12), stores the notification and
+  sends a push through the notification adapter.
 - Event: `TicketEvent` is a record holding the ticket id, the old and new status and the time.
   Listeners get this read-only snapshot, never the ticket, so they cannot change it.
 - Flow: `Ticket.changeStatus` records an event in memory (not in the database). After the
@@ -42,11 +44,16 @@ happened, and anything interested subscribes.
   or is not saved is never announced.
 - A listener that throws is logged and skipped, so a broken push service cannot stop the
   others or undo the status change (NFR3: the ticket is saved first).
-- Used by: `AdminController.assignTicket` and `rejectTicket`. Every other place that changes a
-  status and saves the ticket (staff start and resolve, student confirm and reopen, the
-  auto-close scheduler) must call `publishPending` after saving.
-- Tests: `TicketEventPublisherTest`, `TicketEventRecordingTest`, and
-  `AdminControllerTest.assignTicketById_availableStaff_publishesOneAssignedEvent`.
+- Publishers: every place that changes a status and saves the ticket calls
+  `publishPending` right after saving: `AdminController` (assign, reject), `TicketController`
+  (staff start and resolve, student confirm and reopen), `TicketAiWorker` (AI routing or
+  manual review) and `AutoCloseJob` (closing after 72 hours). None of them knows that
+  notifications exist.
+- What it bought us: push notifications were added on 12 Dec as a new listener, without
+  editing any of the publishers above.
+- Tests: `TicketEventPublisherTest`, `TicketEventRecordingTest`,
+  `AdminControllerTest.assignTicketById_availableStaff_publishesOneAssignedEvent`,
+  `NotificationControllerTest` (who is told for each status) and `AutoCloseJobTest`.
 - Location: `backend/src/main/java/com/campusfix/event/`.
 
 On Android the same idea is `LiveData`: the screen observes a ViewModel and redraws when
@@ -63,16 +70,33 @@ editing the business logic. The adapters translate each provider into our own ty
 - Adapters: `GeminiAIServiceGateway` builds the prompt, calls Gemini through a
   `GeminiTransport`, and checks the reply (valid JSON, known category and priority,
   confidence from 0.0 to 1.0) before it becomes an `AIAnalysis`. `MockAIServiceGateway` is a
-  rule-based stand-in. `FcmNotificationGateway` adapts Firebase.
+  rule-based stand-in.
+- Notification side: `NotificationGateway.sendPush(token, title, body)` is the target and
+  returns `true` or `false` instead of throwing, so a push problem never undoes a ticket
+  change. `FcmNotificationGateway` adapts Firebase and adds a retry limit (2 retries by
+  default). The raw call is the adaptee interface `PushClient`, implemented by
+  `FirebasePushClient` with the Firebase Admin SDK, which turns `FirebaseMessagingException`
+  into our `PushDeliveryException`. `LoggingNotificationGateway` is used when Firebase is not
+  set up.
 - Swapping: `AIConfig` picks Gemini when `GEMINI_API_KEY` is set and the mock otherwise;
-  nothing else changes (NFR7).
+  `NotificationConfig` picks FCM when `FCM_CREDENTIALS_FILE` points to a readable
+  service-account file and the logging gateway otherwise. Nothing else changes (NFR7).
 - Failure: any problem throws `AIServiceException`, and `AIAnalysisController` retries and
   then sends the ticket to manual review.
-- Tests: `GeminiAIServiceGatewayTest` (offline, with a fake transport) and
-  `MockAIServiceGatewayTest`.
+- Tests: `GeminiAIServiceGatewayTest` (offline, with a fake transport),
+  `MockAIServiceGatewayTest`, `FcmNotificationGatewayTest` (retries, with a fake push
+  client) and `NotificationConfigTest` (falls back to logging without credentials).
 - Location: `backend/src/main/java/com/campusfix/gateway/`.
+
+## How the three work together
+
+A status change shows all three patterns in one flow. A staff member resolves a ticket:
+`Ticket.changeStatus` records the event, `TicketController` saves the ticket and publishes it
+(Observer), `NotificationController` receives it and loads the reporting student, a user that
+was created by `UserFactory` when they registered (Factory), and the push goes out through
+`NotificationGateway`, which hides whether FCM or the log is behind it (Adapter).
 
 ## Notes
 
 - Class names match the UML in the design document.
-- Update the Status column and add a short code reference when each pattern is merged.
+- Every pattern above has its own tests, listed in its section.
