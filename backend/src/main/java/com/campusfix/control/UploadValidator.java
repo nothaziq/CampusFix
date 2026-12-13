@@ -9,8 +9,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class UploadValidator {
 
+    private static final long BYTES_PER_MEGABYTE = 1024L * 1024L;
+
+    /** Largest photo accepted, in megabytes. */
+    private static final int MAX_MEGABYTES = 5;
+
+    /** Smallest photo accepted, in bytes: an empty file is not a photo. */
+    private static final long MIN_BYTES = 1;
+
     /** Largest photo accepted, in bytes (5 MB). */
-    public static final long MAX_BYTES = 5L * 1024 * 1024;
+    public static final long MAX_BYTES = MAX_MEGABYTES * BYTES_PER_MEGABYTE;
 
     private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
 
@@ -25,11 +33,12 @@ public class UploadValidator {
         if (contentType == null || !ALLOWED_TYPES.contains(contentType.toLowerCase(Locale.ROOT))) {
             throw new ValidationException("image", "Only JPEG and PNG photos are accepted");
         }
-        if (sizeBytes <= 0) {
+        if (sizeBytes < MIN_BYTES) {
             throw new ValidationException("image", "The photo is empty");
         }
         if (sizeBytes > MAX_BYTES) {
-            throw new ValidationException("image", "The photo must be 5 MB or smaller");
+            throw new ValidationException("image",
+                    "The photo must be " + MAX_MEGABYTES + " MB or smaller");
         }
     }
 }
