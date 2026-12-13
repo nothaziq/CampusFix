@@ -2,11 +2,16 @@ package com.example.campusfix.ui.staff;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -19,17 +24,22 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Lets the assigned staff member work on one ticket: start work on an ASSIGNED or REOPENED
- * ticket, and resolve an IN_PROGRESS one with a required note. The backend checks that the
- * caller is the assignee and that the move is allowed.
+ * ticket, and resolve an IN_PROGRESS one with a required note and an optional photo of the
+ * finished work. The backend checks that the caller is the assignee and that the move is
+ * allowed.
  */
 public class TicketManageActivity extends AppCompatActivity {
 
@@ -49,6 +59,21 @@ public class TicketManageActivity extends AppCompatActivity {
     private View resolveSection;
     private TextInputLayout noteLayout;
     private TextInputEditText noteInput;
+    private ImageView photoPreview;
+    private Button photoButton;
+
+    /** The compressed copy of the chosen photo; null when no photo is chosen. */
+    private File compressedPhoto;
+    /** Counts photo choices, so a slow compression of an older choice is ignored. */
+    private int photoRequest;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    compressPhoto(uri);
+                }
+            });
 
     /**
      * Opens the manage screen for one ticket.
@@ -84,9 +109,12 @@ public class TicketManageActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         // No image library yet, so the student's photo box stays hidden.
         findViewById(R.id.ivStudentPhoto).setVisibility(View.GONE);
-        // The resolution photo comes in the next step.
-        findViewById(R.id.btnUploadPhoto).setVisibility(View.GONE);
-        findViewById(R.id.ivResolutionPhoto).setVisibility(View.GONE);
+        photoPreview = findViewById(R.id.ivResolutionPhoto);
+        photoPreview.setVisibility(View.GONE);
+        photoButton = findViewById(R.id.btnUploadPhoto);
+        photoButton.setOnClickListener(view -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
 
         startButton = findViewById(R.id.btnStartWork);
         startButton.setOnClickListener(view -> onStartClicked());
@@ -169,6 +197,7 @@ public class TicketManageActivity extends AppCompatActivity {
             resolveButton.setText(R.string.manage_resolve);
             if (result.isSuccess()) {
                 noteInput.setText(null);
+                clearPhoto();
                 showTicket(result.getData());
                 showMessage(getString(R.string.manage_screen_new_status,
                         TicketLabels.readable(result.getData().getStatus())));
@@ -179,9 +208,63 @@ public class TicketManageActivity extends AppCompatActivity {
         });
     }
 
-    /** The photo to send with the resolution; none until photos are added. */
+    /** The compressed photo to send with the resolution, or null when none was chosen. */
     File resolutionPhoto() {
-        return null;
+        return compressedPhoto;
+    }
+
+    /** Shrinks the chosen photo on a background thread, then shows the small copy. */
+    private void compressPhoto(Uri uri) {
+        int request = ++photoRequest;
+        clearPhoto();
+        photoButton.setEnabled(false);
+        File folder = new File(getCacheDir(), "images");
+        executor.execute(() -> {
+            try {
+                File small = ImageCompressor.compress(getApplicationContext(), uri, folder);
+                runOnUiThread(() -> onPhotoReady(request, small));
+            } catch (IOException | RuntimeException e) {
+                runOnUiThread(() -> onPhotoFailed(request));
+            }
+        });
+    }
+
+    private void onPhotoReady(int request, File small) {
+        if (request != photoRequest || isDestroyed()) {
+            small.delete();
+            return;
+        }
+        photoButton.setEnabled(true);
+        compressedPhoto = small;
+        photoPreview.setImageURI(Uri.fromFile(small));
+        photoPreview.setVisibility(View.VISIBLE);
+    }
+
+    private void onPhotoFailed(int request) {
+        if (request != photoRequest || isDestroyed()) {
+            return;
+        }
+        photoButton.setEnabled(true);
+        showMessage(getString(R.string.manage_screen_photo_failed));
+    }
+
+    /** Forgets the chosen photo and deletes its compressed copy. */
+    private void clearPhoto() {
+        if (compressedPhoto != null) {
+            compressedPhoto.delete();
+            compressedPhoto = null;
+        }
+        photoPreview.setImageDrawable(null);
+        photoPreview.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
+        if (compressedPhoto != null) {
+            compressedPhoto.delete();
+        }
     }
 
     private void onStartClicked() {
