@@ -35,7 +35,10 @@ public class AutoCloseJob {
         this.events = events;
     }
 
-    /** Runs every hour by default, first one minute after start-up. */
+    /**
+     * Runs the auto-close rule now. Spring calls it every hour by default, first one minute
+     * after start-up; the times come from {@code campusfix.auto-close.*} properties.
+     */
     @Scheduled(initialDelayString = "${campusfix.auto-close.initial-delay-ms:60000}",
             fixedDelayString = "${campusfix.auto-close.interval-ms:3600000}")
     public void run() {

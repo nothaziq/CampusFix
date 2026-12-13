@@ -87,3 +87,68 @@ Class: `com.campusfix.entity.AIAnalysis`. The AI's answer for one report.
 automatic routing and manual review.
 
 Tests: `AIAnalysisTest`, `AIAnalysisConfidenceTest`.
+
+## AdminController.rejectTicket(Ticket ticket, String reason)
+
+Class: `com.campusfix.control.AdminController`. An admin rejects a ticket from the review queue.
+
+| Kind | Rule | Checked by |
+|---|---|---|
+| Precondition | `ticket` is not null | `IllegalArgumentException` |
+| Precondition | `reason` is not null or blank | `Ticket.reject`, `IllegalArgumentException` (the REST call checks it first and answers 400) |
+| Precondition | the ticket is UNDER_REVIEW | `changeStatus`, `InvalidStatusTransitionException` |
+| Postcondition | the status is REJECTED | explicit check after the change, `IllegalStateException` |
+| Postcondition | `getRejectionReason()` equals the trimmed `reason` | by construction in `Ticket.reject` |
+| Invariant | a REJECTED ticket always has a rejection reason, and REJECTED is final | the reason is required before the move; the transition table has no way out |
+
+The status changes before the reason is stored, so a refused move leaves no reason behind.
+
+Tests: `AdminControllerTest.rejectWithoutReasonIsRefused`.
+
+## AdminController.assignTicket(Ticket ticket, Staff staff)
+
+Class: `com.campusfix.control.AdminController`. An admin gives a ticket to a staff member.
+
+| Kind | Rule | Checked by |
+|---|---|---|
+| Precondition | `staff` is not null and `staff.isAvailable()` | `ValidationException` (field `staffId`, HTTP 400) |
+| Precondition | the ticket is REPORTED or UNDER_REVIEW | `changeStatus`, `InvalidStatusTransitionException` |
+| Postcondition | the status is ASSIGNED and `getAssignee()` is `staff` | `changeStatus` postcondition; by construction |
+| Invariant | an ASSIGNED ticket always has an assignee | the status changes first, then the assignee is set, so a refused move never leaves a half-assigned ticket |
+
+Tests: `AdminControllerTest.assignTicket_unavailableStaff_isRefusedAndTicketStaysUnderReview`,
+`AdminControllerTest.assignTicketById_availableStaff_publishesOneAssignedEvent`.
+
+## RoutingController.selectLeastLoadedStaff(Department department)
+
+Class: `com.campusfix.control.RoutingController`. Picks who gets an automatically routed
+ticket.
+
+| Kind | Rule | Checked by |
+|---|---|---|
+| Precondition | `department` is not null | not checked: a null department fails with `NullPointerException`; the only caller, `routeTicket`, passes a department it has just found |
+| Postcondition | the result is empty exactly when the department has no available staff | by construction: `filter(Staff::isAvailable)` then `min` |
+| Postcondition | a returned staff member is available, belongs to `department`, and has no more active tickets than any other available member of it | by construction: `min(comparingInt(activeTickets))` over the filtered staff |
+| Invariant | an unavailable or deactivated staff member is never chosen | the availability filter; `AdminController.deactivateUser` also makes deactivated staff unavailable |
+
+The result is an `Optional`, not a possibly-null `Staff`, so "nobody is available" cannot
+turn into a `NullPointerException` in the caller.
+
+Tests: `RoutingControllerTest.selectsAvailableStaffWithFewestActiveTickets`,
+`RoutingControllerTest.skipsUnavailableStaffAndReturnsEmptyWhenNobodyIsAvailable`.
+
+## AutoCloseScheduler.closeExpired(Collection<Ticket> tickets, LocalDateTime now)
+
+Class: `com.campusfix.scheduler.AutoCloseScheduler`. Closes tickets that the student has not
+answered within 72 hours.
+
+| Kind | Rule | Checked by |
+|---|---|---|
+| Precondition | `tickets` and `now` are not null | not checked: the only caller, `AutoCloseJob`, passes a repository result and the clock |
+| Postcondition | every ticket that was RESOLVED with `resolvedAt + 72 h <= now` is CLOSED | by construction; the 72-hour boundary itself counts as expired |
+| Postcondition | every other ticket is unchanged | only tickets that pass `isExpired` are touched |
+| Postcondition | the return value is the number of tickets closed by this call | counted as they are closed |
+| Invariant | a ticket is never closed twice, even when two threads run at once | the check and the change happen while holding the ticket's lock |
+
+Tests: `AutoCloseSchedulerTest` (exactly 72 hours, one minute before and after, a reopened
+ticket, a mixed batch, and eight threads on one ticket) and `AutoCloseJobTest`.

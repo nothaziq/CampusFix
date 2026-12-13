@@ -44,6 +44,11 @@ public class AdminApi {
     private final TicketController ticketController;
     private final AnalyticsCsvExporter csvExporter;
 
+    /**
+     * @param admin            the admin operations and analytics
+     * @param ticketController loads the ticket detail returned after a change
+     * @param csvExporter      writes and saves the analytics CSV
+     */
     public AdminApi(AdminController admin, TicketController ticketController,
                     AnalyticsCsvExporter csvExporter) {
         this.admin = admin;

@@ -30,7 +30,8 @@ public final class AIAccuracyChecker {
      * @param csv the CSV text
      * @return the reports in file order
      * @throws IOException if the text cannot be read
-     * @throws IllegalArgumentException if a line has fewer than three columns or an unknown category
+     * @throws IllegalArgumentException if a line has fewer than three columns or an unknown
+     *                                  category
      */
     public static List<SampleReport> load(Reader csv) throws IOException {
         try (BufferedReader lines = new BufferedReader(csv)) {
