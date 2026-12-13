@@ -28,9 +28,17 @@ public class Comment {
     @JoinColumn(name = "author_id")
     private User author;
 
+    /** Needed by JPA to load a comment from the database; not for application code. */
     protected Comment() {
     }
 
+    /**
+     * Creates a comment written by a user.
+     *
+     * @param author who wrote it
+     * @param text what they wrote
+     * @param internal true if students must not see it
+     */
     public Comment(User author, String text, boolean internal) {
         this.author = author;
         this.text = text;
@@ -50,9 +58,18 @@ public class Comment {
         return !internal || viewer.getRole() != Role.STUDENT;
     }
 
+    /** @return the database id, or null until the comment has been saved */
     public Long getCommentId() { return commentId; }
+
+    /** @return what the author wrote */
     public String getText() { return text; }
+
+    /** @return when the comment was posted */
     public LocalDateTime getPostedAt() { return postedAt; }
+
+    /** @return true if the comment is hidden from students */
     public boolean isInternal() { return internal; }
+
+    /** @return the user who wrote the comment */
     public User getAuthor() { return author; }
 }
