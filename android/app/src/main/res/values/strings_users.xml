@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="users_title">Users</string>
+    <string name="users_back">Back</string>
+    <string name="users_add">Add staff</string>
+    <string name="users_retry">Try again</string>
+    <string name="users_empty">No staff accounts yet.</string>
+    <string name="users_error_load">Could not load the staff list. Please try again.</string>
+    <string name="users_error_network">No connection to the server. Check your network.</string>
+    <string name="users_row_details">%1$s · %2$s</string>
+    <string name="users_unavailable">Unavailable</string>
+    <string name="users_deactivate">Deactivate</string>
+    <string name="users_cancel">Cancel</string>
+    <string name="users_deactivate_title">Deactivate this account?</string>
+    <string name="users_deactivate_message">%1$s will no longer be able to log in.</string>
+    <string name="users_deactivated">%1$s was deactivated.</string>
+    <string name="users_created">%1$s was added.</string>
+    <string name="users_create_title">Add staff member</string>
+    <string name="users_create_save">Create</string>
+    <string name="users_field_name">Full name</string>
+    <string name="users_field_email">Email</string>
+    <string name="users_field_password">Password</string>
+    <string name="users_field_employee">Employee ID</string>
+    <string name="users_field_specialization">Specialization</string>
+    <string name="users_field_department">Department</string>
+    <string name="users_required">This field is required</string>
+    <string name="users_password_short">Use at least 8 characters</string>
+
+    <string-array name="users_departments">
+        <item>Electrical</item>
+        <item>Plumbing</item>
+        <item>IT</item>
+        <item>HVAC</item>
+        <item>Furniture</item>
+        <item>Cleaning</item>
+    </string-array>
+</resources>
