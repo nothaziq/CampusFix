@@ -19,6 +19,7 @@ import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.User;
+import com.campusfix.exception.InvalidCredentialsException;
 import com.campusfix.exception.NotFoundException;
 import com.campusfix.exception.ValidationException;
 import com.campusfix.factory.NewUserData;
@@ -140,6 +141,30 @@ public class AttachmentControllerTest {
 
     @Test
     public void load_unknownAttachment_throwsNotFound() {
+        assertThrows(NotFoundException.class, () -> controller.load(STUDENT_ID, 99L));
+    }
+
+    @Test
+    public void checkUpload_jpeg_isAccepted() {
+        controller.checkUpload("image/jpeg", 1000);
+    }
+
+    @Test
+    public void checkUpload_pdf_throwsValidation() {
+        assertThrows(ValidationException.class,
+                () -> controller.checkUpload("application/pdf", 1000));
+    }
+
+    @Test
+    public void load_unknownUser_throwsInvalidCredentials() {
+        assertThrows(InvalidCredentialsException.class,
+                () -> controller.load(404L, ATTACHMENT_ID));
+    }
+
+    @Test
+    public void load_ticketWithoutThatAttachment_throwsNotFound() {
+        when(tickets.findByAttachmentsAttachmentId(99L)).thenReturn(Optional.of(ticket));
+
         assertThrows(NotFoundException.class, () -> controller.load(STUDENT_ID, 99L));
     }
 }
