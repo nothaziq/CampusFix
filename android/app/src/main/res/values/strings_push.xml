@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="push_channel_name">Ticket updates</string>
+    <string name="push_channel_description">When one of your tickets is assigned, resolved, reopened or closed</string>
+    <string name="push_default_title">CampusFix ticket update</string>
+</resources>

@@ -2,6 +2,13 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// Firebase reads app/google-services.json, which is kept out of git and shared privately.
+// Without it the app still builds and runs; push notifications are then simply off and the
+// in-app notifications list is used instead.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.campusfix"
     compileSdk {
@@ -50,6 +57,8 @@ dependencies {
     implementation(libs.logging.interceptor)
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
