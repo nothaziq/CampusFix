@@ -9,6 +9,8 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.example.campusfix.push.PushPermission;
+import com.example.campusfix.push.PushTokenSender;
 import com.example.campusfix.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
@@ -21,6 +23,10 @@ public class StudentHomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) {
+            PushPermission.requestIfNeeded(this);
+            PushTokenSender.sendCurrentToken(this);
+        }
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_student_home);
 
