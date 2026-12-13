@@ -21,10 +21,15 @@ import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.io.File;
 
 /**
  * Lets the assigned staff member work on one ticket: start work on an ASSIGNED or REOPENED
- * ticket. The backend checks that the caller is the assignee and that the move is allowed.
+ * ticket, and resolve an IN_PROGRESS one with a required note. The backend checks that the
+ * caller is the assignee and that the move is allowed.
  */
 public class TicketManageActivity extends AppCompatActivity {
 
@@ -32,6 +37,7 @@ public class TicketManageActivity extends AppCompatActivity {
     private static final long NO_TICKET = -1L;
     private static final String STATUS_ASSIGNED = "ASSIGNED";
     private static final String STATUS_REOPENED = "REOPENED";
+    private static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
 
     private TicketRepository tickets;
     private long ticketId;
@@ -39,6 +45,10 @@ public class TicketManageActivity extends AppCompatActivity {
     private boolean busy;
 
     private Button startButton;
+    private Button resolveButton;
+    private View resolveSection;
+    private TextInputLayout noteLayout;
+    private TextInputEditText noteInput;
 
     /**
      * Opens the manage screen for one ticket.
@@ -74,11 +84,19 @@ public class TicketManageActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         // No image library yet, so the student's photo box stays hidden.
         findViewById(R.id.ivStudentPhoto).setVisibility(View.GONE);
-        findViewById(R.id.resolveSection).setVisibility(View.GONE);
+        // The resolution photo comes in the next step.
+        findViewById(R.id.btnUploadPhoto).setVisibility(View.GONE);
+        findViewById(R.id.ivResolutionPhoto).setVisibility(View.GONE);
 
         startButton = findViewById(R.id.btnStartWork);
         startButton.setOnClickListener(view -> onStartClicked());
         startButton.setEnabled(false);
+        resolveSection = findViewById(R.id.resolveSection);
+        resolveSection.setVisibility(View.GONE);
+        resolveButton = findViewById(R.id.btnResolve);
+        resolveButton.setOnClickListener(view -> onResolveClicked());
+        noteLayout = findViewById(R.id.noteLayout);
+        noteInput = findViewById(R.id.etResolutionNote);
 
         tickets = new TicketRepository(ApiClient.tickets(this),
                 getString(R.string.manage_screen_error_load),
@@ -118,12 +136,52 @@ public class TicketManageActivity extends AppCompatActivity {
         updateActions();
     }
 
-    /** Start work is offered only for ASSIGNED and REOPENED tickets. */
+    /**
+     * Start work is offered only for ASSIGNED and REOPENED tickets, and resolving only for
+     * IN_PROGRESS ones, the same moves the backend allows.
+     */
     void updateActions() {
         boolean canStart = STATUS_ASSIGNED.equalsIgnoreCase(status)
                 || STATUS_REOPENED.equalsIgnoreCase(status);
+        boolean canResolve = STATUS_IN_PROGRESS.equalsIgnoreCase(status);
         startButton.setVisibility(canStart ? View.VISIBLE : View.GONE);
         startButton.setEnabled(canStart && !busy);
+        resolveSection.setVisibility(canResolve ? View.VISIBLE : View.GONE);
+        resolveButton.setEnabled(canResolve && !busy);
+    }
+
+    private void onResolveClicked() {
+        String note = noteInput.getText() == null ? "" : noteInput.getText().toString().trim();
+        if (note.isEmpty()) {
+            noteLayout.setError(getString(R.string.manage_screen_note_required));
+            noteInput.requestFocus();
+            return;
+        }
+        noteLayout.setError(null);
+        busy = true;
+        resolveButton.setText(R.string.manage_screen_resolving);
+        updateActions();
+        tickets.resolveTicket(ticketId, note, resolutionPhoto(), result -> {
+            if (isFinishing() || isDestroyed() || result.isLoading()) {
+                return;
+            }
+            busy = false;
+            resolveButton.setText(R.string.manage_resolve);
+            if (result.isSuccess()) {
+                noteInput.setText(null);
+                showTicket(result.getData());
+                showMessage(getString(R.string.manage_screen_new_status,
+                        TicketLabels.readable(result.getData().getStatus())));
+            } else {
+                updateActions();
+                showMessage(result.getMessage());
+            }
+        });
+    }
+
+    /** The photo to send with the resolution; none until photos are added. */
+    File resolutionPhoto() {
+        return null;
     }
 
     private void onStartClicked() {
