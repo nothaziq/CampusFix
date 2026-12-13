@@ -5,7 +5,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.campusfix.dto.CommentView;
+import com.campusfix.dto.TicketDetail;
 import com.campusfix.entity.Category;
+import com.campusfix.entity.Comment;
 import com.campusfix.entity.Location;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.Student;
@@ -75,5 +77,47 @@ public class TicketControllerCommentsTest {
     public void addComment_unknownTicket_throwsNotFound() {
         assertThrows(NotFoundException.class,
                 () -> controller.addComment(STUDENT_ID, 99L, "Hello"));
+    }
+
+    @Test
+    public void getTicket_afterAComment_theDetailContainsIt() {
+        controller.addComment(STUDENT_ID, TICKET_ID, "First comment");
+
+        TicketDetail detail = controller.getTicket(STUDENT_ID, TICKET_ID);
+
+        assertEquals(1, detail.comments().size());
+        assertEquals("First comment", detail.comments().get(0).text());
+        assertEquals("STUDENT", detail.comments().get(0).author().role());
+    }
+
+    @Test
+    public void getTicket_noComments_theListIsEmptyNotNull() {
+        TicketDetail detail = controller.getTicket(STUDENT_ID, TICKET_ID);
+
+        assertEquals(0, detail.comments().size());
+    }
+
+    @Test
+    public void getTicket_internalComment_isHiddenFromTheStudent() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        ticket.addComment(new Comment(staff, "Internal note", true));
+        ticket.addComment(new Comment(staff, "Public reply", false));
+
+        TicketDetail detail = controller.getTicket(STUDENT_ID, TICKET_ID);
+
+        assertEquals(1, detail.comments().size());
+        assertEquals("Public reply", detail.comments().get(0).text());
+    }
+
+    @Test
+    public void getTicket_internalComment_isShownToAnAdmin() {
+        User staff = userWithRole(Role.STAFF, 20L, "staff@example.edu");
+        userWithRole(Role.ADMIN, 1L, "admin@example.edu");
+        ticket.addComment(new Comment(staff, "Internal note", true));
+        ticket.addComment(new Comment(staff, "Public reply", false));
+
+        TicketDetail detail = controller.getTicket(1L, TICKET_ID);
+
+        assertEquals(2, detail.comments().size());
     }
 }
