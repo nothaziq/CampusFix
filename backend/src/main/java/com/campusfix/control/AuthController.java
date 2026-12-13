@@ -15,7 +15,6 @@ import com.campusfix.repository.UserRepository;
 import com.campusfix.security.JwtService;
 import com.campusfix.security.PasswordHasher;
 import java.time.LocalDateTime;
-import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +26,6 @@ public class AuthController {
 
     private static final Logger LOG = LoggerFactory.getLogger(AuthController.class);
     private static final String UNIVERSITY_DOMAIN = "@example.edu";
-    private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int SECONDS_PER_MINUTE = 60;
 
     private final UserRepository users;
@@ -53,18 +51,15 @@ public class AuthController {
      * @throws ValidationException if the email or password is not acceptable
      */
     public RegisteredUser register(RegisterRequest request) {
-        requireText("fullName", request.fullName(), "Full name is required");
-        requireText("studentId", request.studentId(), "Student ID is required");
-        String email = normalize(request.email());
+        InputRules.requireText("fullName", request.fullName(), "Full name is required");
+        InputRules.requireText("studentId", request.studentId(), "Student ID is required");
+        String email = InputRules.normalizeEmail(request.email());
         if (!email.endsWith(UNIVERSITY_DOMAIN)) {
             throw new ValidationException("email", "Use your " + UNIVERSITY_DOMAIN
                     + " university email");
         }
         String password = request.password();
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
-            throw new ValidationException("password",
-                    "Use at least " + MIN_PASSWORD_LENGTH + " characters");
-        }
+        InputRules.requirePassword(password);
         if (users.existsByEmail(email)) {
             throw new ValidationException("email", "This email is already registered");
         }
@@ -88,7 +83,7 @@ public class AuthController {
      */
     public LoginResponse login(LoginRequest request) {
         LocalDateTime now = LocalDateTime.now();
-        User user = users.findByEmail(normalize(request.email()))
+        User user = users.findByEmail(InputRules.normalizeEmail(request.email()))
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
         if (user.isLockedAt(now)) {
             LOG.warn("Login refused for user {}: account is locked", user.getUserId());
@@ -113,13 +108,5 @@ public class AuthController {
         LOG.info("User {} logged in", user.getUserId());
         return new LoginResponse(token, tokenExpiryMinutes * SECONDS_PER_MINUTE,
                 user.getUserId(), user.getFullName(), user.getRole().name());
-    }
-    private void requireText(String field, String value, String message) {
-        if (value == null || value.isBlank()) {
-            throw new ValidationException(field, message);
-        }
-    }
-    private String normalize(String email) {
-        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 }
