@@ -36,6 +36,22 @@ public final class AdminOverview {
         return count(tickets, "UNDER_REVIEW");
     }
 
+    /**
+     * Picks the tickets that wait for an admin's review.
+     *
+     * @param tickets all tickets
+     * @return a new list with only the UNDER_REVIEW tickets, in the same order
+     */
+    public static List<TicketSummary> pendingTickets(List<TicketSummary> tickets) {
+        List<TicketSummary> pending = new ArrayList<>();
+        for (TicketSummary ticket : tickets) {
+            if ("UNDER_REVIEW".equalsIgnoreCase(ticket.getStatus())) {
+                pending.add(ticket);
+            }
+        }
+        return pending;
+    }
+
     /** @return how many tickets are given to staff and not finished yet */
     public static int assigned(List<TicketSummary> tickets) {
         return count(tickets, "ASSIGNED", "IN_PROGRESS", "REOPENED");
@@ -44,22 +60,6 @@ public final class AdminOverview {
     /** @return how many tickets staff have fixed, including closed ones */
     public static int resolved(List<TicketSummary> tickets) {
         return count(tickets, "RESOLVED", "CLOSED");
-    }
-
-    /**
-     * Picks the tickets that wait for an admin to review them.
-     *
-     * @param tickets all tickets
-     * @return only the tickets in UNDER_REVIEW, in the same order
-     */
-    public static List<TicketSummary> reviewQueue(List<TicketSummary> tickets) {
-        List<TicketSummary> queue = new ArrayList<>();
-        for (TicketSummary ticket : tickets) {
-            if ("UNDER_REVIEW".equalsIgnoreCase(ticket.getStatus())) {
-                queue.add(ticket);
-            }
-        }
-        return queue;
     }
 
     /**
@@ -85,8 +85,7 @@ public final class AdminOverview {
         }
         List<DepartmentRow> rows = new ArrayList<>();
         for (Map.Entry<String, int[]> entry : counts.entrySet()) {
-            rows.add(new DepartmentRow(entry.getKey(), entry.getValue()[0],
-                    entry.getValue()[1]));
+            rows.add(new DepartmentRow(entry.getKey(), entry.getValue()[0], entry.getValue()[1]));
         }
         return rows;
     }
