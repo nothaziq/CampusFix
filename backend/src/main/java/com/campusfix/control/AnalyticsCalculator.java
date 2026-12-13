@@ -58,10 +58,9 @@ public class AnalyticsCalculator {
                 .filter(ticket -> departmentOf(ticket) != null)
                 .collect(Collectors.groupingBy(ticket -> departmentOf(ticket).getName(),
                         TreeMap::new,
-                        Collectors.averagingDouble(AnalyticsCalculator::resolutionHours)))
-                .entrySet().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, entry -> round(entry.getValue()),
-                        (first, second) -> first, TreeMap::new));
+                        Collectors.collectingAndThen(
+                                Collectors.averagingDouble(AnalyticsCalculator::resolutionHours),
+                                AnalyticsCalculator::round)));
     }
 
     private static <K extends Enum<K>> Map<K, Long> countBy(Collection<Ticket> tickets,
