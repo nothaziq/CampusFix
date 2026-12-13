@@ -40,6 +40,8 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTitle"
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@+id/editDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapSentences"
@@ -65,6 +67,8 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editDescription"
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@+id/editBuilding"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="top|start"
@@ -91,6 +95,8 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editBuilding"
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@+id/editFloor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textCapWords"
@@ -128,6 +134,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editFloor"
+                        android:imeOptions="actionNext"
+                        android:nextFocusForward="@+id/editRoom"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
@@ -159,6 +167,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editRoom"
+                        android:imeOptions="actionDone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="text"
