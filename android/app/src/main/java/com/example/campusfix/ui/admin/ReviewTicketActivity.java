@@ -9,7 +9,6 @@ import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.Filter;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -136,7 +135,7 @@ public class ReviewTicketActivity extends AppCompatActivity {
             return;
         }
         if (result.isSuccess()) {
-            showTicket(result.getData());
+            showTicket(result.getData(), true);
         } else if (result.isError()) {
             Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
                             Snackbar.LENGTH_INDEFINITE)
@@ -170,7 +169,13 @@ public class ReviewTicketActivity extends AppCompatActivity {
                 ? getString(R.string.review_screen_no_staff) : null);
     }
 
-    private void showTicket(TicketDetail ticket) {
+    /**
+     * Shows the ticket and enables the actions only while it waits for review.
+     *
+     * @param ticket the ticket from the server
+     * @param warnIfNotPending true to say so when the ticket no longer waits for review
+     */
+    private void showTicket(TicketDetail ticket, boolean warnIfNotPending) {
         setText(R.id.tvTicketId, ticket.getDisplayId());
         Chip status = findViewById(R.id.chipStatus);
         status.setText(TicketLabels.readable(ticket.getStatus()));
@@ -186,10 +191,26 @@ public class ReviewTicketActivity extends AppCompatActivity {
 
         pendingReview = STATUS_UNDER_REVIEW.equalsIgnoreCase(ticket.getStatus());
         updateButtons();
-        if (!pendingReview) {
+        if (!pendingReview && warnIfNotPending) {
             Snackbar.make(findViewById(android.R.id.content),
                     R.string.review_screen_not_pending, Snackbar.LENGTH_LONG).show();
         }
+    }
+
+    /**
+     * Shows the ticket the server returned after an action, so the admin sees its new status
+     * (for example Assigned or Rejected). The actions stay disabled because the ticket no
+     * longer waits for review; the queue on the home screen reloads when the admin goes back.
+     */
+    private void showActionResult(TicketDetail updated, String message) {
+        showTicket(updated, false);
+        reasonInput.setText(null);
+        reasonInput.setEnabled(false);
+        staffDropdown.setEnabled(false);
+        Snackbar.make(findViewById(android.R.id.content),
+                getString(R.string.review_screen_new_status, message,
+                        TicketLabels.readable(updated.getStatus())),
+                Snackbar.LENGTH_LONG).show();
     }
 
     private void onAssignClicked() {
@@ -210,9 +231,8 @@ public class ReviewTicketActivity extends AppCompatActivity {
             assignButton.setText(R.string.review_assign);
             updateButtons();
             if (result.isSuccess()) {
-                Toast.makeText(this, getString(R.string.review_screen_assigned,
-                        chosen.getFullName()), Toast.LENGTH_LONG).show();
-                finish();
+                showActionResult(result.getData(),
+                        getString(R.string.review_screen_assigned, chosen.getFullName()));
             } else {
                 Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
                         Snackbar.LENGTH_LONG).show();
@@ -239,8 +259,7 @@ public class ReviewTicketActivity extends AppCompatActivity {
             rejectButton.setText(R.string.review_reject);
             updateButtons();
             if (result.isSuccess()) {
-                Toast.makeText(this, R.string.review_screen_rejected, Toast.LENGTH_LONG).show();
-                finish();
+                showActionResult(result.getData(), getString(R.string.review_screen_rejected));
             } else {
                 Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
                         Snackbar.LENGTH_LONG).show();

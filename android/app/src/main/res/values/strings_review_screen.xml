@@ -14,4 +14,5 @@
     <string name="review_screen_reason_required">Enter a reason to reject this ticket</string>
     <string name="review_screen_rejecting">Rejecting…</string>
     <string name="review_screen_rejected">Ticket rejected</string>
+    <string name="review_screen_new_status">%1$s. Status: %2$s</string>
 </resources>
