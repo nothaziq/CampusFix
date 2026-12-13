@@ -80,17 +80,11 @@ public class TicketApi {
             @RequestParam(name = "room", required = false) String room,
             @RequestParam(name = "category", required = false) Category category,
             @RequestParam(name = "image", required = false) MultipartFile image) {
-        boolean hasPhoto = image != null && !image.isEmpty();
-        if (hasPhoto) {
-            attachments.checkUpload(image.getContentType(), image.getSize());
-        }
+        checkPhoto(image);
         SubmitTicketRequest request = new SubmitTicketRequest(
                 title, description, building, floor, room, category);
         TicketCreated created = tickets.submitTicket(userId, request);
-        if (hasPhoto) {
-            attachments.addReportPhoto(userId, created.id(), image.getContentType(),
-                    readBytes(image));
-        }
+        attachPhoto(userId, created.id(), image);
         analysis.analyzeLater(created.id());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -120,6 +114,25 @@ public class TicketApi {
     public TicketDetail reopen(@AuthenticationPrincipal Long userId, @PathVariable Long id,
                                @RequestBody ReopenRequest request) {
         return tickets.reopenTicket(userId, id, request.reason());
+    }
+
+    private static boolean hasPhoto(MultipartFile image) {
+        return image != null && !image.isEmpty();
+    }
+
+    /** Refuses a bad photo before the ticket is saved; does nothing without a photo. */
+    private void checkPhoto(MultipartFile image) {
+        if (hasPhoto(image)) {
+            attachments.checkUpload(image.getContentType(), image.getSize());
+        }
+    }
+
+    /** Stores the photo on the ticket that was just saved; does nothing without a photo. */
+    private void attachPhoto(Long userId, Long ticketId, MultipartFile image) {
+        if (hasPhoto(image)) {
+            attachments.addReportPhoto(userId, ticketId, image.getContentType(),
+                    readBytes(image));
+        }
     }
 
     private static byte[] readBytes(MultipartFile image) {
