@@ -11,4 +11,7 @@
     <string name="review_screen_assigning">Assigning…</string>
     <string name="review_screen_assigned">Ticket assigned to %1$s</string>
     <string name="review_screen_not_pending">This ticket is no longer waiting for review</string>
+    <string name="review_screen_reason_required">Enter a reason to reject this ticket</string>
+    <string name="review_screen_rejecting">Rejecting…</string>
+    <string name="review_screen_rejected">Ticket rejected</string>
 </resources>
