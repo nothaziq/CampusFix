@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analytics_title">Analytics</string>
+    <string name="analytics_back">Back</string>
+    <string name="analytics_total_label">Total tickets</string>
+    <string name="analytics_by_status">Tickets by status</string>
+    <string name="analytics_by_category">Tickets by category</string>
+    <string name="analytics_by_department">Average resolution time</string>
+    <string name="analytics_no_data">No data yet</string>
+    <string name="analytics_hours">%1$.1f h</string>
+    <string name="analytics_error_load">Could not load the analytics. Please try again.</string>
+    <string name="analytics_error_network">No connection to the server. Check your network.</string>
+    <string name="analytics_retry">Try again</string>
+</resources>
