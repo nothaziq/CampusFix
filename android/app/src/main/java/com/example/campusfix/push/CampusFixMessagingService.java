@@ -18,8 +18,13 @@ public class CampusFixMessagingService extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         RemoteMessage.Notification notification = message.getNotification();
-        Log.d(TAG, "Push received: " + (notification == null ? "(data only)"
-                : notification.getTitle()));
+        if (notification == null) {
+            Log.d(TAG, "Push without a notification part ignored");
+            return;
+        }
+        // While the app is in the background Android shows the notification itself; this
+        // method runs when the app is open, so the app shows it.
+        TicketNotifier.show(this, notification.getTitle(), notification.getBody());
     }
 
     @Override
