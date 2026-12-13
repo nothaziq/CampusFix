@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.push.PushPermission;
+import com.example.campusfix.push.PushTokenSender;
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiClient;
@@ -43,6 +44,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         if (savedInstanceState == null) {
             PushPermission.requestIfNeeded(this);
+            PushTokenSender.sendCurrentToken(this);
         }
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_admin_dashboard);

@@ -29,6 +29,6 @@ public class CampusFixMessagingService extends FirebaseMessagingService {
 
     @Override
     public void onNewToken(@NonNull String token) {
-        Log.d(TAG, "New push token received");
+        PushTokenSender.send(this, token);
     }
 }
