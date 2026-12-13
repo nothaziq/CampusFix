@@ -187,4 +187,30 @@ public class TicketRepository {
             }
         });
     }
+
+    /**
+     * The assigned staff member starts work on an ASSIGNED or REOPENED ticket.
+     *
+     * @param id the ticket's database id
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void startTicket(long id, Listener<TicketDetail> listener) {
+        enqueueDetail(api.start(id), listener);
+    }
+
+    /** Runs a call that answers with the full ticket and reports it to the listener. */
+    private void enqueueDetail(Call<TicketDetail> call, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        call.enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
 }

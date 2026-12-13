@@ -54,6 +54,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.staff.TicketManageActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.student.ReportIssueActivity"
             android:exported="false"
             android:windowSoftInputMode="stateVisible|adjustResize" />
