@@ -97,11 +97,22 @@ public class TicketApi {
         return tickets.startTicket(userId, id);
     }
 
-    /** Staff resolves a ticket with a note describing the fix. */
+    /**
+     * Staff resolves a ticket with a note describing the fix and an optional photo of the
+     * finished work. A bad photo is refused before the ticket changes.
+     */
     @PostMapping("/{id}/resolve")
     public TicketDetail resolve(@AuthenticationPrincipal Long userId, @PathVariable Long id,
-                                @RequestParam(name = "note", required = false) String note) {
-        return tickets.resolveTicket(userId, id, note);
+                                @RequestParam(name = "note", required = false) String note,
+                                @RequestParam(name = "image", required = false)
+                                MultipartFile image) {
+        checkPhoto(image);
+        TicketDetail resolved = tickets.resolveTicket(userId, id, note);
+        if (!hasPhoto(image)) {
+            return resolved;
+        }
+        attachments.addResolutionPhoto(userId, id, image.getContentType(), readBytes(image));
+        return tickets.getTicket(userId, id);
     }
 
     /** The reporting student confirms the fix and rates it from 1 to 5. */
