@@ -16,18 +16,25 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.data.network.ApiClient;
+import com.example.campusfix.data.network.ApiResult;
+import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.common.TicketLabels;
-import com.example.campusfix.ui.staff.StaffTicketAdapter;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.snackbar.Snackbar;
 
-import java.util.Arrays;
 import java.util.List;
 
-/** Home screen of an admin: ticket counts, a department overview and the review queue. */
+/** Home screen of an admin: ticket counts, departments and the review queue. */
 public class AdminHomeActivity extends AppCompatActivity {
 
-    private final StaffTicketAdapter queueAdapter = new StaffTicketAdapter();
+    private ReviewQueueAdapter queueAdapter;
+    private TicketRepository repository;
+    private View progress;
+    private View errorLayout;
+    private TextView errorText;
+    private boolean hasData;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,10 +55,58 @@ public class AdminHomeActivity extends AppCompatActivity {
         bottomNav.setSelectedItemId(R.id.nav_overview);
 
         RecyclerView queue = findViewById(R.id.reviewQueue);
+        queueAdapter = new ReviewQueueAdapter();
         queue.setLayoutManager(new LinearLayoutManager(this));
         queue.setAdapter(queueAdapter);
 
-        showOverview(sampleTickets());
+        progress = findViewById(R.id.progressAdmin);
+        errorLayout = findViewById(R.id.layoutAdminError);
+        errorText = findViewById(R.id.tvAdminError);
+        findViewById(R.id.buttonAdminRetry).setOnClickListener(view -> loadTickets());
+
+        repository = new TicketRepository(ApiClient.tickets(this),
+                getString(R.string.admin_home_error_load),
+                getString(R.string.admin_home_error_network));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadTickets();
+    }
+
+    /** Asks the backend for the tickets the admin may see. */
+    private void loadTickets() {
+        repository.loadTickets(null, this::onTicketsResult);
+    }
+
+    private void onTicketsResult(ApiResult<List<TicketSummary>> result) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (result.isLoading()) {
+            progress.setVisibility(View.VISIBLE);
+            errorLayout.setVisibility(View.GONE);
+        } else if (result.isSuccess()) {
+            progress.setVisibility(View.GONE);
+            errorLayout.setVisibility(View.GONE);
+            hasData = true;
+            showOverview(result.getData());
+        } else {
+            showError(result.getMessage());
+        }
+    }
+
+    private void showError(String message) {
+        progress.setVisibility(View.GONE);
+        if (hasData) {
+            // Numbers are already on screen: keep them and only tell the user.
+            Snackbar.make(findViewById(android.R.id.content), message,
+                    Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        errorText.setText(message);
+        errorLayout.setVisibility(View.VISIBLE);
     }
 
     private void showHeader() {
@@ -68,14 +123,15 @@ public class AdminHomeActivity extends AppCompatActivity {
         setCount(R.id.tvAssignedCount, AdminOverview.assigned(tickets));
         setCount(R.id.tvResolvedCount, AdminOverview.resolved(tickets));
         showDepartments(AdminOverview.byCategory(tickets));
-        showReviewQueue(tickets);
+        showReviewQueue(AdminOverview.pendingTickets(tickets));
     }
 
-    private void showReviewQueue(List<TicketSummary> tickets) {
-        List<TicketSummary> waiting = AdminOverview.reviewQueue(tickets);
-        queueAdapter.submit(waiting);
+    private void showReviewQueue(List<TicketSummary> pending) {
+        queueAdapter.submit(pending);
+        View queue = findViewById(R.id.reviewQueue);
         View emptyText = findViewById(R.id.tvQueueEmpty);
-        emptyText.setVisibility(waiting.isEmpty() ? View.VISIBLE : View.GONE);
+        queue.setVisibility(pending.isEmpty() ? View.GONE : View.VISIBLE);
+        emptyText.setVisibility(pending.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void showDepartments(List<AdminOverview.DepartmentRow> rows) {
@@ -97,34 +153,5 @@ public class AdminHomeActivity extends AppCompatActivity {
     private void setCount(int viewId, int count) {
         TextView view = findViewById(viewId);
         view.setText(String.valueOf(count));
-    }
-
-    /** Temporary sample data. The admin-api-client branch replaces it with the backend's. */
-    private List<TicketSummary> sampleTickets() {
-        return Arrays.asList(
-                new TicketSummary(1, "CF-1024", "Broken light in classroom", "UNDER_REVIEW",
-                        "ELECTRICAL", "HIGH",
-                        new TicketSummary.Location("Block A", "Floor 2", "Room 204"),
-                        "2026-12-01T08:45:00"),
-                new TicketSummary(2, "CF-1023", "Water leakage in washroom", "UNDER_REVIEW",
-                        "PLUMBING", "MEDIUM",
-                        new TicketSummary.Location("Block B", "Floor 1", "Washroom"),
-                        "2026-11-30T10:20:00"),
-                new TicketSummary(3, "CF-1021", "Wi-Fi not working in library", "IN_PROGRESS",
-                        "NETWORK_IT", "HIGH",
-                        new TicketSummary.Location("Central Library", "Floor 3", ""),
-                        "2026-11-29T09:00:00"),
-                new TicketSummary(4, "CF-1018", "Damaged classroom chair", "RESOLVED",
-                        "FURNITURE", "LOW",
-                        new TicketSummary.Location("Block A", "Floor 1", "Room 105"),
-                        "2026-11-26T13:15:00"),
-                new TicketSummary(5, "CF-1015", "Overflowing bin in cafeteria", "CLOSED",
-                        "CLEANING", "LOW",
-                        new TicketSummary.Location("Cafeteria", "Ground floor", ""),
-                        "2026-11-24T12:00:00"),
-                new TicketSummary(6, "CF-1012", "Projector power cable", "ASSIGNED",
-                        "ELECTRICAL", "MEDIUM",
-                        new TicketSummary.Location("Block C", "Floor 2", "Room 210"),
-                        "2026-11-23T08:30:00"));
     }
 }
