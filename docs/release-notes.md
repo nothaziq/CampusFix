@@ -8,7 +8,7 @@ notifies users through FCM.
 
 - Student flow: register, sign in, report an issue with an optional photo, follow tickets,
   read the status timeline and the AI suggestion, comment, confirm and rate, or reopen.
-- Admin and staff flow: review queue, assignment, resolution, analytics.
+- Admin: overview and assign a ticket to staff in the app. Staff start and resolve, admin reject, and the Reviews, Users and Analytics tabs are available through the API only.
 - Light and dark mode on every screen.
 
 ## Run instructions
@@ -55,4 +55,8 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 
 ## Known limitations
 
-See `docs/defects.md` for the open defects (D-06, D-08, D-12, D-13 at the time of writing).
+- Submitting a report takes 8 interactions on a phone, not 4 (six required fields).
+- Admin and staff home screens have no logout button.
+- The admin Reviews, Users and Analytics tabs do nothing, and staff start and resolve and admin reject are API-only.
+
+See `docs/defects.md` for the full list (D-06, D-08, D-12, D-14 to D-18 at the time of writing).
