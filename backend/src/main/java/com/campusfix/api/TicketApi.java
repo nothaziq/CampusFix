@@ -3,6 +3,8 @@ package com.campusfix.api;
 import com.campusfix.control.AttachmentController;
 import com.campusfix.control.TicketAnalysisTrigger;
 import com.campusfix.control.TicketController;
+import com.campusfix.dto.CommentRequest;
+import com.campusfix.dto.CommentView;
 import com.campusfix.dto.ConfirmRequest;
 import com.campusfix.dto.ReopenRequest;
 import com.campusfix.dto.SubmitTicketRequest;
@@ -107,6 +109,19 @@ public class TicketApi {
     public TicketDetail confirm(@AuthenticationPrincipal Long userId, @PathVariable Long id,
                                 @RequestBody ConfirmRequest request) {
         return tickets.confirmTicket(userId, id, request.rating());
+    }
+
+    /**
+     * Adds a comment to a ticket. The reporter, the assignee and admins may comment.
+     *
+     * @return 201 with the new comment; 400 if the text is blank, 403 if not allowed
+     */
+    @PostMapping("/{id}/comments")
+    public ResponseEntity<CommentView> comment(@AuthenticationPrincipal Long userId,
+                                               @PathVariable Long id,
+                                               @RequestBody CommentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(tickets.addComment(userId, id, request.text()));
     }
 
     /** The reporting student reopens a resolved ticket and says why. */
