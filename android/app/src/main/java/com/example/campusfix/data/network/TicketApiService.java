@@ -55,6 +55,19 @@ public interface TicketApiService {
     @POST("api/tickets/{id}/confirm")
     Call<TicketDetail> confirm(@Path("id") long id, @Body ConfirmRequest body);
 
+    /** The assigned staff member starts work; returns the ticket, now IN_PROGRESS. */
+    @POST("api/tickets/{id}/start")
+    Call<TicketDetail> start(@Path("id") long id);
+
+    /**
+     * The assigned staff member resolves an IN_PROGRESS ticket with a note and an optional
+     * photo of the finished work. A null image part is left out of the request.
+     */
+    @Multipart
+    @POST("api/tickets/{id}/resolve")
+    Call<TicketDetail> resolve(@Path("id") long id, @Part("note") RequestBody note,
+                               @Part MultipartBody.Part image);
+
     /** Reopens a resolved ticket with a reason and returns the updated ticket. */
     @POST("api/tickets/{id}/reopen")
     Call<TicketDetail> reopen(@Path("id") long id, @Body ReopenRequest body);
