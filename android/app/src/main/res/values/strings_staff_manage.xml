@@ -19,4 +19,12 @@
     <string name="manage_upload_photo">Upload Resolution Photograph</string>
     <string name="manage_resolve">Mark as Resolved</string>
     <string name="manage_photo_description">Photograph attached to the ticket</string>
+    <string name="manage_screen_error_load">Could not load the ticket. Please try again.</string>
+    <string name="manage_screen_error_network">No connection to the server. Check your network.</string>
+    <string name="manage_screen_retry">Try again</string>
+    <string name="manage_screen_starting">Starting…</string>
+    <string name="manage_screen_new_status">Status: %1$s</string>
+    <string name="manage_screen_note_required">Describe what you did before resolving</string>
+    <string name="manage_screen_resolving">Resolving…</string>
+    <string name="manage_screen_photo_failed">Could not use that photo. Try another one.</string>
 </resources>
