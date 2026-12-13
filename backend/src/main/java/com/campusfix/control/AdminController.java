@@ -3,6 +3,7 @@ package com.campusfix.control;
 import com.campusfix.dto.AnalyticsReport;
 import com.campusfix.dto.CreateStaffRequest;
 import com.campusfix.dto.StaffSummary;
+import com.campusfix.entity.Category;
 import com.campusfix.entity.Department;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.Staff;
@@ -217,11 +218,11 @@ public class AdminController {
     }
 
     private Department findOrCreateDepartment(String name) {
-        String known = RoutingController.departmentNames().stream()
+        String known = Category.departmentNames().stream()
                 .filter(candidate -> candidate.equalsIgnoreCase(name == null ? "" : name.trim()))
                 .findFirst()
                 .orElseThrow(() -> new ValidationException("department",
-                        "Choose one of " + RoutingController.departmentNames()));
+                        "Choose one of " + Category.departmentNames()));
         return departments.findByNameIgnoreCase(known)
                 .orElseGet(() -> departments.save(new Department(known, null)));
     }
