@@ -18,7 +18,18 @@ import java.util.List;
 /** Shows the tickets that wait for an admin's review as a list of cards. */
 public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.Holder> {
 
+    /** Called when the admin taps a ticket. */
+    public interface OnTicketClick {
+        void onTicketClick(TicketSummary ticket);
+    }
+
     private List<TicketSummary> tickets = new ArrayList<>();
+    private OnTicketClick listener;
+
+    /** Sets what happens when a card is tapped. */
+    public void setOnTicketClick(OnTicketClick listener) {
+        this.listener = listener;
+    }
 
     /** Replaces the list shown on screen. */
     public void submit(List<TicketSummary> newTickets) {
@@ -45,6 +56,11 @@ public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.
         holder.location.setText(TicketLabels.location(ticket.getLocation()));
         holder.category.setText(context.getString(
                 R.string.admin_queue_category, TicketLabels.readable(ticket.getCategory())));
+        holder.itemView.setOnClickListener(view -> {
+            if (listener != null) {
+                listener.onTicketClick(ticket);
+            }
+        });
     }
 
     @Override

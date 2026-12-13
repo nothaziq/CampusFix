@@ -56,6 +56,8 @@ public class AdminHomeActivity extends AppCompatActivity {
 
         RecyclerView queue = findViewById(R.id.reviewQueue);
         queueAdapter = new ReviewQueueAdapter();
+        queueAdapter.setOnTicketClick(ticket ->
+                ReviewTicketActivity.start(this, ticket.getId()));
         queue.setLayoutManager(new LinearLayoutManager(this));
         queue.setAdapter(queueAdapter);
 
