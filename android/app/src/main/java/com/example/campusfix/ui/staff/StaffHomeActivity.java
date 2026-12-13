@@ -55,6 +55,7 @@ public class StaffHomeActivity extends AppCompatActivity {
         errorLayout = findViewById(R.id.layoutStaffError);
         errorText = findViewById(R.id.tvStaffError);
         adapter = new StaffTicketAdapter();
+        adapter.setOnTicketClick(ticket -> TicketManageActivity.start(this, ticket.getId()));
         recycler.setLayoutManager(new LinearLayoutManager(this));
         recycler.setAdapter(adapter);
         findViewById(R.id.buttonStaffRetry).setOnClickListener(view -> loadAssignedTickets());

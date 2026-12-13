@@ -19,7 +19,18 @@ import java.util.List;
 /** Shows the staff member's tickets as a list of cards. */
 public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.Holder> {
 
+    /** Called when the staff member taps a ticket. */
+    public interface OnTicketClick {
+        void onTicketClick(TicketSummary ticket);
+    }
+
     private List<TicketSummary> tickets = new ArrayList<>();
+    private OnTicketClick listener;
+
+    /** Sets what happens when a card is tapped. */
+    public void setOnTicketClick(OnTicketClick listener) {
+        this.listener = listener;
+    }
 
     /** Replaces the list shown on screen. */
     public void submit(List<TicketSummary> newTickets) {
@@ -44,6 +55,11 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
         holder.location.setText(TicketLabels.location(ticket.getLocation()));
         holder.priority.setText(holder.itemView.getContext().getString(
                 R.string.staff_priority_format, TicketLabels.readable(ticket.getPriority())));
+        holder.itemView.setOnClickListener(view -> {
+            if (listener != null) {
+                listener.onTicketClick(ticket);
+            }
+        });
     }
 
     @Override

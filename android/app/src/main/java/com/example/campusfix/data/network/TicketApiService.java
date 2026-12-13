@@ -55,6 +55,10 @@ public interface TicketApiService {
     @POST("api/tickets/{id}/confirm")
     Call<TicketDetail> confirm(@Path("id") long id, @Body ConfirmRequest body);
 
+    /** The assigned staff member starts work; returns the ticket, now IN_PROGRESS. */
+    @POST("api/tickets/{id}/start")
+    Call<TicketDetail> start(@Path("id") long id);
+
     /** Reopens a resolved ticket with a reason and returns the updated ticket. */
     @POST("api/tickets/{id}/reopen")
     Call<TicketDetail> reopen(@Path("id") long id, @Body ReopenRequest body);
