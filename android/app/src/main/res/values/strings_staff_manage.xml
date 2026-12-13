@@ -24,4 +24,6 @@
     <string name="manage_screen_retry">Try again</string>
     <string name="manage_screen_starting">Starting…</string>
     <string name="manage_screen_new_status">Status: %1$s</string>
+    <string name="manage_screen_note_required">Describe what you did before resolving</string>
+    <string name="manage_screen_resolving">Resolving…</string>
 </resources>

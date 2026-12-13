@@ -12,6 +12,7 @@ import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.network.ApiResults;
 import com.example.campusfix.data.network.TicketApiService;
 
+import java.io.File;
 import java.util.List;
 
 import okhttp3.MediaType;
@@ -196,6 +197,24 @@ public class TicketRepository {
      */
     public void startTicket(long id, Listener<TicketDetail> listener) {
         enqueueDetail(api.start(id), listener);
+    }
+
+    /**
+     * The assigned staff member resolves an IN_PROGRESS ticket.
+     *
+     * @param id the ticket's database id
+     * @param note what was done; the backend refuses a blank note
+     * @param photo an optional photo of the finished work, already compressed; may be null
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void resolveTicket(long id, String note, File photo,
+                              Listener<TicketDetail> listener) {
+        MultipartBody.Part image = null;
+        if (photo != null) {
+            image = MultipartBody.Part.createFormData("image", photo.getName(),
+                    RequestBody.create(photo, MediaType.parse("image/jpeg")));
+        }
+        enqueueDetail(api.resolve(id, text(note), image), listener);
     }
 
     /** Runs a call that answers with the full ticket and reports it to the listener. */
