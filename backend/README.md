@@ -28,3 +28,15 @@ Set these as environment variables. Never commit their values.
 
 The admin is created only once: if an account with `ADMIN_EMAIL` already exists, start-up
 leaves it alone. Admins then create staff accounts through `POST /api/admin/users`.
+
+## Javadoc
+
+Generate the API documentation from `backend/`:
+
+```
+.\mvnw.cmd javadoc:javadoc
+```
+
+Open `target/reports/apidocs/index.html`. Every public class and method of the backend has a
+Javadoc comment. The generated HTML is not kept in git; a zipped copy is attached to each
+GitHub Release.
