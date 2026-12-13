@@ -47,6 +47,9 @@
             android:name=".ui.admin.AdminHomeActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.admin.AnalyticsActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.admin.ReviewTicketActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

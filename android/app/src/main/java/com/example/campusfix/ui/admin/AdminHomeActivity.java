@@ -1,5 +1,6 @@
 package com.example.campusfix.ui.admin;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -53,6 +54,14 @@ public class AdminHomeActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
         bottomNav.setSelectedItemId(R.id.nav_overview);
+        bottomNav.setOnItemSelectedListener(item -> {
+            if (item.getItemId() == R.id.nav_analytics) {
+                startActivity(new Intent(this, AnalyticsActivity.class));
+                // Stay on Overview: the analytics screen opens on top of this one.
+                return false;
+            }
+            return item.getItemId() == R.id.nav_overview;
+        });
 
         RecyclerView queue = findViewById(R.id.reviewQueue);
         queueAdapter = new ReviewQueueAdapter();
