@@ -47,10 +47,7 @@ public class Comment {
      * from students and visible to staff and admins.
      */
     public boolean isVisibleTo(User viewer) {
-        if (!internal) {
-            return true;
-        }
-        return viewer.getRole() != Role.STUDENT;
+        return !internal || viewer.getRole() != Role.STUDENT;
     }
 
     public Long getCommentId() { return commentId; }
