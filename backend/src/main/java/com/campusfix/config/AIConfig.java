@@ -29,6 +29,14 @@ public class AIConfig {
     private static final Set<TicketStatus> ACTIVE_STATUSES =
             EnumSet.of(TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, TicketStatus.REOPENED);
 
+    /**
+     * Chooses the AI behind the {@link AIServiceGateway} interface. With an API key it is
+     * Gemini; without one it is the rule-based mock.
+     *
+     * @param apiKey the Gemini key from the environment, blank if not set
+     * @param model the Gemini model name
+     * @return the Gemini gateway if a key is set, otherwise the mock gateway
+     */
     @Bean
     public AIServiceGateway aiServiceGateway(
             @Value("${campusfix.gemini.api-key:}") String apiKey,
@@ -41,11 +49,24 @@ public class AIConfig {
         return new GeminiAIServiceGateway(new HttpGeminiTransport(apiKey, model));
     }
 
+    /**
+     * Wraps the chosen AI with the timeout and retry rules.
+     *
+     * @param gateway the AI to call
+     * @return the controller that analyses a ticket report
+     */
     @Bean
     public AIAnalysisController aiAnalysisController(AIServiceGateway gateway) {
         return new AIAnalysisController(gateway);
     }
 
+    /**
+     * Builds the routing controller. A staff member's workload is counted from the tickets
+     * that are ASSIGNED, IN_PROGRESS or REOPENED.
+     *
+     * @param tickets where the open tickets are counted
+     * @return the controller that picks a staff member for a ticket
+     */
     @Bean
     public RoutingController routingController(TicketRepository tickets) {
         return new RoutingController(staff -> (int) tickets.countByAssigneeUserIdAndStatusIn(
