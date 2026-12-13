@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_home_error_load">Could not load the tickets. Please try again.</string>
+    <string name="admin_home_error_network">No connection to the server. Check your network.</string>
+    <string name="admin_home_retry">Try again</string>
+</resources>
