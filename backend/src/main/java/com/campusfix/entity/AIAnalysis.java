@@ -38,10 +38,13 @@ public class AIAnalysis {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** Needed by JPA. Not for application code. */
     protected AIAnalysis() {
     }
 
     /**
+     * Creates an analysis result.
+     *
      * @param predictedCategory what kind of issue the AI thinks it is; must not be null
      * @param predictedPriority how urgent the AI thinks it is; must not be null
      * @param confidence how sure the AI is, from 0.0 to 1.0
@@ -82,11 +85,24 @@ public class AIAnalysis {
         return confidence >= threshold;
     }
 
+    /** @return the database id, or null until the analysis has been saved */
     public Long getAnalysisId() { return analysisId; }
+
+    /** @return the category the AI predicted */
     public Category getPredictedCategory() { return predictedCategory; }
+
+    /** @return the priority the AI predicted */
     public Priority getPredictedPriority() { return predictedPriority; }
+
+    /** @return how sure the AI is, from 0.0 to 1.0 */
     public double getConfidence() { return confidence; }
+
+    /** @return the AI's short description of the problem, or null if there is none */
     public String getSummary() { return summary; }
+
+    /** @return always null, because duplicate detection is not built */
     public Long getDuplicateOfId() { return duplicateOfId; }
+
+    /** @return when the analysis was made */
     public LocalDateTime getCreatedAt() { return createdAt; }
 }
