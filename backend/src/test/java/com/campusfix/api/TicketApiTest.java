@@ -9,6 +9,9 @@ import static org.mockito.Mockito.when;
 
 import com.campusfix.control.AttachmentController;
 import com.campusfix.control.TicketController;
+import com.campusfix.dto.CommentAuthor;
+import com.campusfix.dto.CommentRequest;
+import com.campusfix.dto.CommentView;
 import com.campusfix.dto.ConfirmRequest;
 import com.campusfix.dto.ReopenRequest;
 import com.campusfix.dto.SubmitTicketRequest;
@@ -139,5 +142,18 @@ public class TicketApiTest {
                 Category.PLUMBING, null);
 
         assertEquals(Long.valueOf(10L), analysed.get());
+    }
+
+    @Test
+    public void comment_text_answers201WithTheNewComment() {
+        CommentView comment = new CommentView(5L, "Still dripping", "2026-12-13T10:00:00Z",
+                new CommentAuthor(7L, "Ayesha Khan", "STUDENT"));
+        when(tickets.addComment(7L, 10L, "Still dripping")).thenReturn(comment);
+
+        ResponseEntity<CommentView> response =
+                api.comment(7L, 10L, new CommentRequest("Still dripping"));
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(comment, response.getBody());
     }
 }
