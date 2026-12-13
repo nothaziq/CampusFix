@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.campusfix.push.PushPermission;
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.data.network.ApiClient;
@@ -37,6 +38,9 @@ public class StaffHomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState == null) {
+            PushPermission.requestIfNeeded(this);
+        }
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_staff_dashboard);
 
