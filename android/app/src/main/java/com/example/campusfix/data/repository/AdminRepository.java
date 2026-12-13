@@ -1,6 +1,7 @@
 package com.example.campusfix.data.repository;
 
 import com.example.campusfix.data.model.AssignRequest;
+import com.example.campusfix.data.model.RejectRequest;
 import com.example.campusfix.data.model.StaffSummary;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.AdminApiService;
@@ -68,6 +69,28 @@ public class AdminRepository {
     public void assignTicket(long ticketId, long staffId, Listener<TicketDetail> listener) {
         listener.onResult(ApiResult.loading());
         api.assign(ticketId, new AssignRequest(staffId)).enqueue(new Callback<TicketDetail>() {
+            @Override
+            public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
+                listener.onResult(ApiResults.fromResponse(response, fallbackMessage));
+            }
+
+            @Override
+            public void onFailure(Call<TicketDetail> call, Throwable t) {
+                listener.onResult(ApiResults.fromFailure(networkMessage));
+            }
+        });
+    }
+
+    /**
+     * Rejects a ticket that waits for review.
+     *
+     * @param ticketId the ticket's database id
+     * @param reason why it is rejected; the backend refuses a blank reason
+     * @param listener told first "loading", then the updated ticket or an error
+     */
+    public void rejectTicket(long ticketId, String reason, Listener<TicketDetail> listener) {
+        listener.onResult(ApiResult.loading());
+        api.reject(ticketId, new RejectRequest(reason)).enqueue(new Callback<TicketDetail>() {
             @Override
             public void onResponse(Call<TicketDetail> call, Response<TicketDetail> response) {
                 listener.onResult(ApiResults.fromResponse(response, fallbackMessage));

@@ -29,12 +29,13 @@ import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lets an admin look at one ticket that waits for review and assign it to staff. */
+/** Lets an admin look at one ticket that waits for review, and assign it to staff or reject it. */
 public class ReviewTicketActivity extends AppCompatActivity {
 
     private static final String EXTRA_TICKET_ID = "ticket_id";
@@ -53,6 +54,9 @@ public class ReviewTicketActivity extends AppCompatActivity {
     private boolean busy;
 
     private Button assignButton;
+    private Button rejectButton;
+    private TextInputEditText reasonInput;
+    private TextInputLayout reasonLayout;
     private AutoCompleteTextView staffDropdown;
     private TextInputLayout staffLayout;
 
@@ -90,14 +94,17 @@ public class ReviewTicketActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 
-        // No image library yet, so the photo box stays hidden. Reject comes in the next step.
+        // No image library yet, so the photo box stays hidden.
         findViewById(R.id.ivTicketPhoto).setVisibility(View.GONE);
-        findViewById(R.id.btnReject).setEnabled(false);
 
         assignButton = findViewById(R.id.btnAssign);
         staffDropdown = findViewById(R.id.actvStaff);
         staffLayout = findViewById(R.id.staffLayout);
         assignButton.setOnClickListener(view -> onAssignClicked());
+        rejectButton = findViewById(R.id.btnReject);
+        reasonInput = findViewById(R.id.etRejectReason);
+        reasonLayout = findViewById(R.id.reasonLayout);
+        rejectButton.setOnClickListener(view -> onRejectClicked());
         staffDropdown.setOnItemClickListener((parent, view, position, id) -> {
             String label = (String) parent.getItemAtPosition(position);
             int index = staffLabels.indexOf(label);
@@ -213,8 +220,37 @@ public class ReviewTicketActivity extends AppCompatActivity {
         });
     }
 
+    private void onRejectClicked() {
+        String reason = reasonInput.getText() == null ? "" : reasonInput.getText().toString().trim();
+        if (reason.isEmpty()) {
+            reasonLayout.setError(getString(R.string.review_screen_reason_required));
+            reasonInput.requestFocus();
+            return;
+        }
+        reasonLayout.setError(null);
+        busy = true;
+        rejectButton.setText(R.string.review_screen_rejecting);
+        updateButtons();
+        admin.rejectTicket(ticketId, reason, result -> {
+            if (isFinishing() || isDestroyed() || result.isLoading()) {
+                return;
+            }
+            busy = false;
+            rejectButton.setText(R.string.review_reject);
+            updateButtons();
+            if (result.isSuccess()) {
+                Toast.makeText(this, R.string.review_screen_rejected, Toast.LENGTH_LONG).show();
+                finish();
+            } else {
+                Snackbar.make(findViewById(android.R.id.content), result.getMessage(),
+                        Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private void updateButtons() {
         assignButton.setEnabled(pendingReview && selectedStaff != null && !busy);
+        rejectButton.setEnabled(pendingReview && !busy);
     }
 
     private void showAiSuggestion(TicketDetail.AiAnalysis analysis) {
