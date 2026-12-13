@@ -131,7 +131,7 @@ public class TicketController {
         if (!TicketAccess.canView(user, ticket)) {
             throw new AccessDeniedException("You are not allowed to view this ticket");
         }
-        return toDetail(ticket);
+        return toDetail(ticket, user);
     }
 
     /**
@@ -152,7 +152,7 @@ public class TicketController {
         tickets.save(ticket);
         events.publishPending(ticket);
         LOG.info("Ticket {} started by staff {}", ticketId, userId);
-        return toDetail(ticket);
+        return toDetail(ticket, requireUser(userId));
     }
 
     /**
@@ -179,7 +179,7 @@ public class TicketController {
         tickets.save(ticket);
         events.publishPending(ticket);
         LOG.info("Ticket {} resolved by staff {}", ticketId, userId);
-        return toDetail(ticket);
+        return toDetail(ticket, requireUser(userId));
     }
 
     /**
@@ -207,7 +207,7 @@ public class TicketController {
         tickets.save(ticket);
         events.publishPending(ticket);
         LOG.info("Ticket {} confirmed by student {}", ticketId, userId);
-        return toDetail(ticket);
+        return toDetail(ticket, requireUser(userId));
     }
 
     /**
@@ -234,7 +234,7 @@ public class TicketController {
         tickets.save(ticket);
         events.publishPending(ticket);
         LOG.info("Ticket {} reopened by student {}", ticketId, userId);
-        return toDetail(ticket);
+        return toDetail(ticket, requireUser(userId));
     }
     /**
      * Adds a comment to a ticket. Allowed for the reporter, the assigned staff member
@@ -319,7 +319,7 @@ public class TicketController {
                 toIso(ticket.getCreatedAt()));
     }
 
-    private static TicketDetail toDetail(Ticket ticket) {
+    private static TicketDetail toDetail(Ticket ticket, User viewer) {
         return new TicketDetail(
                 ticket.getTicketId(),
                 displayId(ticket),
@@ -338,7 +338,8 @@ public class TicketController {
                 toUserRef(ticket.getAssignee()),
                 toAiView(ticket.getAiAnalysis()),
                 toTimeline(ticket),
-                toAttachmentViews(ticket));
+                toAttachmentViews(ticket),
+                toCommentViews(ticket, viewer));
     }
 
     private static String displayId(Ticket ticket) {
@@ -356,6 +357,14 @@ public class TicketController {
         return ticket.getAttachments().stream()
                 .map(photo -> new AttachmentView(photo.getAttachmentId(),
                         photo.getFileType(), photo.getKind().name()))
+                .toList();
+    }
+
+    /** The comments the viewer may see, oldest first. Internal notes are hidden from students. */
+    private static List<CommentView> toCommentViews(Ticket ticket, User viewer) {
+        return ticket.getComments().stream()
+                .filter(comment -> comment.isVisibleTo(viewer))
+                .map(TicketController::toCommentView)
                 .toList();
     }
 
