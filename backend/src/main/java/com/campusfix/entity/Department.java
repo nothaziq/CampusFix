@@ -26,22 +26,40 @@ public class Department {
     @OneToMany(mappedBy = "department")
     private List<Staff> staff = new ArrayList<>();
 
+    /** Needed by JPA. Not for application code. */
     protected Department() {
     }
 
+    /**
+     * Creates a department with no staff.
+     *
+     * @param name the department name, unique across departments
+     * @param email the contact email of the department
+     */
     public Department(String name, String email) {
         this.name = name;
         this.email = email;
     }
 
-    /** Adds a staff member and records this department on them. */
+    /**
+     * Adds a staff member and records this department on them.
+     *
+     * @param member the staff member who joins the department
+     */
     public void addStaff(Staff member) {
         staff.add(member);
         member.setDepartment(this);
     }
 
+    /** @return the database id, or null until the department has been saved */
     public Long getDepartmentId() { return departmentId; }
+
+    /** @return the department name */
     public String getName() { return name; }
+
+    /** @return the contact email */
     public String getEmail() { return email; }
+
+    /** @return the staff of this department as a read-only list */
     public List<Staff> getStaff() { return Collections.unmodifiableList(staff); }
 }
