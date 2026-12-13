@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleConflict(RuntimeException ex) {
         log.warn("Status change rejected: {}", ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 409);
+        body.put("status", HttpStatus.CONFLICT.value());
         body.put("error", ex instanceof ReopenWindowException
                 ? "REOPEN_WINDOW_CLOSED" : "INVALID_STATUS_TRANSITION");
         body.put("message", ex.getMessage());
@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleValidation(ValidationException ex) {
         log.warn("Validation failed for {}: {}", ex.getField(), ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 400);
+        body.put("status", HttpStatus.BAD_REQUEST.value());
         body.put("error", "VALIDATION_FAILED");
         body.put("message", ex.getMessage());
         body.put("fieldErrors", Map.of(ex.getField(), ex.getMessage()));
@@ -66,7 +66,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleBadCredentials(
             InvalidCredentialsException ex) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 401);
+        body.put("status", HttpStatus.UNAUTHORIZED.value());
         body.put("error", "BAD_CREDENTIALS");
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccountLockedException.class)
     public ResponseEntity<Map<String, Object>> handleAccountLocked(AccountLockedException ex) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 401);
+        body.put("status", HttpStatus.UNAUTHORIZED.value());
         body.put("error", "ACCOUNT_LOCKED");
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
@@ -97,7 +97,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleForbidden(AccessDeniedException ex) {
         log.warn("Access denied: {}", ex.getMessage());
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 403);
+        body.put("status", HttpStatus.FORBIDDEN.value());
         body.put("error", "FORBIDDEN");
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
@@ -112,7 +112,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleNotFound(NotFoundException ex) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", 404);
+        body.put("status", HttpStatus.NOT_FOUND.value());
         body.put("error", "NOT_FOUND");
         body.put("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
