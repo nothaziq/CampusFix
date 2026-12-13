@@ -1,12 +1,12 @@
 package com.campusfix.config;
 
+import com.campusfix.control.InputRules;
 import com.campusfix.entity.Role;
 import com.campusfix.entity.User;
 import com.campusfix.factory.NewUserData;
 import com.campusfix.factory.UserFactory;
 import com.campusfix.repository.UserRepository;
 import com.campusfix.security.PasswordHasher;
-import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,7 +23,6 @@ import org.springframework.stereotype.Component;
 public class AdminSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
-    private static final int MIN_PASSWORD_LENGTH = 8;
     private static final int TOP_ADMIN_LEVEL = 1;
 
     private final UserRepository users;
@@ -42,7 +41,7 @@ public class AdminSeeder implements ApplicationRunner {
                        @Value("${campusfix.admin.password}") String password) {
         this.users = users;
         this.passwordHasher = passwordHasher;
-        this.email = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        this.email = InputRules.normalizeEmail(email);
         this.password = password;
     }
 
@@ -61,9 +60,9 @@ public class AdminSeeder implements ApplicationRunner {
             log.info("Admin {} already exists, nothing to seed", email);
             return false;
         }
-        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+        if (!InputRules.isLongEnough(password)) {
             log.warn("ADMIN_PASSWORD is not set (or shorter than {} characters), "
-                    + "so no admin account was created", MIN_PASSWORD_LENGTH);
+                    + "so no admin account was created", InputRules.MIN_PASSWORD_LENGTH);
             return false;
         }
         NewUserData data = new NewUserData("Campus Admin", email, passwordHasher.hash(password),

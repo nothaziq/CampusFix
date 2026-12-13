@@ -20,7 +20,6 @@ import com.campusfix.repository.UserRepository;
 import com.campusfix.security.PasswordHasher;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,8 +34,6 @@ public class AdminController {
 
     private final TicketRepository tickets;
     private final UserRepository users;
-    private static final int MIN_PASSWORD_LENGTH = 8;
-
     private final TicketEventPublisher events;
     private final DepartmentRepository departments;
     private final PasswordHasher passwordHasher;
@@ -160,14 +157,11 @@ public class AdminController {
      */
     @Transactional
     public StaffSummary createStaff(CreateStaffRequest request) {
-        requireText("fullName", request.fullName(), "Full name is required");
-        requireText("employeeId", request.employeeId(), "Employee ID is required");
-        String email = request.email() == null ? "" : request.email().trim().toLowerCase(Locale.ROOT);
-        requireText("email", email, "Email is required");
-        if (request.password() == null || request.password().length() < MIN_PASSWORD_LENGTH) {
-            throw new ValidationException("password",
-                    "Use at least " + MIN_PASSWORD_LENGTH + " characters");
-        }
+        InputRules.requireText("fullName", request.fullName(), "Full name is required");
+        InputRules.requireText("employeeId", request.employeeId(), "Employee ID is required");
+        String email = InputRules.normalizeEmail(request.email());
+        InputRules.requireText("email", email, "Email is required");
+        InputRules.requirePassword(request.password());
         if (users.existsByEmail(email)) {
             throw new ValidationException("email", "This email is already registered");
         }
@@ -230,12 +224,6 @@ public class AdminController {
                         "Choose one of " + RoutingController.departmentNames()));
         return departments.findByNameIgnoreCase(known)
                 .orElseGet(() -> departments.save(new Department(known, null)));
-    }
-
-    private static void requireText(String field, String value, String message) {
-        if (value == null || value.isBlank()) {
-            throw new ValidationException(field, message);
-        }
     }
 
     private static StaffSummary toStaffSummary(Staff staff) {
