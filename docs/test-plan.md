@@ -43,6 +43,7 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | 31 | A ticket with a blank title, description, building or category is rejected | test: add failing test for blank ticket title returning 400 | fix: reject blank title, description, building and category | Haziq |
 | 32 | registerFailedLogin rejects a null time | test: add failing test for null time in registerFailedLogin | fix: reject a null time in registerFailedLogin | Haziq |
 | 33 | A CLOSED or REJECTED ticket gives a clear message | test: add failing test for message on a CLOSED or REJECTED ticket | fix: say a CLOSED or REJECTED ticket cannot be changed | Haziq |
+| 34 | A comment can be posted through the API (defect D-05) | test: add failing test for posting a comment through the api | fix: add the endpoint for posting a comment on a ticket | Shozab |
 
 ## Equivalence partitions and boundaries
 
@@ -54,6 +55,11 @@ Each pair is a `test:` commit followed directly by the `feat:` commit that makes
 | User.registerFailedLogin | consecutive failures and time | 1 to 4; 5th; after the lock expired; null time | 4 and 5 failures; 14 min 59 s and 15 min after the lock | locked from the 5th failure for 15 minutes; null: IllegalArgumentException |
 | JwtService.isValid | token | fresh; expired; wrong secret; garbage; empty; null; tampered; unsigned; truncated | expiry of -1 and 60 minutes | true only for a fresh token signed with the right secret |
 | AIAnalysis.isConfident | confidence against 0.70 | below; at; above | 0.69, 0.70 | true when confidence is at or above the threshold |
+| AutoCloseScheduler.closeExpired | time since the ticket was resolved | under 72 hours; exactly 72 hours; over 72 hours; not RESOLVED (REPORTED, REOPENED) | 71 h 59 min (stays RESOLVED); 72 h 0 min and 72 h 1 min (CLOSED) | CLOSED only when RESOLVED for 72 hours or more; any other ticket is unchanged |
+| FcmNotificationGateway.sendPush | failures before success, retry limit 2 | succeeds first time; fails then succeeds; always fails; no device token | 0, 2 and unlimited failures (1, 3 and 3 attempts); null token (0 attempts) | true on success; false after 1 + 2 attempts; false without a call when there is no token |
+| AIAccuracyChecker.check | share of reports the AI gets right, target 80% | below target; at target; above target | 4 of 5 (80%, met); 3 of 50 (6%, not met); 50 of 50 (100%) | meetsTarget is true from exactly 80% |
+| AdminController.createStaff | password length and department | too short; long enough; known department; unknown department | 7 characters (refused), 8 characters (accepted); "plumbing" (accepted, any case), "Kitchen" (refused) | ValidationException on field password or department; otherwise a saved staff member |
+| AnalyticsCalculator.averageResolutionHoursByDepartment | resolution time and department | resolved with a department; resolved without one; not resolved | 20 minutes (rounds to 0.3 h); 2 h and 5 h (average 3.5 h) | averages per department rounded to one decimal; tickets without a department or not resolved are left out |
 
 ## Coverage
 
@@ -64,3 +70,4 @@ JaCoCo report: `docs/coverage/`. Target: 70% or more on core logic.
 | Date | Tests run | Passed | Failed | Coverage |
 |---|---|---|---|---|
 | 2026-12-12 | 321 | 321 | 0 | 88% instructions, 77% branches (JaCoCo, whole backend) |
+| 2026-12-13 | 360 | 359 | 0 | 91.4% lines on core logic, 89.0% lines on the whole backend (1 skipped: the Gemini run needs a key); see `docs/coverage/README.md` |
