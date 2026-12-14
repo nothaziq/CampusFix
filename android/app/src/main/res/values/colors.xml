@@ -36,4 +36,11 @@
     <color name="cf_on_error">#FFFFFF</color>
     <color name="cf_error_container">#FFEDEB</color>
     <color name="cf_on_error_container">#611017</color>
+
+    <!-- Brand colours of the launcher icon and the splash screen. They are the same in light
+         and dark mode, so they are not repeated in values-night. -->
+    <color name="cf_brand_navy">#18335B</color>
+    <color name="cf_brand_light">#A9C4EB</color>
+    <color name="cf_brand_on_navy">#FFFFFF</color>
+    <color name="cf_brand_track">#33FFFFFF</color>
 </resources>
