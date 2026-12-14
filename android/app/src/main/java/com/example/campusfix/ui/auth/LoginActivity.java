@@ -7,10 +7,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.LoginRequest;
@@ -19,7 +16,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiError;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.admin.AdminHomeActivity;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.staff.StaffHomeActivity;
 import com.example.campusfix.ui.student.StudentHomeActivity;
 import com.google.android.material.snackbar.Snackbar;
@@ -59,7 +56,7 @@ public class LoginActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_login);
 
-        KeyboardInsets.apply(findViewById(R.id.main));
+        ImeInsets.apply(findViewById(R.id.main));
 
         layoutEmail = findViewById(R.id.layoutEmail);
         layoutPassword = findViewById(R.id.layoutPassword);

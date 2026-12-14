@@ -26,7 +26,7 @@ import com.example.campusfix.data.model.NewReport;
 import com.example.campusfix.data.model.TicketCreated;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -95,7 +95,7 @@ public class ReportIssueActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_report_issue);
 
-        KeyboardInsets.apply(findViewById(R.id.main));
+        ImeInsets.apply(findViewById(R.id.main));
 
         inputTitleLayout = findViewById(R.id.inputTitleLayout);
         inputDescriptionLayout = findViewById(R.id.inputDescriptionLayout);
