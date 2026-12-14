@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cf_primary">#A9C4EB</color>
-    <color name="cf_on_primary">#0F2540</color>
-    <color name="cf_primary_container">#2B4670</color>
+    <color name="cf_primary">#8FB0E6</color>
+    <color name="cf_on_primary">#0B1A33</color>
+    <color name="cf_primary_container">#2A4778</color>
     <color name="cf_on_primary_container">#D6E4FF</color>
 
     <color name="cf_secondary">#A5C8EC</color>
@@ -10,17 +10,20 @@
     <color name="cf_secondary_container">#234B6B</color>
     <color name="cf_on_secondary_container">#D1E6FF</color>
 
-    <color name="cf_background">#101318</color>
-    <color name="cf_on_background">#E2E4EA</color>
-    <color name="cf_surface">#181C22</color>
-    <color name="cf_on_surface">#E2E4EA</color>
-    <color name="cf_surface_container_low">#14181E</color>
-    <color name="cf_surface_container">#1C2027</color>
-    <color name="cf_surface_container_high">#262B33</color>
-    <color name="cf_on_surface_variant">#C0C6D0</color>
-    <color name="cf_muted">#9AA2AE</color>
-    <color name="cf_outline">#8A919D</color>
-    <color name="cf_outline_variant">#343A44</color>
+    <color name="cf_accent">#F4B400</color>
+    <color name="cf_on_accent">#14213A</color>
+
+    <color name="cf_background">#0E1525</color>
+    <color name="cf_on_background">#E8ECF4</color>
+    <color name="cf_surface">#162038</color>
+    <color name="cf_on_surface">#E8ECF4</color>
+    <color name="cf_surface_container_low">#121A2E</color>
+    <color name="cf_surface_container">#1B2742</color>
+    <color name="cf_surface_container_high">#253353</color>
+    <color name="cf_on_surface_variant">#B4BED0</color>
+    <color name="cf_muted">#9BA7BD</color>
+    <color name="cf_outline">#7E8BA3</color>
+    <color name="cf_outline_variant">#34415E</color>
 
     <color name="cf_success">#6CCBA4</color>
     <color name="cf_on_success">#00382A</color>
