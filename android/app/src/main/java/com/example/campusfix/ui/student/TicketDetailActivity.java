@@ -194,6 +194,8 @@ public class TicketDetailActivity extends AppCompatActivity {
             textLocation.setText("");
         }
 
+        textLocation.setVisibility(ticket.getLocation() != null ? View.VISIBLE : View.GONE);
+
         if (ticket.getAssignee() != null) {
             textAssignee.setText(getString(R.string.ticket_detail_assignee_format,
                     ticket.getAssignee().getFullName()));
