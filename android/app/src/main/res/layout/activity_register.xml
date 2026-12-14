@@ -14,26 +14,43 @@
             android:orientation="vertical"
             android:padding="@dimen/page_margin">
 
-        <TextView
+        <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/register_title"
-                android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
-                android:textColor="?attr/colorOnSurface" />
+                android:background="@drawable/bg_brand_panel"
+                android:orientation="vertical"
+                android:padding="@dimen/space_xl">
 
-        <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/register_subtitle"
-                android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+            <View
+                    android:layout_width="32dp"
+                    android:layout_height="4dp"
+                    android:background="?attr/colorTertiary"
+                    android:importantForAccessibility="no" />
+
+            <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/register_title"
+                    android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
+                    android:textColor="@color/cf_on_plate"
+                    android:textSize="28sp" />
+
+            <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:alpha="0.8"
+                    android:text="@string/register_subtitle"
+                    android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
+                    android:textColor="@color/cf_on_plate" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.CampusFix.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl">
+                android:layout_marginTop="@dimen/space_lg">
 
             <LinearLayout
                     android:layout_width="match_parent"
@@ -122,88 +139,4 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
                         android:labelFor="@id/editPassword"
-                        android:text="@string/register_password_label"
-                        android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
-                        android:textColor="?attr/colorOnSurface" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/layoutPassword"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_sm"
-                        app:endIconMode="password_toggle"
-                        app:helperText="@string/register_password_helper">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editPassword"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:autofillHints="newPassword"
-                            android:imeOptions="actionNext"
-                            android:inputType="textPassword"
-                            android:minHeight="@dimen/min_touch_target" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_lg"
-                        android:labelFor="@id/editConfirmPassword"
-                        android:text="@string/register_confirm_label"
-                        android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
-                        android:textColor="?attr/colorOnSurface" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/layoutConfirmPassword"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_sm"
-                        app:endIconMode="password_toggle">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/editConfirmPassword"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:autofillHints="newPassword"
-                            android:imeOptions="actionDone"
-                            android:inputType="textPassword"
-                            android:minHeight="@dimen/min_touch_target" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                        android:id="@+id/buttonRegister"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xl"
-                        android:minHeight="@dimen/min_touch_target"
-                        android:text="@string/register_button"
-                        app:cornerRadius="@dimen/radius_card" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-            <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/register_have_account"
-                    android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonBackToLogin"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:text="@string/register_login_link" />
-        </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+                        android:text="@string/register_password_
