@@ -12,6 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -66,6 +67,15 @@ public class AdminHomeActivity extends AppCompatActivity {
                 // Stay on Overview: the analytics screen opens on top of this one.
                 return false;
             }
+            if (item.getItemId() == R.id.nav_review) {
+                scrollToReviewQueue();
+                // The queue is part of this screen, so Overview stays selected.
+                return false;
+            }
+            if (item.getItemId() == R.id.nav_users) {
+                startActivity(new Intent(this, AdminUsersActivity.class));
+                return false;
+            }
             return item.getItemId() == R.id.nav_overview;
         });
 
@@ -80,6 +90,7 @@ public class AdminHomeActivity extends AppCompatActivity {
         errorLayout = findViewById(R.id.layoutAdminError);
         errorText = findViewById(R.id.tvAdminError);
         findViewById(R.id.buttonAdminRetry).setOnClickListener(view -> loadTickets());
+        findViewById(R.id.tvOpenReviewQueue).setOnClickListener(view -> scrollToReviewQueue());
 
         repository = new TicketRepository(ApiClient.tickets(this),
                 getString(R.string.admin_home_error_load),
@@ -165,6 +176,24 @@ public class AdminHomeActivity extends AppCompatActivity {
         }
         View emptyText = findViewById(R.id.tvDepartmentEmpty);
         emptyText.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Scrolls the dashboard so the review queue's heading is at the top of the screen. */
+    private void scrollToReviewQueue() {
+        NestedScrollView scroll = findViewById(R.id.adminScroll);
+        View heading = (View) findViewById(R.id.tvOpenReviewQueue).getParent();
+        scroll.post(() -> scroll.smoothScrollTo(0, offsetInside(heading, scroll)));
+    }
+
+    /** The distance from the top of the scrolling content to the top of a view inside it. */
+    private static int offsetInside(View view, View scroll) {
+        int top = 0;
+        View current = view;
+        while (current != null && current != scroll) {
+            top += current.getTop();
+            current = current.getParent() instanceof View ? (View) current.getParent() : null;
+        }
+        return top;
     }
 
     private void setCount(int viewId, int count) {
