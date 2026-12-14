@@ -13,18 +13,17 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.TicketRepository;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.example.campusfix.ui.student.StatusPill;
 import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -99,12 +98,7 @@ public class TicketManageActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_ticket_manage);
         View content = findViewById(android.R.id.content);
-        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(content);
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         // No image library yet, so the student's photo box stays hidden.
@@ -159,7 +153,7 @@ public class TicketManageActivity extends AppCompatActivity {
         setText(R.id.tvTicketTitle, ticket.getTitle());
         setText(R.id.tvTicketDescription, ticket.getDescription());
         setText(R.id.tvTicketLocation, TicketLabels.location(ticket.getLocation()));
-        setText(R.id.tvCurrentStatus, TicketLabels.readable(status));
+        StatusPill.bind(findViewById(R.id.tvCurrentStatus), status);
         updateActions();
     }
 
