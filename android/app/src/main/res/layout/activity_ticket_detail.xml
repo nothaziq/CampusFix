@@ -60,6 +60,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
+                    android:breakStrategy="balanced"
+                    android:ellipsize="end"
+                    android:hyphenationFrequency="normal"
+                    android:maxLines="3"
                     android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
                     android:textColor="?attr/colorOnSurface" />
 
