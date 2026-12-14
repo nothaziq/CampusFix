@@ -31,5 +31,5 @@ Third phone retest, 13 Dec 2026, Haziq (Samsung SM-S928B, H2 profile, mock AI, s
 | D-14 | 2026-12-13 | Haziq | The admin and staff home screens have no logout button, so those roles cannot switch accounts without clearing the app's data. | Medium | Open | |
 | D-15 | 2026-12-13 | Haziq | The admin Reviews, Users and Analytics tabs do nothing; only the overview screen works. | High | Open | |
 | D-16 | 2026-12-13 | Haziq | The mock AI summary repeats the input when the title and the description are the same (Leaking: Leaking). | Low | Open | |
-| D-17 | 2026-12-13 | Haziq | A 100-character title is cut mid-word on the ticket detail screen and fills about a third of the screen. | Low | Open | |
+| D-17 | 2026-12-13 | Haziq | A 100-character title is cut mid-word on the ticket detail screen and fills about a third of the screen. | Low | Fixed | 1444f5b |
 | D-18 | 2026-12-13 | Haziq | The Android app has no staff start and resolve screen, and the admin reject button is disabled, so those steps can only be done through the API. Admin assign was added in PR #116. | High | Fixed | PRs #120, #121, #122 |
