@@ -142,7 +142,7 @@
                                 android:id="@+id/tvTotalCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                tools:text="0"
                                 android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:ignore="HardcodedText" />
@@ -172,7 +172,7 @@
                                 android:id="@+id/tvPendingCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                tools:text="0"
                                 android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:ignore="HardcodedText" />
@@ -210,7 +210,7 @@
                                 android:id="@+id/tvAssignedCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                tools:text="0"
                                 android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:ignore="HardcodedText" />
@@ -240,7 +240,7 @@
                                 android:id="@+id/tvResolvedCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                tools:text="0"
                                 android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
                                 android:textColor="?attr/colorOnSurface"
                                 tools:ignore="HardcodedText" />
