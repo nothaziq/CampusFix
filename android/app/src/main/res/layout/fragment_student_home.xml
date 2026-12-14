@@ -31,13 +31,16 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/buttonReportIssue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:minHeight="@dimen/min_touch_target"
-            android:text="@string/student_home_report_button"
-            app:cornerRadius="@dimen/radius_card" />
+                android:id="@+id/buttonReportIssue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:backgroundTint="?attr/colorTertiary"
+                android:minHeight="60dp"
+                android:text="@string/student_home_report_button"
+                android:textColor="?attr/colorOnTertiary"
+                android:textSize="17sp"
+                app:cornerRadius="@dimen/radius_card" />
 
         <LinearLayout
             android:layout_width="match_parent"
