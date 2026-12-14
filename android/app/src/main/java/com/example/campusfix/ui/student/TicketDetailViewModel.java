@@ -17,7 +17,12 @@ import com.example.campusfix.data.repository.TicketRepository;
 /** Holds one ticket's detail for the detail screen, so rotation does not reload it. */
 public class TicketDetailViewModel extends AndroidViewModel {
 
+    /** Loads the ticket; its errors talk about loading. */
     private final TicketRepository repository;
+    /** Sends comments; its errors talk about the comment (defect D-06). */
+    private final TicketRepository commentRepository;
+    /** Confirms and reopens; its errors talk about updating the ticket. */
+    private final TicketRepository updateRepository;
     private final MutableLiveData<ApiResult<TicketDetail>> ticket = new MutableLiveData<>();
     private final MutableLiveData<ApiResult<Comment>> commentState = new MutableLiveData<>();
     private final MutableLiveData<ApiResult<TicketDetail>> confirmState =
@@ -27,10 +32,13 @@ public class TicketDetailViewModel extends AndroidViewModel {
 
     public TicketDetailViewModel(@NonNull Application application) {
         super(application);
-        repository = new TicketRepository(
-                ApiClient.tickets(application),
-                application.getString(R.string.ticket_load_error_generic),
-                application.getString(R.string.ticket_load_error_network));
+        String network = application.getString(R.string.ticket_load_error_network);
+        repository = new TicketRepository(ApiClient.tickets(application),
+                application.getString(R.string.ticket_load_error_generic), network);
+        commentRepository = new TicketRepository(ApiClient.tickets(application),
+                application.getString(R.string.comment_send_error_generic), network);
+        updateRepository = new TicketRepository(ApiClient.tickets(application),
+                application.getString(R.string.ticket_update_error_generic), network);
     }
 
     /** @return the state of the ticket: loading, the detail, or an error */
@@ -69,7 +77,7 @@ public class TicketDetailViewModel extends AndroidViewModel {
 
     /** Sends a comment. The screen reacts to {@link #getCommentState()}. */
     public void postComment(long id, String text) {
-        repository.postComment(id, text, commentState::setValue);
+        commentRepository.postComment(id, text, commentState::setValue);
     }
 
     /** Call after the screen has handled a finished comment, so it is not handled twice. */
@@ -79,7 +87,7 @@ public class TicketDetailViewModel extends AndroidViewModel {
 
     /** Confirms the ticket with a rating. The screen reacts to {@link #getConfirmState()}. */
     public void confirm(long id, int rating) {
-        repository.confirmTicket(id, rating, confirmState::setValue);
+        updateRepository.confirmTicket(id, rating, confirmState::setValue);
     }
 
     /** Call after the screen has handled a finished confirm, so it is not handled twice. */
@@ -89,7 +97,7 @@ public class TicketDetailViewModel extends AndroidViewModel {
 
     /** Reopens the ticket with a reason. The screen reacts to {@link #getReopenState()}. */
     public void reopen(long id, String reason) {
-        repository.reopenTicket(id, reason, reopenState::setValue);
+        updateRepository.reopenTicket(id, reason, reopenState::setValue);
     }
 
     /** Call after the screen has handled a finished reopen, so it is not handled twice. */
