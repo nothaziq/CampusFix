@@ -159,7 +159,9 @@ public class MockAIServiceGateway implements AIServiceGateway {
     private static String summaryOf(String title, String description) {
         String t = title == null ? "" : title.trim();
         String d = description == null ? "" : description.trim();
-        String text = t.isEmpty() ? d : d.isEmpty() ? t : t + ": " + d;
+        // A description that only repeats the title adds nothing, so it is left out (D-16).
+        boolean repeatsTitle = d.equalsIgnoreCase(t);
+        String text = t.isEmpty() ? d : d.isEmpty() || repeatsTitle ? t : t + ": " + d;
         return text.length() <= SUMMARY_LENGTH ? text : text.substring(0, SUMMARY_LENGTH);
     }
 }
