@@ -34,3 +34,4 @@ Third phone retest, 13 Dec 2026, Haziq (Samsung SM-S928B, H2 profile, mock AI, s
 | D-17 | 2026-12-13 | Haziq | A 100-character title is cut mid-word on the ticket detail screen and fills about a third of the screen. | Low | Fixed | 1444f5b |
 | D-18 | 2026-12-13 | Haziq | The Android app has no staff start and resolve screen, and the admin reject button is disabled, so those steps can only be done through the API. Admin assign was added in PR #116. | High | Fixed | PRs #120, #121, #122 |
 | D-19 | 2026-12-14 | Haziq | On the report screen the Room field is hidden behind the keyboard and the screen does not scroll to it (same on login, register and the staff resolve screen). | Medium | Fixed | b4f4a3e |
+| D-20 | 2026-12-14 | Haziq | On the review ticket screen the reject reason field and on the ticket detail screen the comment box can hide behind the keyboard; the old keyboard helper did not scroll to them. | Medium | Fixed | f45164a |
