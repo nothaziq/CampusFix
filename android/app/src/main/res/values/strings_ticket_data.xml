@@ -2,4 +2,6 @@
 <resources>
     <string name="ticket_load_error_generic">Could not load your tickets. Please try again.</string>
     <string name="ticket_load_error_network">Cannot reach the server. Check your connection and try again.</string>
+    <string name="comment_send_error_generic">Could not send your comment. Please try again.</string>
+    <string name="ticket_update_error_generic">Could not update the ticket. Please try again.</string>
 </resources>
