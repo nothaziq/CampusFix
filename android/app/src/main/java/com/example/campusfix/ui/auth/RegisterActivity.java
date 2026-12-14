@@ -18,6 +18,7 @@ import com.example.campusfix.data.model.RegisterRequest;
 import com.example.campusfix.data.model.RegisteredUser;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiError;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -52,12 +53,7 @@ public class RegisterActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_register);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(findViewById(R.id.main));
 
         layoutFullName = findViewById(R.id.layoutFullName);
         layoutEmail = findViewById(R.id.layoutEmail);

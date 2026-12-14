@@ -12,10 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusfix.R;
@@ -23,6 +20,7 @@ import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -57,6 +55,7 @@ public class TicketDetailActivity extends AppCompatActivity {
     private TextView textErrorMessage;
     private TextView textTicketId;
     private TextView textStatus;
+    private StatusLine statusLine;
     private static final int TITLE_PREVIEW_LINES = 3;
 
     private TextView textTitle;
@@ -80,12 +79,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_ticket_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(findViewById(R.id.main));
 
         ticketId = getIntent().getLongExtra(EXTRA_TICKET_ID, -1);
         if (ticketId < 0) {
@@ -102,6 +96,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         textErrorMessage = findViewById(R.id.textErrorMessage);
         textTicketId = findViewById(R.id.textTicketId);
         textStatus = findViewById(R.id.textStatus);
+        statusLine = findViewById(R.id.statusLine);
         textTitle = findViewById(R.id.textTitle);
         // A long title shows three lines; tapping it shows the whole title (D-17).
         textTitle.setOnClickListener(v -> textTitle.setMaxLines(
@@ -181,6 +176,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         textTitle.setText(ticket.getTitle());
         textDescription.setText(ticket.getDescription());
         StatusPill.bind(textStatus, ticket.getStatus());
+        statusLine.setStatus(ticket.getStatus());
 
         if (ticket.getLocation() != null) {
             textLocation.setText(getString(R.string.ticket_location_format,
@@ -190,6 +186,8 @@ public class TicketDetailActivity extends AppCompatActivity {
         } else {
             textLocation.setText("");
         }
+
+        textLocation.setVisibility(ticket.getLocation() != null ? View.VISIBLE : View.GONE);
 
         if (ticket.getAssignee() != null) {
             textAssignee.setText(getString(R.string.ticket_detail_assignee_format,

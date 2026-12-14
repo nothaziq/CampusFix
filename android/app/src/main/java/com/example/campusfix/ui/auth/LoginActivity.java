@@ -19,6 +19,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiError;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.admin.AdminHomeActivity;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.example.campusfix.ui.staff.StaffHomeActivity;
 import com.example.campusfix.ui.student.StudentHomeActivity;
 import com.google.android.material.snackbar.Snackbar;
@@ -58,12 +59,7 @@ public class LoginActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_login);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(findViewById(R.id.main));
 
         layoutEmail = findViewById(R.id.layoutEmail);
         layoutPassword = findViewById(R.id.layoutPassword);

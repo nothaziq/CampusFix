@@ -12,10 +12,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.StaffSummary;
@@ -25,6 +22,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.AdminRepository;
 import com.example.campusfix.data.repository.TicketRepository;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
@@ -84,12 +82,7 @@ public class ReviewTicketActivity extends AppCompatActivity {
         setContentView(R.layout.activity_review_ticket);
 
         View content = findViewById(android.R.id.content);
-        ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(content);
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 

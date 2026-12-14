@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Headlines use the narrower Semi Condensed cut so long screen titles stay on one line. -->
     <style name="TextAppearance.CampusFix.HeadlineLg" parent="">
-        <item name="android:textSize">24sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:fontFamily">@font/barlow_semi_condensed</item>
+        <item name="android:textFontWeight">700</item>
     </style>
 
     <style name="TextAppearance.CampusFix.TitleMd" parent="">
-        <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="android:textFontWeight">600</item>
     </style>
 
     <style name="TextAppearance.CampusFix.LabelLg" parent="">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="android:textFontWeight">500</item>
     </style>
 
     <style name="TextAppearance.CampusFix.BodyMd" parent="">
-        <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="android:textFontWeight">400</item>
     </style>
 </resources>

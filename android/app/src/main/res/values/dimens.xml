@@ -11,7 +11,7 @@
     <dimen name="card_padding">16dp</dimen>
     <dimen name="min_touch_target">48dp</dimen>
 
-    <dimen name="radius_card">8dp</dimen>
+    <dimen name="radius_card">12dp</dimen>
     <dimen name="radius_pill">6dp</dimen>
     <dimen name="hairline">1dp</dimen>
 </resources>

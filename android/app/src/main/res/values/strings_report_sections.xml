@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_section_problem">What is wrong</string>
+    <string name="report_section_location">Where it is</string>
+    <string name="report_section_optional">Optional details</string>
+</resources>

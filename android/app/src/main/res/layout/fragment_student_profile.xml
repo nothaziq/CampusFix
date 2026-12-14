@@ -1,40 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical"
-    android:padding="@dimen/page_margin">
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="?android:attr/colorBackground"
+              android:orientation="vertical"
+              android:padding="@dimen/page_margin">
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/nav_profile"
-        android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
-        android:textColor="?attr/colorOnSurface" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_profile"
+            android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
+            android:textColor="?attr/colorOnSurface" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
-        android:text="@string/profile_signed_in_as"
-        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+    <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.CampusFix.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl">
 
-    <TextView
-        android:id="@+id/textProfileName"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
-        android:textColor="?attr/colorOnSurface" />
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+            <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_room_plate"
+                    android:importantForAccessibility="no"
+                    android:padding="14dp"
+                    android:src="@drawable/ic_nav_profile"
+                    app:tint="@color/cf_on_plate" />
+
+            <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_lg"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_signed_in_as"
+                        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                        android:id="@+id/textProfileName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="20sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonLogout"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
-        android:minHeight="@dimen/min_touch_target"
-        android:text="@string/profile_logout" />
+            android:id="@+id/buttonLogout"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:minHeight="56dp"
+            android:text="@string/profile_logout"
+            android:textSize="16sp"
+            app:cornerRadius="@dimen/radius_card" />
 </LinearLayout>

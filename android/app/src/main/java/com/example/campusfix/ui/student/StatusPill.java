@@ -10,7 +10,7 @@ import com.example.campusfix.R;
 import com.google.android.material.color.MaterialColors;
 
 /** Shows a ticket status as a coloured pill; shared by the list and the detail screen. */
-final class StatusPill {
+public final class StatusPill {
 
     private StatusPill() {
     }
@@ -32,7 +32,7 @@ final class StatusPill {
     }
 
     /** Sets the text, background and text colour of the pill for this status. */
-    static void bind(TextView pill, String status) {
+    public static void bind(TextView pill, String status) {
         @DrawableRes int background;
         @AttrRes int textColor;
 
