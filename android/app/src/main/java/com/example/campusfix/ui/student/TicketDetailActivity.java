@@ -20,7 +20,7 @@ import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -79,7 +79,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_ticket_detail);
 
-        KeyboardInsets.apply(findViewById(R.id.main));
+        ImeInsets.apply(findViewById(R.id.main));
 
         ticketId = getIntent().getLongExtra(EXTRA_TICKET_ID, -1);
         if (ticketId < 0) {
