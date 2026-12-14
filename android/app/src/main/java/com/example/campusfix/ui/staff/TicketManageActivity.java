@@ -13,6 +13,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 
 import com.example.campusfix.R;
@@ -74,6 +75,16 @@ public class TicketManageActivity extends AppCompatActivity {
                 }
             });
 
+    /** Where the camera is writing right now. */
+    private Uri pendingCameraUri;
+
+    private final ActivityResultLauncher<Uri> takePhoto =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+                if (saved && pendingCameraUri != null) {
+                    compressPhoto(pendingCameraUri);
+                }
+            });
+
     /**
      * Opens the manage screen for one ticket.
      *
@@ -109,6 +120,8 @@ public class TicketManageActivity extends AppCompatActivity {
         photoButton.setOnClickListener(view -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
+
+        findViewById(R.id.btnTakePhoto).setOnClickListener(view -> onCameraClicked());
 
         startButton = findViewById(R.id.btnStartWork);
         startButton.setOnClickListener(view -> onStartClicked());
@@ -204,6 +217,22 @@ public class TicketManageActivity extends AppCompatActivity {
     /** The compressed photo to send with the resolution, or null when none was chosen. */
     File resolutionPhoto() {
         return compressedPhoto;
+    }
+
+    /** Opens the camera and saves the photo to a temporary file in the app's cache. */
+    private void onCameraClicked() {
+        try {
+            File folder = new File(getCacheDir(), "images");
+            if (!folder.exists() && !folder.mkdirs()) {
+                throw new IOException("Cannot create " + folder);
+            }
+            File file = File.createTempFile("resolution_", ".jpg", folder);
+            pendingCameraUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", file);
+            takePhoto.launch(pendingCameraUri);
+        } catch (IOException e) {
+            onPhotoFailed(photoRequest);
+        }
     }
 
     /** Shrinks the chosen photo on a background thread, then shows the small copy. */
