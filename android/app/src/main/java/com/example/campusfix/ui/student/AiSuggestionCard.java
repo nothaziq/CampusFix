@@ -50,6 +50,8 @@ final class AiSuggestionCard {
         int percent = (int) Math.round(analysis.getConfidence() * 100);
         ((TextView) activity.findViewById(R.id.textAiConfidence)).setText(
                 activity.getString(R.string.ai_suggestion_confidence, percent));
+        ((ConfidenceBar) activity.findViewById(R.id.barAiConfidence))
+                .setValue((float) analysis.getConfidence());
         card.setVisibility(View.VISIBLE);
     }
 
