@@ -68,12 +68,19 @@
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
-                    android:id="@+id/textLocation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:id="@+id/textLocation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:background="@drawable/bg_room_plate"
+                        android:fontFamily="@font/barlow_semi_condensed"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingTop="@dimen/space_sm"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingBottom="@dimen/space_sm"
+                        android:textColor="@color/cf_on_plate"
+                        android:textFontWeight="600"
+                        android:textSize="16sp" />
 
                 <com.example.campusfix.ui.student.StatusLine
                         android:id="@+id/statusLine"
