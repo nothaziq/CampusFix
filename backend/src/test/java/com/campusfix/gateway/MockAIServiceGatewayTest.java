@@ -101,4 +101,11 @@ public class MockAIServiceGatewayTest {
 
         assertTrue("accuracy was " + result.percent(), result.meetsTarget());
     }
+
+    @Test
+    public void analyze_descriptionSameAsTitle_summaryDoesNotRepeatIt() {
+        AIAnalysis result = gateway.analyze("Leaking", "leaking ", Category.PLUMBING);
+
+        assertEquals("Leaking", result.getSummary());
+    }
 }
