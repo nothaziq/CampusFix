@@ -23,6 +23,7 @@ import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.example.campusfix.ui.student.StatusPill;
 import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -147,12 +148,16 @@ public class TicketManageActivity extends AppCompatActivity {
     void showTicket(TicketDetail ticket) {
         status = ticket.getStatus();
         setText(R.id.tvTicketId, ticket.getDisplayId());
-        PriorityPill.bind(findViewById(R.id.chipPriority), ticket.getPriority());
+        String priorityValue = ticket.getPriority();
+        if (priorityValue == null && ticket.getAiAnalysis() != null) {
+            priorityValue = ticket.getAiAnalysis().getPredictedPriority();
+        }
+        PriorityPill.bind(findViewById(R.id.chipPriority), priorityValue);
         setText(R.id.tvCategoryReported, TicketLabels.readable(ticket.getCategory()));
         setText(R.id.tvTicketTitle, ticket.getTitle());
         setText(R.id.tvTicketDescription, ticket.getDescription());
         setText(R.id.tvTicketLocation, TicketLabels.location(ticket.getLocation()));
-        setText(R.id.tvCurrentStatus, TicketLabels.readable(status));
+        StatusPill.bind(findViewById(R.id.tvCurrentStatus), status);
         updateActions();
     }
 
