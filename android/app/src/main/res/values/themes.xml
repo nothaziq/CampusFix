@@ -41,4 +41,15 @@
     </style>
 
     <style name="Theme.CampusFix" parent="Base.Theme.CampusFix" />
+
+    <!-- Splash screen: always the brand navy, in light and in dark mode. -->
+    <style name="Theme.CampusFix.Splash">
+        <item name="android:colorBackground">@color/cf_brand_navy</item>
+        <item name="android:windowBackground">@color/cf_brand_navy</item>
+        <item name="android:statusBarColor">@color/cf_brand_navy</item>
+        <item name="android:navigationBarColor">@color/cf_brand_navy</item>
+        <item name="colorOnBackground">@color/cf_brand_on_navy</item>
+        <item name="colorSplashAccent">@color/cf_brand_light</item>
+        <item name="colorSplashTrack">@color/cf_brand_track</item>
+    </style>
 </resources>
