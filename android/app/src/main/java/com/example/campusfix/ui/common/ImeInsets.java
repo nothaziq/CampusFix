@@ -2,13 +2,16 @@ package com.example.campusfix.ui.common;
 
 import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.widget.EditText;
+import android.widget.ScrollView;
 
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -17,8 +20,8 @@ import com.google.android.material.textfield.TextInputLayout;
  *
  * <p>The screens draw edge to edge, so Android no longer resizes them or scrolls the focused
  * field above the keyboard. This helper pads the screen by the system bars and the keyboard,
- * then scrolls the focused field into view, both when the keyboard opens and when the focus
- * moves to another field while the keyboard stays open.
+ * then scrolls the focused field into the area above the keyboard, both when the keyboard
+ * opens and when the focus moves to another field while the keyboard stays open.
  */
 public final class ImeInsets {
 
@@ -71,29 +74,64 @@ public final class ImeInsets {
                         }
                         View focused = root.findFocus();
                         if (focused != null) {
-                            scrollIntoView(focused);
+                            // One more frame, so the scroll view has settled after the resize.
+                            focused.post(() -> scrollIntoView(focused));
                         }
                     }
                 });
     }
 
-    /** Asks the parent scroll view to show the field, its label above and its error below. */
+    /**
+     * Scrolls the nearest scroll view so the field, its label above and its error below sit
+     * inside the area that is not covered by the keyboard or the system bars. The scroll view
+     * is asked directly, because its own "scroll to this rectangle" ignores the padding that
+     * the keyboard adds.
+     */
     private static void scrollIntoView(View focused) {
         View target = focused;
         ViewParent parent = focused.getParent();
+        ViewGroup scroller = null;
         while (parent != null) {
-            if (parent instanceof TextInputLayout) {
+            if (parent instanceof TextInputLayout && target == focused) {
                 target = (View) parent;
+            }
+            if (parent instanceof NestedScrollView || parent instanceof ScrollView) {
+                scroller = (ViewGroup) parent;
                 break;
             }
             parent = parent.getParent();
         }
+        if (scroller == null) {
+            return;
+        }
+
         float density = focused.getResources().getDisplayMetrics().density;
         Rect rect = new Rect(
                 0,
                 -Math.round(EXTRA_TOP_DP * density),
                 target.getWidth(),
                 target.getHeight() + Math.round(EXTRA_BOTTOM_DP * density));
-        target.requestRectangleOnScreen(rect, false);
+        // Now relative to the top edge of the scroll view, with its scroll position applied.
+        scroller.offsetDescendantRectToMyCoords(target, rect);
+
+        int visibleTop = scroller.getPaddingTop();
+        int visibleBottom = scroller.getHeight() - scroller.getPaddingBottom();
+
+        int dy = 0;
+        if (rect.bottom > visibleBottom) {
+            dy = rect.bottom - visibleBottom;
+        }
+        if (rect.top - dy < visibleTop) {
+            dy = rect.top - visibleTop;
+        }
+        if (dy == 0) {
+            return;
+        }
+
+        if (scroller instanceof NestedScrollView) {
+            ((NestedScrollView) scroller).smoothScrollBy(0, dy);
+        } else {
+            ((ScrollView) scroller).smoothScrollBy(0, dy);
+        }
     }
 }
