@@ -18,6 +18,7 @@
     <string name="report_button_submit">Submit Report</string>
     <string name="report_photo_preview_description">Selected photo preview</string>
     <string name="report_error_title_required">Enter a short title</string>
+    <string name="report_error_title_too_long">Keep the title under 100 characters</string>
     <string name="report_error_description_required">Describe the problem</string>
     <string name="report_error_description_too_long">Keep the description under 2000 characters</string>
     <string name="report_error_building_required">Enter the building</string>

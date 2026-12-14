@@ -15,7 +15,13 @@ public final class ReportFormValidator {
 
     @StringRes
     public static int titleError(String title) {
-        return isBlank(title) ? R.string.report_error_title_required : 0;
+        if (isBlank(title)) {
+            return R.string.report_error_title_required;
+        }
+        if (title.trim().length() > TITLE_MAX) {
+            return R.string.report_error_title_too_long;
+        }
+        return 0;
     }
 
     @StringRes
