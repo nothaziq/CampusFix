@@ -75,10 +75,6 @@
             android:name=".ui.student.TicketDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".push.CampusFixMessagingService"
             android:exported="false">
