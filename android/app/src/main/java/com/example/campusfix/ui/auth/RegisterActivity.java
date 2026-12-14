@@ -8,17 +8,14 @@ import android.widget.Toast;
 
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.RegisterRequest;
 import com.example.campusfix.data.model.RegisteredUser;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiError;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -53,7 +50,7 @@ public class RegisterActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_register);
 
-        KeyboardInsets.apply(findViewById(R.id.main));
+        ImeInsets.apply(findViewById(R.id.main));
 
         layoutFullName = findViewById(R.id.layoutFullName);
         layoutEmail = findViewById(R.id.layoutEmail);

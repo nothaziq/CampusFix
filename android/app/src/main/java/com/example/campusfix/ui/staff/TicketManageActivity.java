@@ -13,7 +13,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 
 import com.example.campusfix.R;
@@ -21,11 +20,10 @@ import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.TicketRepository;
-import com.example.campusfix.ui.common.KeyboardInsets;
-import com.example.campusfix.ui.common.PriorityPill;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.TicketLabels;
-import com.example.campusfix.ui.student.StatusPill;
 import com.example.campusfix.util.ImageCompressor;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -75,16 +73,6 @@ public class TicketManageActivity extends AppCompatActivity {
                 }
             });
 
-    /** Where the camera is writing right now. */
-    private Uri pendingCameraUri;
-
-    private final ActivityResultLauncher<Uri> takePhoto =
-            registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
-                if (saved && pendingCameraUri != null) {
-                    compressPhoto(pendingCameraUri);
-                }
-            });
-
     /**
      * Opens the manage screen for one ticket.
      *
@@ -109,7 +97,7 @@ public class TicketManageActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_ticket_manage);
         View content = findViewById(android.R.id.content);
-        KeyboardInsets.apply(content);
+        ImeInsets.apply(content);
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         // No image library yet, so the student's photo box stays hidden.
@@ -120,8 +108,6 @@ public class TicketManageActivity extends AppCompatActivity {
         photoButton.setOnClickListener(view -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
-
-        findViewById(R.id.btnTakePhoto).setOnClickListener(view -> onCameraClicked());
 
         startButton = findViewById(R.id.btnStartWork);
         startButton.setOnClickListener(view -> onStartClicked());
@@ -161,12 +147,13 @@ public class TicketManageActivity extends AppCompatActivity {
     void showTicket(TicketDetail ticket) {
         status = ticket.getStatus();
         setText(R.id.tvTicketId, ticket.getDisplayId());
-        PriorityPill.bind(findViewById(R.id.chipPriority), ticket.getPriority());
+        Chip priority = findViewById(R.id.chipPriority);
+        priority.setText(TicketLabels.readable(ticket.getPriority()));
         setText(R.id.tvCategoryReported, TicketLabels.readable(ticket.getCategory()));
         setText(R.id.tvTicketTitle, ticket.getTitle());
         setText(R.id.tvTicketDescription, ticket.getDescription());
         setText(R.id.tvTicketLocation, TicketLabels.location(ticket.getLocation()));
-        StatusPill.bind(findViewById(R.id.tvCurrentStatus), status);
+        setText(R.id.tvCurrentStatus, TicketLabels.readable(status));
         updateActions();
     }
 
@@ -217,22 +204,6 @@ public class TicketManageActivity extends AppCompatActivity {
     /** The compressed photo to send with the resolution, or null when none was chosen. */
     File resolutionPhoto() {
         return compressedPhoto;
-    }
-
-    /** Opens the camera and saves the photo to a temporary file in the app's cache. */
-    private void onCameraClicked() {
-        try {
-            File folder = new File(getCacheDir(), "images");
-            if (!folder.exists() && !folder.mkdirs()) {
-                throw new IOException("Cannot create " + folder);
-            }
-            File file = File.createTempFile("resolution_", ".jpg", folder);
-            pendingCameraUri = FileProvider.getUriForFile(
-                    this, getPackageName() + ".fileprovider", file);
-            takePhoto.launch(pendingCameraUri);
-        } catch (IOException e) {
-            onPhotoFailed(photoRequest);
-        }
     }
 
     /** Shrinks the chosen photo on a background thread, then shows the small copy. */
