@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.ui.common.TicketLabels;
-import com.google.android.material.chip.Chip;
+import com.example.campusfix.ui.student.StatusPill;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +50,7 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         TicketSummary ticket = tickets.get(position);
         holder.id.setText(ticket.getDisplayId());
-        holder.status.setText(TicketLabels.readable(ticket.getStatus()));
+        StatusPill.bind(holder.status, ticket.getStatus());
         holder.title.setText(ticket.getTitle());
         holder.location.setText(TicketLabels.location(ticket.getLocation()));
         holder.priority.setText(holder.itemView.getContext().getString(
@@ -70,7 +70,7 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
     /** Holds the views of one card. */
     static class Holder extends RecyclerView.ViewHolder {
         final TextView id;
-        final Chip status;
+        final TextView status;
         final TextView title;
         final TextView location;
         final TextView priority;
