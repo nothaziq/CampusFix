@@ -228,13 +228,18 @@ public class TicketDetailActivity extends AppCompatActivity {
     private void showTimeline(TicketDetail ticket) {
         layoutTimeline.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
+        int last = ticket.getTimeline().size() - 1;
+        int index = 0;
         for (TicketDetail.TimelineEntry entry : ticket.getTimeline()) {
             View row = inflater.inflate(R.layout.item_timeline_entry, layoutTimeline, false);
             ((TextView) row.findViewById(R.id.textTimelineStatus))
                     .setText(StatusPill.label(entry.getStatus()));
             ((TextView) row.findViewById(R.id.textTimelineDate))
                     .setText(formatDate(entry.getChangedAt()));
+            row.findViewById(R.id.viewTimelineLine)
+                    .setVisibility(index == last ? View.INVISIBLE : View.VISIBLE);
             layoutTimeline.addView(row);
+            index++;
         }
     }
 
