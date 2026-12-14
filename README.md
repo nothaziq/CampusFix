@@ -184,3 +184,23 @@ Use `https://localhost:8443/` for the HTTPS profile. This file lives outside the
 it is never committed. Rebuild the app after changing it.
 
 More sections (setup, run, build badge) are added as the project grows.
+## Install the Android app (APK)
+
+The release APK is attached to the GitHub Release as `campusfix-v1.0.0.apk`. It needs Android 8.0 (API 26) or newer.
+
+1. Start the backend (see the backend run instructions above) and check that `http://<laptop-ip>:8080/api/health` answers with `UP` from the phone's browser.
+2. Put the phone on the same Wi-Fi network as the laptop that runs the backend.
+3. Copy `campusfix-v1.0.0.apk` to the phone and open it. If Android asks, allow installing apps from that source.
+4. Tap **Install**, then **Open**, and sign in.
+
+Sign-in accounts:
+
+- Admin: `admin@example.edu` with the password set in `ADMIN_PASSWORD` when the backend was started.
+- Staff: created by the admin on the **Users** screen.
+- Student: registered on the app's **Register** screen with an `@example.edu` email.
+
+The APK has the backend address built in. The Android emulator reaches the laptop at `10.0.2.2`. For a real phone, build with the laptop's address:
+
+    .\gradlew.bat assembleRelease "-Pcampusfix.baseUrl=http://<laptop-ip>:8080/"
+
+Never commit the signing key or its password.
