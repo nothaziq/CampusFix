@@ -8,4 +8,6 @@
     <attr name="colorOnWarning" format="color" />
     <attr name="colorWarningContainer" format="color" />
     <attr name="colorOnWarningContainer" format="color" />
+    <attr name="colorSplashAccent" format="color" />
+    <attr name="colorSplashTrack" format="color" />
 </resources>
