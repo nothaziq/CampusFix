@@ -36,3 +36,4 @@ Third phone retest, 13 Dec 2026, Haziq (Samsung SM-S928B, H2 profile, mock AI, s
 | D-19 | 2026-12-14 | Haziq | On the report screen the Room field is hidden behind the keyboard and the screen does not scroll to it (same on login, register and the staff resolve screen). | Medium | Fixed | b4f4a3e |
 | D-20 | 2026-12-14 | Haziq | On the review ticket screen the reject reason field and on the ticket detail screen the comment box can hide behind the keyboard; the old keyboard helper did not scroll to them. | Medium | Fixed | f45164a |
 | D-21 | 2026-12-15 | Haziq | The staff ticket screen crashed on every ticket (ClassCastException): the priority view became a TextView in the UI refresh but the code still cast it to a Chip. | High | Fixed | <hash> |
+| D-22 | 2026-12-15 | Haziq | On the staff ticket screen the status showed as plain black text, unreadable in dark mode, and the priority pill was hidden for tickets sent to manual review. | Low | Fixed | 0c20465 |
