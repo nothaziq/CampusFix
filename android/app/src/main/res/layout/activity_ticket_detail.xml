@@ -75,6 +75,12 @@
                     android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
+                <com.example.campusfix.ui.student.StatusLine
+                        android:id="@+id/statusLine"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md" />
+
                 <TextView
                     android:id="@+id/textAssignee"
                     android:layout_width="match_parent"

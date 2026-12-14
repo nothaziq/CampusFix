@@ -57,6 +57,7 @@ public class TicketDetailActivity extends AppCompatActivity {
     private TextView textErrorMessage;
     private TextView textTicketId;
     private TextView textStatus;
+    private StatusLine statusLine;
     private static final int TITLE_PREVIEW_LINES = 3;
 
     private TextView textTitle;
@@ -102,6 +103,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         textErrorMessage = findViewById(R.id.textErrorMessage);
         textTicketId = findViewById(R.id.textTicketId);
         textStatus = findViewById(R.id.textStatus);
+        statusLine = findViewById(R.id.statusLine);
         textTitle = findViewById(R.id.textTitle);
         // A long title shows three lines; tapping it shows the whole title (D-17).
         textTitle.setOnClickListener(v -> textTitle.setMaxLines(
@@ -181,6 +183,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         textTitle.setText(ticket.getTitle());
         textDescription.setText(ticket.getDescription());
         StatusPill.bind(textStatus, ticket.getStatus());
+        statusLine.setStatus(ticket.getStatus());
 
         if (ticket.getLocation() != null) {
             textLocation.setText(getString(R.string.ticket_location_format,

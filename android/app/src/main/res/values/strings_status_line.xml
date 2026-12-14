@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_line_reported">Reported</string>
+    <string name="status_line_review">Review</string>
+    <string name="status_line_assigned">Assigned</string>
+    <string name="status_line_working">Working</string>
+    <string name="status_line_done">Done</string>
+    <string name="status_line_description">Progress: step %1$d of 5, %2$s</string>
+</resources>
