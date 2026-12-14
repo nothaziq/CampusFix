@@ -124,7 +124,7 @@ public class StatusLine extends View {
         float step = (getWidth() - 2 * pad) / (STOP_COUNT - 1);
         float cy = 14 * density;
 
-        int navy = color(com.google.android.material.R.attr.colorPrimary);
+        int navy = color(androidx.appcompat.R.attr.colorPrimary);
         int empty = color(com.google.android.material.R.attr.colorOutlineVariant);
         int accent = color(com.google.android.material.R.attr.colorTertiary);
         int surface = color(com.google.android.material.R.attr.colorSurface);
