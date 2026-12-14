@@ -29,7 +29,7 @@ public class TicketDetailViewModel extends AndroidViewModel {
         super(application);
         repository = new TicketRepository(
                 ApiClient.tickets(application),
-                application.getString(R.string.ticket_load_error_generic),
+                application.getString(R.string.ticket_detail_error_generic),
                 application.getString(R.string.ticket_load_error_network));
     }
 
