@@ -39,12 +39,12 @@
                     android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
-            <com.google.android.material.chip.Chip
+            <TextView
                     android:id="@+id/chipPriority"
+                    style="@style/Widget.CampusFix.StatusBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:text="@string/manage_priority_placeholder" />
+                    android:visibility="gone" />
         </LinearLayout>
 
         <!-- Ticket details card -->

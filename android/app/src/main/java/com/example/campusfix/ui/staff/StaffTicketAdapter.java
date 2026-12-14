@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.example.campusfix.ui.student.StatusPill;
 
@@ -53,8 +54,7 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
         StatusPill.bind(holder.status, ticket.getStatus());
         holder.title.setText(ticket.getTitle());
         holder.location.setText(TicketLabels.location(ticket.getLocation()));
-        holder.priority.setText(holder.itemView.getContext().getString(
-                R.string.staff_priority_format, TicketLabels.readable(ticket.getPriority())));
+        PriorityPill.bind(holder.priority, ticket.getPriority());
         holder.itemView.setOnClickListener(view -> {
             if (listener != null) {
                 listener.onTicketClick(ticket);
