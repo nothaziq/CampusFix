@@ -21,9 +21,9 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.ImeInsets;
+import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.example.campusfix.util.ImageCompressor;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -147,8 +147,7 @@ public class TicketManageActivity extends AppCompatActivity {
     void showTicket(TicketDetail ticket) {
         status = ticket.getStatus();
         setText(R.id.tvTicketId, ticket.getDisplayId());
-        Chip priority = findViewById(R.id.chipPriority);
-        priority.setText(TicketLabels.readable(ticket.getPriority()));
+        PriorityPill.bind(findViewById(R.id.chipPriority), ticket.getPriority());
         setText(R.id.tvCategoryReported, TicketLabels.readable(ticket.getCategory()));
         setText(R.id.tvTicketTitle, ticket.getTitle());
         setText(R.id.tvTicketDescription, ticket.getDescription());
