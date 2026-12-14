@@ -66,6 +66,10 @@ public class AdminHomeActivity extends AppCompatActivity {
                 // Stay on Overview: the analytics screen opens on top of this one.
                 return false;
             }
+            if (item.getItemId() == R.id.nav_users) {
+                startActivity(new Intent(this, AdminUsersActivity.class));
+                return false;
+            }
             return item.getItemId() == R.id.nav_overview;
         });
 
