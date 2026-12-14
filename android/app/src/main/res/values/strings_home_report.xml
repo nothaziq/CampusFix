@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="student_home_report_hint">Takes about a minute</string>
+    <string name="student_home_report_plus" translatable="false">+</string>
+</resources>

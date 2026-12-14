@@ -6,10 +6,9 @@
         <item name="cornerSize">@dimen/radius_card</item>
     </style>
 
-    <style name="Widget.CampusFix.Card" parent="Widget.Material3.CardView.Outlined">
+    <style name="Widget.CampusFix.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
-        <item name="strokeWidth">@dimen/hairline</item>
+        <item name="strokeWidth">0dp</item>
         <item name="cardElevation">0dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.CampusFix.Card</item>
         <item name="contentPadding">@dimen/card_padding</item>
@@ -17,8 +16,9 @@
 
     <!-- Status pill text -->
     <style name="TextAppearance.CampusFix.LabelMd" parent="">
-        <item name="android:textSize">12sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="android:textFontWeight">600</item>
     </style>
 
     <!-- Status pill base. Use one of the variants below. -->

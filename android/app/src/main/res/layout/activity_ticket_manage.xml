@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
             xmlns:tools="http://schemas.android.com/tools"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?android:attr/colorBackground"
             android:fillViewport="true"
-            tools:context=".TicketManageActivity">
+            tools:context=".ui.staff.TicketManageActivity">
 
     <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="@dimen/page_margin">
 
-        <!-- Header: back arrow, ticket id, priority -->
+        <!-- Brand panel: back arrow, ticket id, priority -->
         <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_brand_panel"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:padding="@dimen/space_sm">
 
             <ImageButton
                     android:id="@+id/btnBack"
@@ -26,88 +29,99 @@
                     android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/manage_back"
-                    android:src="@drawable/ic_staff_back" />
+                    android:src="@drawable/ic_staff_back"
+                    app:tint="@color/cf_on_plate" />
 
             <TextView
                     android:id="@+id/tvTicketId"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="@dimen/space_sm"
                     android:layout_weight="1"
-                    android:fontFamily="monospace"
+                    android:fontFamily="@font/roboto_mono"
                     android:text="@string/manage_ticket_id_placeholder"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="@color/cf_on_plate"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
 
-            <com.google.android.material.chip.Chip
+            <TextView
                     android:id="@+id/chipPriority"
+                    style="@style/Widget.CampusFix.StatusBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:clickable="false"
-                    android:text="@string/manage_priority_placeholder" />
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:visibility="gone" />
         </LinearLayout>
 
         <!-- Ticket details card -->
         <com.google.android.material.card.MaterialCardView
-                style="?attr/materialCardViewOutlinedStyle"
+                style="@style/Widget.CampusFix.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="@dimen/space_lg">
 
             <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                 <TextView
                         android:id="@+id/tvCategoryReported"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/manage_category_placeholder"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textAppearance="@style/TextAppearance.CampusFix.LabelLg"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                         android:id="@+id/tvTicketTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="@dimen/space_xs"
                         android:text="@string/manage_title_placeholder"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="22sp" />
 
                 <TextView
                         android:id="@+id/tvTicketDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/space_sm"
                         android:text="@string/manage_description_placeholder"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
                         android:textColor="?attr/colorOnSurface" />
 
+                <!-- The room plate: where the problem is, in the colour of a door sign. -->
                 <TextView
                         android:id="@+id/tvTicketLocation"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:background="@drawable/bg_room_plate"
+                        android:fontFamily="@font/barlow_semi_condensed"
+                        android:paddingStart="@dimen/space_sm"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingEnd="@dimen/space_sm"
+                        android:paddingBottom="@dimen/space_xs"
                         android:text="@string/manage_location_placeholder"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:textColor="?attr/colorPrimary" />
+                        android:textColor="@color/cf_on_plate"
+                        android:textFontWeight="600"
+                        android:textSize="14sp" />
 
                 <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="@dimen/space_lg"
                         android:text="@string/manage_student_photo_label"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textAppearance="@style/TextAppearance.CampusFix.LabelLg"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <ImageView
                         android:id="@+id/ivStudentPhoto"
                         android:layout_width="match_parent"
                         android:layout_height="180dp"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="@dimen/space_sm"
                         android:background="?attr/colorSurfaceVariant"
                         android:contentDescription="@string/manage_photo_description"
                         android:scaleType="centerCrop" />
@@ -116,66 +130,65 @@
 
         <!-- Update section card -->
         <com.google.android.material.card.MaterialCardView
-                style="?attr/materialCardViewOutlinedStyle"
+                style="@style/Widget.CampusFix.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="@dimen/space_lg">
 
             <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:orientation="vertical">
 
                 <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/manage_update_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
                         android:textColor="?attr/colorOnSurface" />
 
                 <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="@dimen/space_lg"
                         android:text="@string/manage_current_status_label"
-                        android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textAppearance="@style/TextAppearance.CampusFix.LabelLg"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
                         android:id="@+id/tvCurrentStatus"
-                        android:layout_width="match_parent"
+                        style="@style/Widget.CampusFix.StatusBadge"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/manage_status_placeholder"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:text="@string/manage_status_placeholder" />
 
-                <!-- Visible only for ASSIGNED / REOPENED (wired up in Java later) -->
+                <!-- Visible only for ASSIGNED / REOPENED -->
                 <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnStartWork"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:minHeight="48dp"
-                        android:text="@string/manage_start_work" />
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:minHeight="56dp"
+                        android:text="@string/manage_start_work"
+                        android:textSize="16sp"
+                        app:cornerRadius="@dimen/radius_card" />
 
-                <!-- Resolution section: visible only while IN_PROGRESS (wired up later) -->
+                <!-- Resolution section: visible only while IN_PROGRESS -->
                 <LinearLayout
                         android:id="@+id/resolveSection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="@dimen/space_lg"
                         android:orientation="vertical">
 
                     <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/noteLayout"
-                            style="?attr/textInputOutlinedStyle"
+                            style="@style/Widget.CampusFix.InputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/manage_note_hint"
-                            app:helperText="@string/manage_note_helper"
-                            xmlns:app="http://schemas.android.com/apk/res-auto">
+                            app:helperText="@string/manage_note_helper">
 
                         <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etResolutionNote"
@@ -189,36 +202,57 @@
                     <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
+                            android:layout_marginTop="@dimen/space_lg"
                             android:text="@string/manage_photo_label"
-                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textAppearance="@style/TextAppearance.CampusFix.LabelLg"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <ImageView
                             android:id="@+id/ivResolutionPhoto"
                             android:layout_width="match_parent"
                             android:layout_height="140dp"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="@dimen/space_sm"
                             android:background="?attr/colorSurfaceVariant"
                             android:contentDescription="@string/manage_photo_description"
                             android:scaleType="centerCrop" />
 
-                    <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnUploadPhoto"
-                            style="?attr/materialButtonOutlinedStyle"
+                    <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:minHeight="48dp"
-                            android:text="@string/manage_upload_photo" />
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnTakePhoto"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/report_button_camera"
+                                app:cornerRadius="@dimen/radius_card" />
+
+                        <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnUploadPhoto"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:minHeight="@dimen/min_touch_target"
+                                android:text="@string/report_button_gallery"
+                                app:cornerRadius="@dimen/radius_card" />
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnResolve"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:minHeight="48dp"
-                            android:text="@string/manage_resolve" />
+                            android:layout_marginTop="@dimen/space_lg"
+                            android:minHeight="56dp"
+                            android:text="@string/manage_resolve"
+                            android:textSize="16sp"
+                            app:cornerRadius="@dimen/radius_card" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
