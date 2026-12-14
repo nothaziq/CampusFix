@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.push.PushPermission;
+import com.example.campusfix.ui.auth.SignOut;
 import com.example.campusfix.push.PushTokenSender;
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
@@ -45,6 +46,7 @@ public class StaffHomeActivity extends AppCompatActivity {
         }
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_staff_dashboard);
+        findViewById(R.id.btnLogout).setOnClickListener(view -> SignOut.now(this));
 
         View content = findViewById(android.R.id.content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
