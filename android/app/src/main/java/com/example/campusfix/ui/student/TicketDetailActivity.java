@@ -12,10 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.campusfix.R;
@@ -23,6 +20,7 @@ import com.example.campusfix.data.model.Comment;
 import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
+import com.example.campusfix.ui.common.KeyboardInsets;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -81,12 +79,7 @@ public class TicketDetailActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_ticket_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        KeyboardInsets.apply(findViewById(R.id.main));
 
         ticketId = getIntent().getLongExtra(EXTRA_TICKET_ID, -1);
         if (ticketId < 0) {
