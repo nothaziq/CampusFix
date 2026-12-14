@@ -66,7 +66,10 @@ public class TicketAdapter extends ListAdapter<TicketSummary, TicketAdapter.Tick
                         loc.getBuilding(), loc.getFloor(), loc.getRoom()));
             } else {
                 textLocation.setText("");
+                textLocation.setVisibility(View.GONE);
             }
+
+            textLocation.setVisibility(loc != null ? View.VISIBLE : View.GONE);
 
             StatusPill.bind(textStatus, ticket.getStatus());
             itemView.setOnClickListener(v -> {
