@@ -1,5 +1,6 @@
 package com.example.campusfix.ui.student;
 
+import android.widget.ImageView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.ui.common.CategoryIcon;
+import com.example.campusfix.ui.common.TicketLabels;
 
 import java.util.Objects;
 
@@ -46,6 +49,7 @@ public class TicketAdapter extends ListAdapter<TicketSummary, TicketAdapter.Tick
         private final TextView textStatus;
         private final TextView textTitle;
         private final TextView textLocation;
+        private final ImageView imageCategory;
 
         TicketViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -53,11 +57,15 @@ public class TicketAdapter extends ListAdapter<TicketSummary, TicketAdapter.Tick
             textStatus = itemView.findViewById(R.id.textStatus);
             textTitle = itemView.findViewById(R.id.textTitle);
             textLocation = itemView.findViewById(R.id.textLocation);
+            imageCategory = itemView.findViewById(R.id.imageCategory);
         }
 
         void bind(TicketSummary ticket, OnTicketClickListener listener) {
             textTicketId.setText(ticket.getDisplayId());
             textTitle.setText(ticket.getTitle());
+
+            imageCategory.setImageResource(CategoryIcon.of(ticket.getCategory()));
+            imageCategory.setContentDescription(TicketLabels.readable(ticket.getCategory()));
 
             TicketSummary.Location loc = ticket.getLocation();
             if (loc != null) {
@@ -93,7 +101,8 @@ public class TicketAdapter extends ListAdapter<TicketSummary, TicketAdapter.Tick
                                                   @NonNull TicketSummary newItem) {
                     return Objects.equals(oldItem.getDisplayId(), newItem.getDisplayId())
                             && Objects.equals(oldItem.getTitle(), newItem.getTitle())
-                            && Objects.equals(oldItem.getStatus(), newItem.getStatus());
+                            && Objects.equals(oldItem.getStatus(), newItem.getStatus())
+                            && Objects.equals(oldItem.getCategory(), newItem.getCategory());
                 }
             };
 }
