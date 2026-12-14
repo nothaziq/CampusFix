@@ -26,6 +26,9 @@
     <color name="cf_outline">#8792A5</color>
     <color name="cf_outline_variant">#D5DCE6</color>
 
+    <color name="cf_plate">#18335B</color>
+    <color name="cf_on_plate">#FFFFFF</color>
+
     <color name="cf_success">#348568</color>
     <color name="cf_on_success">#FFFFFF</color>
     <color name="cf_success_container">#E8F5F0</color>
