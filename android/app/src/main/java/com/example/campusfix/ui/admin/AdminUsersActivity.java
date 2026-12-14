@@ -21,7 +21,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.network.UsersApiService;
 import com.example.campusfix.data.repository.UsersRepository;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -50,7 +50,7 @@ public class AdminUsersActivity extends AppCompatActivity {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_admin_users);
         View content = findViewById(android.R.id.content);
-        KeyboardInsets.apply(content);
+        ImeInsets.apply(content);
 
         progress = findViewById(R.id.progressUsers);
         errorLayout = findViewById(R.id.layoutUsersError);

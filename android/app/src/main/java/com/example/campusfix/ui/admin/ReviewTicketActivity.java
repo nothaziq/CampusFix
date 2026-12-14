@@ -22,7 +22,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.AdminRepository;
 import com.example.campusfix.data.repository.TicketRepository;
-import com.example.campusfix.ui.common.KeyboardInsets;
+import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
@@ -82,7 +82,7 @@ public class ReviewTicketActivity extends AppCompatActivity {
         setContentView(R.layout.activity_review_ticket);
 
         View content = findViewById(android.R.id.content);
-        KeyboardInsets.apply(content);
+        ImeInsets.apply(content);
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
 
