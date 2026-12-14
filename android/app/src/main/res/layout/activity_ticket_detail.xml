@@ -166,6 +166,12 @@
                             android:layout_marginTop="@dimen/space_xs"
                             android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
                             android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <com.example.campusfix.ui.student.ConfidenceBar
+                                android:id="@+id/barAiConfidence"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_sm" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
