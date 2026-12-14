@@ -30,6 +30,14 @@
             android:layout_height="wrap_content"
             android:clickable="false"
             android:text="@string/staff_department_placeholder" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogout"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:minHeight="@dimen/min_touch_target"
+            android:text="@string/profile_logout" />
     </LinearLayout>
 
     <TextView
