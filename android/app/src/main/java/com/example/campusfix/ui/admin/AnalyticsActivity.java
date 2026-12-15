@@ -19,8 +19,10 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.AnalyticsRepository;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.Collection;
 import java.util.Map;
 
 /** Shows ticket counts by status and category and the average resolution time. */
@@ -108,16 +110,18 @@ public class AnalyticsActivity extends AppCompatActivity {
 
         LinearLayout statusRows = findViewById(R.id.analyticsStatusContainer);
         statusRows.removeAllViews();
+        long statusMax = largest(report.getCountsByStatus().values());
         for (Map.Entry<String, Long> entry : report.getCountsByStatus().entrySet()) {
-            addRow(statusRows, TicketLabels.readable(entry.getKey()),
-                    String.valueOf(entry.getValue()));
+            addBarRow(statusRows, TicketLabels.readable(entry.getKey()),
+                    entry.getValue(), statusMax);
         }
 
         LinearLayout categoryRows = findViewById(R.id.analyticsCategoryContainer);
         categoryRows.removeAllViews();
+        long categoryMax = largest(report.getCountsByCategory().values());
         for (Map.Entry<String, Long> entry : report.getCountsByCategory().entrySet()) {
-            addRow(categoryRows, TicketLabels.readable(entry.getKey()),
-                    String.valueOf(entry.getValue()));
+            addBarRow(categoryRows, TicketLabels.readable(entry.getKey()),
+                    entry.getValue(), categoryMax);
         }
 
         LinearLayout departmentRows = findViewById(R.id.analyticsDepartmentContainer);
@@ -139,6 +143,28 @@ public class AnalyticsActivity extends AppCompatActivity {
         TextView valueView = row.findViewById(R.id.tvDepartmentCounts);
         nameView.setText(name);
         valueView.setText(value);
+        container.addView(row);
+    }
+
+    /** @return the biggest value in the list, or 1 so a bar is never divided by zero */
+    private static long largest(Collection<Long> values) {
+        long max = 1;
+        for (long value : values) {
+            if (value > max) {
+                max = value;
+            }
+        }
+        return max;
+    }
+
+    /** Adds one "name ... count" row with a bar sized against the biggest count. */
+    private void addBarRow(LinearLayout container, String name, long value, long max) {
+        View row = LayoutInflater.from(this).inflate(R.layout.item_bar_row, container, false);
+        ((TextView) row.findViewById(R.id.tvBarName)).setText(name);
+        ((TextView) row.findViewById(R.id.tvBarValue)).setText(String.valueOf(value));
+        LinearProgressIndicator bar = row.findViewById(R.id.barValue);
+        bar.setMax((int) max);
+        bar.setProgressCompat((int) value, false);
         container.addView(row);
     }
 }
