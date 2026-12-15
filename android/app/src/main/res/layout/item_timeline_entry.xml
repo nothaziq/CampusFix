@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:orientation="horizontal">
 
-    <!-- Dot with a line running down to the next entry -->
+    <!-- Status icon with a line running down to the next entry -->
     <LinearLayout
-            android:layout_width="16dp"
+            android:layout_width="24dp"
             android:layout_height="match_parent"
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
-        <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
-                android:layout_marginTop="5dp"
-                android:background="@drawable/bg_timeline_dot"
-                android:importantForAccessibility="no" />
+        <ImageView
+                android:id="@+id/imageTimelineIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_timeline_icon"
+                android:importantForAccessibility="no"
+                android:padding="5dp"
+                app:tint="@color/cf_on_primary_container" />
 
         <View
                 android:id="@+id/viewTimelineLine"
