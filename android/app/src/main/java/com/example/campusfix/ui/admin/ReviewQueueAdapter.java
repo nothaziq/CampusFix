@@ -93,27 +93,4 @@ public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.
             category = itemView.findViewById(R.id.tvQueueCategory);
         }
     }
-
-    @Override
-    public int getItemCount() {
-        return tickets.size();
-    }
-
-    /** Holds the views of one card. */
-    static class Holder extends RecyclerView.ViewHolder {
-        final TextView id;
-        final TextView priority;
-        final TextView title;
-        final TextView location;
-        final TextView category;
-
-        Holder(@NonNull View itemView) {
-            super(itemView);
-            id = itemView.findViewById(R.id.tvQueueId);
-            priority = itemView.findViewById(R.id.tvQueuePriority);
-            title = itemView.findViewById(R.id.tvQueueTitle);
-            location = itemView.findViewById(R.id.tvQueueLocation);
-            category = itemView.findViewById(R.id.tvQueueCategory);
-        }
-    }
 }
