@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import com.example.campusfix.R;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.auth.LoginActivity;
+import com.example.campusfix.ui.common.Initials;
 
 /** Profile tab for students: shows who is signed in and lets them log out. */
 public class StudentProfileFragment extends Fragment {
@@ -25,6 +26,8 @@ public class StudentProfileFragment extends Fragment {
         SessionManager session = new SessionManager(requireContext());
 
         ((TextView) view.findViewById(R.id.textProfileName)).setText(session.getFullName());
+        ((TextView) view.findViewById(R.id.textProfileInitials))
+                .setText(Initials.of(session.getFullName()));
 
         view.findViewById(R.id.buttonLogout).setOnClickListener(v -> {
             session.clear();
