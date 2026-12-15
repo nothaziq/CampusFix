@@ -89,6 +89,14 @@
             android:padding="@dimen/page_margin"
             android:visibility="gone">
 
+            <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_marginBottom="@dimen/space_md"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_empty_tickets"
+                    app:tint="@color/cf_outline" />
+
             <TextView
                 android:id="@+id/textEmptyTitle"
                 android:layout_width="wrap_content"

@@ -217,7 +217,10 @@
             android:text="@string/staff_empty_queue"
             android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:drawablePadding="@dimen/space_md"
+            android:drawableTint="@color/cf_outline"
+            android:drawableTop="@drawable/ic_empty_staff"/>
 
     <!-- Spinner shown while tickets load -->
     <com.google.android.material.progressindicator.CircularProgressIndicator
