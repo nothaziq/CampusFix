@@ -1,5 +1,6 @@
 package com.example.campusfix.ui.student;
 
+import android.content.res.ColorStateList;
 import android.widget.TextView;
 
 import androidx.annotation.AttrRes;
@@ -11,6 +12,8 @@ import com.google.android.material.color.MaterialColors;
 
 /** Shows a ticket status as a coloured pill; shared by the list and the detail screen. */
 public final class StatusPill {
+
+    private static final int ICON_GAP_DP = 4;
 
     private StatusPill() {
     }
@@ -31,10 +34,11 @@ public final class StatusPill {
         }
     }
 
-    /** Sets the text, background and text colour of the pill for this status. */
+    /** Sets the text, background, colour and, for finished tickets, a check icon. */
     public static void bind(TextView pill, String status) {
         @DrawableRes int background;
         @AttrRes int textColor;
+        boolean done = false;
 
         switch (status == null ? "" : status) {
             case "UNDER_REVIEW":
@@ -47,6 +51,7 @@ public final class StatusPill {
             case "CLOSED":
                 background = R.drawable.bg_status_success;
                 textColor = R.attr.colorOnSuccessContainer;
+                done = true;
                 break;
             case "REOPENED":
                 background = R.drawable.bg_status_warning;
@@ -63,8 +68,14 @@ public final class StatusPill {
                 break;
         }
 
+        int color = MaterialColors.getColor(pill, textColor);
         pill.setText(label(status));
         pill.setBackgroundResource(background);
-        pill.setTextColor(MaterialColors.getColor(pill, textColor));
+        pill.setTextColor(color);
+        pill.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                done ? R.drawable.ic_status_done : 0, 0, 0, 0);
+        pill.setCompoundDrawableTintList(ColorStateList.valueOf(color));
+        pill.setCompoundDrawablePadding(
+                Math.round(ICON_GAP_DP * pill.getResources().getDisplayMetrics().density));
     }
 }
