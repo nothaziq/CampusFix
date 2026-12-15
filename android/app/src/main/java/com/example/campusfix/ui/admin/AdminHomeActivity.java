@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -25,6 +26,7 @@ import com.example.campusfix.data.network.ApiClient;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.data.session.SessionManager;
+import com.example.campusfix.ui.common.CategoryIcon;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
@@ -172,6 +174,9 @@ public class AdminHomeActivity extends AppCompatActivity {
             View item = inflater.inflate(R.layout.item_admin_department, container, false);
             TextView name = item.findViewById(R.id.tvDepartmentName);
             TextView counts = item.findViewById(R.id.tvDepartmentCounts);
+            ImageView icon = item.findViewById(R.id.imageDepartment);
+            icon.setImageResource(CategoryIcon.of(row.category));
+            icon.setVisibility(View.VISIBLE);
             name.setText(TicketLabels.readable(row.category));
             counts.setText(getString(R.string.admin_department_counts, row.open, row.resolved));
             container.addView(item);
