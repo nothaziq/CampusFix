@@ -1,6 +1,7 @@
 package com.example.campusfix.data.model;
 
 import java.util.List;
+import import java.util.Collections;
 
 /** The body of GET /api/tickets/{id}, as described in docs/api-contract.md. */
 public class TicketDetail {
@@ -21,6 +22,7 @@ public class TicketDetail {
     private Person reporter;
     private Person assignee;
     private AiAnalysis aiAnalysis;
+    private List<Attachment> attachments;
     private List<TimelineEntry> timeline;
     private List<Comment> comments;
 
@@ -82,5 +84,30 @@ public class TicketDetail {
         public String getPredictedPriority() { return predictedPriority; }
         public double getConfidence() { return confidence; }
         public String getSummary() { return summary; }
+    }
+
+    public List<Attachment> getAttachments() {
+        return attachments == null ? Collections.emptyList() : attachments;
+    }
+
+    /** @return the first attachment of this kind ("REPORT" or "RESOLUTION"), or null */
+    public Attachment getAttachment(String kind) {
+        for (Attachment attachment : getAttachments()) {
+            if (kind.equals(attachment.getKind())) {
+                return attachment;
+            }
+        }
+        return null;
+    }
+
+    /** One photo attached to the ticket; the image is fetched with its id. */
+    public static class Attachment {
+        private long id;
+        private String fileType;
+        private String kind;
+
+        public long getId() { return id; }
+        public String getFileType() { return fileType; }
+        public String getKind() { return kind; }
     }
 }
