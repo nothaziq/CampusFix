@@ -26,14 +26,15 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-            <ImageView
+            <TextView
+                    android:id="@+id/textProfileInitials"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_room_plate"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
                     android:importantForAccessibility="no"
-                    android:padding="14dp"
-                    android:src="@drawable/ic_nav_profile"
-                    app:tint="@color/cf_on_plate" />
+                    android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
+                    android:textColor="@color/cf_on_primary_container" />
 
             <LinearLayout
                     android:layout_width="0dp"
