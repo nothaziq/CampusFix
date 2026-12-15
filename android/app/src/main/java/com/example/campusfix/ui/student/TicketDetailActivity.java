@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -22,6 +23,7 @@ import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.Initials;
+import com.example.campusfix.ui.common.TimelineIcon;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -233,6 +235,8 @@ public class TicketDetailActivity extends AppCompatActivity {
         int index = 0;
         for (TicketDetail.TimelineEntry entry : ticket.getTimeline()) {
             View row = inflater.inflate(R.layout.item_timeline_entry, layoutTimeline, false);
+            ((ImageView) row.findViewById(R.id.imageTimelineIcon))
+                    .setImageResource(TimelineIcon.of(entry.getStatus()));
             ((TextView) row.findViewById(R.id.textTimelineStatus))
                     .setText(StatusPill.label(entry.getStatus()));
             ((TextView) row.findViewById(R.id.textTimelineDate))
