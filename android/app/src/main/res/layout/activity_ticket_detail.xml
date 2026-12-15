@@ -133,7 +133,11 @@
                             android:layout_height="wrap_content"
                             android:text="@string/ai_suggestion_title"
                             android:textAppearance="@style/TextAppearance.CampusFix.TitleMd"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:drawableStart="@drawable/ic_ai_sparkle"
+                            android:drawablePadding="@dimen/space_sm"
+                            android:drawableTint="?attr/colorPrimary"
+                            android:gravity="center_vertical"/>
 
                         <TextView
                             android:id="@+id/textAiCategory"
