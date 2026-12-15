@@ -21,6 +21,7 @@ import com.example.campusfix.data.model.TicketDetail;
 import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.common.ImeInsets;
+import com.example.campusfix.ui.common.Initials;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -250,6 +251,7 @@ public class TicketDetailActivity extends AppCompatActivity {
             View row = inflater.inflate(R.layout.item_comment, layoutComments, false);
             String author = comment.getAuthor() == null ? "" : comment.getAuthor().getFullName();
             ((TextView) row.findViewById(R.id.textCommentAuthor)).setText(author);
+            ((TextView) row.findViewById(R.id.textCommentAvatar)).setText(Initials.of(author));
             ((TextView) row.findViewById(R.id.textCommentText)).setText(comment.getText());
             ((TextView) row.findViewById(R.id.textCommentDate))
                     .setText(formatDate(comment.getPostedAt()));
