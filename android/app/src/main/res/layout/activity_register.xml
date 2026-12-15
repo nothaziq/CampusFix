@@ -44,6 +44,15 @@
                     android:text="@string/register_subtitle"
                     android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
                     android:textColor="@color/cf_on_plate" />
+
+            <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:alpha="0.35"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/splash_skyline" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
