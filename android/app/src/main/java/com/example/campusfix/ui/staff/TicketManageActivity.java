@@ -23,6 +23,7 @@ import com.example.campusfix.data.repository.TicketRepository;
 import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
+import com.example.campusfix.ui.common.TicketPhoto;
 import com.example.campusfix.ui.student.StatusPill;
 import com.example.campusfix.util.ImageCompressor;
 import com.google.android.material.snackbar.Snackbar;
@@ -101,8 +102,6 @@ public class TicketManageActivity extends AppCompatActivity {
         ImeInsets.apply(content);
 
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
-        // No image library yet, so the student's photo box stays hidden.
-        findViewById(R.id.ivStudentPhoto).setVisibility(View.GONE);
         photoPreview = findViewById(R.id.ivResolutionPhoto);
         photoPreview.setVisibility(View.GONE);
         photoButton = findViewById(R.id.btnUploadPhoto);
@@ -158,6 +157,16 @@ public class TicketManageActivity extends AppCompatActivity {
         setText(R.id.tvTicketDescription, ticket.getDescription());
         setText(R.id.tvTicketLocation, TicketLabels.location(ticket.getLocation()));
         StatusPill.bind(findViewById(R.id.tvCurrentStatus), status);
+
+        TicketDetail.Attachment reportPhoto = ticket.getAttachment("REPORT");
+        boolean hasPhoto = reportPhoto != null;
+        ImageView studentPhoto = findViewById(R.id.ivStudentPhoto);
+        studentPhoto.setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tvStudentPhotoLabel).setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
+        if (hasPhoto) {
+            TicketPhoto.load(studentPhoto, reportPhoto.getId());
+        }
+
         updateActions();
     }
 
