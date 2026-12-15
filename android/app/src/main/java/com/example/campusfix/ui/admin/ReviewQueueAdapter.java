@@ -3,6 +3,7 @@ package com.example.campusfix.ui.admin;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.ui.common.CategoryIcon;
+import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
 
 import java.util.ArrayList;
@@ -50,12 +53,15 @@ public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.
         TicketSummary ticket = tickets.get(position);
         android.content.Context context = holder.itemView.getContext();
         holder.id.setText(ticket.getDisplayId());
-        holder.priority.setText(context.getString(
-                R.string.admin_queue_priority, TicketLabels.readable(ticket.getPriority())));
+        PriorityPill.bind(holder.priority, ticket.getPriority());
         holder.title.setText(ticket.getTitle());
-        holder.location.setText(TicketLabels.location(ticket.getLocation()));
+        String where = TicketLabels.location(ticket.getLocation());
+        holder.location.setText(where);
+        holder.location.setVisibility(where.isEmpty() ? View.GONE : View.VISIBLE);
         holder.category.setText(context.getString(
                 R.string.admin_queue_category, TicketLabels.readable(ticket.getCategory())));
+        holder.icon.setImageResource(CategoryIcon.of(ticket.getCategory()));
+        holder.icon.setContentDescription(TicketLabels.readable(ticket.getCategory()));
         holder.itemView.setOnClickListener(view -> {
             if (listener != null) {
                 listener.onTicketClick(ticket);
@@ -70,6 +76,7 @@ public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.
 
     /** Holds the views of one card. */
     static class Holder extends RecyclerView.ViewHolder {
+        final ImageView icon;
         final TextView id;
         final TextView priority;
         final TextView title;
@@ -78,6 +85,7 @@ public class ReviewQueueAdapter extends RecyclerView.Adapter<ReviewQueueAdapter.
 
         Holder(@NonNull View itemView) {
             super(itemView);
+            icon = itemView.findViewById(R.id.imageCategory);
             id = itemView.findViewById(R.id.tvQueueId);
             priority = itemView.findViewById(R.id.tvQueuePriority);
             title = itemView.findViewById(R.id.tvQueueTitle);

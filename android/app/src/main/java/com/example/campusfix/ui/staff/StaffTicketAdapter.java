@@ -3,6 +3,7 @@ package com.example.campusfix.ui.staff;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
+import com.example.campusfix.ui.common.CategoryIcon;
 import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
 import com.example.campusfix.ui.student.StatusPill;
@@ -53,6 +55,8 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
         holder.id.setText(ticket.getDisplayId());
         StatusPill.bind(holder.status, ticket.getStatus());
         holder.title.setText(ticket.getTitle());
+        holder.icon.setImageResource(CategoryIcon.of(ticket.getCategory()));
+        holder.icon.setContentDescription(TicketLabels.readable(ticket.getCategory()));
         holder.location.setText(TicketLabels.location(ticket.getLocation()));
         PriorityPill.bind(holder.priority, ticket.getPriority());
         holder.itemView.setOnClickListener(view -> {
@@ -69,6 +73,7 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
 
     /** Holds the views of one card. */
     static class Holder extends RecyclerView.ViewHolder {
+        final ImageView icon;
         final TextView id;
         final TextView status;
         final TextView title;
@@ -78,6 +83,7 @@ public class StaffTicketAdapter extends RecyclerView.Adapter<StaffTicketAdapter.
         Holder(@NonNull View itemView) {
             super(itemView);
             id = itemView.findViewById(R.id.tvTicketId);
+            icon = itemView.findViewById(R.id.imageCategory);
             status = itemView.findViewById(R.id.chipStatus);
             title = itemView.findViewById(R.id.tvTicketTitle);
             location = itemView.findViewById(R.id.tvTicketLocation);
