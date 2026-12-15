@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.campusfix.R;
 import com.example.campusfix.data.model.TicketSummary;
 import com.example.campusfix.ui.common.CategoryIcon;
-import com.example.campusfix.ui.common.PriorityPill
+import com.example.campusfix.ui.common.PriorityPill;
 import com.example.campusfix.ui.common.TicketLabels;
 
 import java.util.ArrayList;
