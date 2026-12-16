@@ -19,7 +19,7 @@ public class AttachmentData {
     private Long dataId;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "LONGBLOB")
     private byte[] content;
 
     /** Needed by JPA to load the data from the database; not for application code. */
