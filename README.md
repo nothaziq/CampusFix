@@ -65,7 +65,6 @@ The backend keeps its files under one data folder, set with `CAMPUSFIX_DATA_DIR`
 
 | Folder | Contents | Format |
 |---|---|---|
-| `data/attachments/` | Photos sent with a report | One JPEG or PNG file per photo, named with a random UUID (for example `3f2a...c9.jpg`). Only JPEG and PNG, at most 5 MB. |
 | `data/exports/` | Analytics CSV exports | CSV text file, one `analytics-<date>-<time>.csv` per export |
 
 Photos are never public. The database stores only the file name, type and kind

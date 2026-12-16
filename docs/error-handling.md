@@ -48,7 +48,7 @@ Library calls that throw checked exceptions are wrapped where they happen, so th
 kept and the caller sees one meaningful exception:
 
 - `IOException` from the photo storage becomes `UncheckedIOException`, after the error is
-  logged (`AttachmentStorage`, `TicketApi`). It has no handler of its own, so the caller gets
+  logged (`TicketApi`). It has no handler of its own, so the caller gets
   Spring's 500 response.
 - Network, parsing and number errors from the Gemini reply become `AIServiceException`
   (`HttpGeminiTransport`, `GeminiAIServiceGateway`), which the AI controller then treats as
