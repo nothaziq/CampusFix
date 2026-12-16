@@ -23,6 +23,7 @@ import com.example.campusfix.data.network.ApiResult;
 import com.example.campusfix.data.session.SessionManager;
 import com.example.campusfix.ui.common.ImeInsets;
 import com.example.campusfix.ui.common.Initials;
+import com.example.campusfix.ui.common.TicketPhoto;
 import com.example.campusfix.ui.common.TimelineIcon;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -174,10 +175,20 @@ public class TicketDetailActivity extends AppCompatActivity {
         }
     }
 
+    private void showPhoto(TicketDetail ticket, String kind, int cardId, int imageId) {
+        TicketDetail.Attachment photo = ticket.getAttachment(kind);
+        findViewById(cardId).setVisibility(photo == null ? View.GONE : View.VISIBLE);
+        if (photo != null) {
+            TicketPhoto.load(findViewById(imageId), photo.getId());
+        }
+    }
+
     private void showTicket(TicketDetail ticket) {
         textTicketId.setText(ticket.getDisplayId());
         textTitle.setText(ticket.getTitle());
         textDescription.setText(ticket.getDescription());
+        showPhoto(ticket, "REPORT", R.id.cardReportPhoto, R.id.imageReportPhoto);
+        showPhoto(ticket, "RESOLUTION", R.id.cardResolutionPhoto, R.id.imageResolutionPhoto);
         StatusPill.bind(textStatus, ticket.getStatus());
         statusLine.setStatus(ticket.getStatus());
 

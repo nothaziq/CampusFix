@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">CampusFix</string>
+    <string name="ticket_detail_photo_description">Photo of the problem</string>
+    <string name="ticket_detail_resolution_photo_description">Photo of the finished work</string>
 </resources>

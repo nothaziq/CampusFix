@@ -48,17 +48,18 @@ android {
 }
 
 dependencies {
+    annotationProcessor(libs.room.compiler)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.converter.gson)
+    implementation(libs.glide)
+    implementation(libs.firebase.messaging)
+    implementation(libs.logging.interceptor)
     implementation(libs.material)
     implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-    implementation(libs.logging.interceptor)
     implementation(libs.room.runtime)
-    annotationProcessor(libs.room.compiler)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
