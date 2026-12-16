@@ -25,14 +25,12 @@ public class AttachmentController {
 
     private final TicketRepository tickets;
     private final UserRepository users;
-    private final AttachmentStorage storage;
     private final UploadValidator validator;
 
     public AttachmentController(TicketRepository tickets, UserRepository users,
-                                AttachmentStorage storage, UploadValidator validator) {
+                                UploadValidator validator) {
         this.tickets = tickets;
         this.users = users;
-        this.storage = storage;
         this.validator = validator;
     }
 
@@ -48,7 +46,8 @@ public class AttachmentController {
     }
 
     /**
-     * Stores the student's photo and attaches it to the ticket they just reported.
+     * Keeps the student's photo in the database and attaches it to the ticket they just
+     * reported.
      *
      * @param reporterId the id of the signed-in student, taken from the token
      * @param ticketId the ticket to attach the photo to
@@ -68,15 +67,12 @@ public class AttachmentController {
             throw new AccessDeniedException(
                     "Only the student who reported this ticket can attach a photo");
         }
-        String fileName = storage.save(contentType, content);
-        ticket.addAttachment(new Attachment(fileName, contentType.toLowerCase(Locale.ROOT),
-                AttachmentKind.REPORT));
-        tickets.save(ticket);
-        LOG.info("Photo {} attached to ticket {}", fileName, ticketId);
+        attach(ticket, contentType, content, AttachmentKind.REPORT);
+        LOG.info("Report photo ({} bytes) attached to ticket {}", content.length, ticketId);
     }
 
     /**
-     * Stores the photo the assigned staff member took of the finished work and attaches it to
+     * Keeps the photo the assigned staff member took of the finished work and attaches it to
      * the ticket as a resolution photo.
      *
      * @param staffId the id of the signed-in staff member, taken from the token
@@ -98,11 +94,8 @@ public class AttachmentController {
             throw new AccessDeniedException(
                     "Only the assigned staff member can attach a resolution photo");
         }
-        String fileName = storage.save(contentType, content);
-        ticket.addAttachment(new Attachment(fileName, contentType.toLowerCase(Locale.ROOT),
-                AttachmentKind.RESOLUTION));
-        tickets.save(ticket);
-        LOG.info("Resolution photo {} attached to ticket {}", fileName, ticketId);
+        attach(ticket, contentType, content, AttachmentKind.RESOLUTION);
+        LOG.info("Resolution photo ({} bytes) attached to ticket {}", content.length, ticketId);
     }
 
     /**
@@ -129,6 +122,12 @@ public class AttachmentController {
                 .filter(each -> Objects.equals(each.getAttachmentId(), attachmentId))
                 .findFirst()
                 .orElseThrow(() -> new NotFoundException("Attachment not found"));
-        return new AttachmentFile(attachment.getFileType(), storage.read(attachment.getUrl()));
+        return new AttachmentFile(attachment.getFileType(), attachment.getContent());
+    }
+
+    private void attach(Ticket ticket, String contentType, byte[] content, AttachmentKind kind) {
+        ticket.addAttachment(
+                new Attachment(contentType.toLowerCase(Locale.ROOT), kind, content));
+        tickets.save(ticket);
     }
 }
