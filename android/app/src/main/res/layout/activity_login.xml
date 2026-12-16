@@ -15,46 +15,52 @@
             android:orientation="vertical"
             android:padding="@dimen/page_margin">
 
-        <LinearLayout
+        <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_brand_panel"
-                android:orientation="vertical"
-                android:padding="@dimen/space_xl">
+                android:clipToOutline="true">
 
-            <View
-                    android:layout_width="32dp"
-                    android:layout_height="4dp"
-                    android:background="?attr/colorTertiary"
-                    android:importantForAccessibility="no" />
-
-            <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="@string/login_title"
-                    android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
-                    android:textColor="@color/cf_on_plate"
-                    android:textSize="28sp" />
-
-            <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    android:alpha="0.8"
-                    android:text="@string/login_subtitle"
-                    android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
-                    android:textColor="@color/cf_on_plate" />
-
+            <!-- The skyline fills the whole panel and sits behind the text. -->
             <ImageView
                     android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:alpha="0.35"
+                    android:layout_height="match_parent"
+                    android:alpha="0.3"
                     android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
+                    android:scaleType="fitXY"
                     android:src="@drawable/splash_skyline" />
-        </LinearLayout>
+
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_xl">
+
+                <View
+                        android:layout_width="32dp"
+                        android:layout_height="4dp"
+                        android:background="?attr/colorTertiary"
+                        android:importantForAccessibility="no" />
+
+                <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="@string/login_title"
+                        android:textAppearance="@style/TextAppearance.CampusFix.HeadlineLg"
+                        android:textColor="@color/cf_on_plate"
+                        android:textSize="28sp" />
+
+                <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:alpha="0.8"
+                        android:text="@string/login_subtitle"
+                        android:textAppearance="@style/TextAppearance.CampusFix.BodyMd"
+                        android:textColor="@color/cf_on_plate" />
+            </LinearLayout>
+        </FrameLayout>
 
         <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.CampusFix.Card"
