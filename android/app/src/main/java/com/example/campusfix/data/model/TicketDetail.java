@@ -1,7 +1,7 @@
 package com.example.campusfix.data.model;
 
 import java.util.List;
-import import java.util.Collections;
+import java.util.Collections;
 
 /** The body of GET /api/tickets/{id}, as described in docs/api-contract.md. */
 public class TicketDetail {
