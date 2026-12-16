@@ -3,8 +3,8 @@ package com.campusfix.control;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -42,7 +42,6 @@ public class AttachmentControllerTest {
 
     private TicketRepository tickets;
     private UserRepository users;
-    private AttachmentStorage storage;
     private AttachmentController controller;
     private Ticket ticket;
 
@@ -50,8 +49,7 @@ public class AttachmentControllerTest {
     public void setUp() {
         tickets = mock(TicketRepository.class);
         users = mock(UserRepository.class);
-        storage = mock(AttachmentStorage.class);
-        controller = new AttachmentController(tickets, users, storage, new UploadValidator());
+        controller = new AttachmentController(tickets, users, new UploadValidator());
         Student student = (Student) userWithRole(Role.STUDENT, STUDENT_ID, "ayesha@example.edu");
         ticket = new Ticket(student, "Leaking tap", "Water drips all day",
                 new Location("Block A", "2", "204"), Category.PLUMBING);
@@ -69,25 +67,29 @@ public class AttachmentControllerTest {
     }
 
     private void givenStoredPhoto() {
-        Attachment photo = new Attachment("abc.jpg", "image/jpeg", AttachmentKind.REPORT);
+        Attachment photo = new Attachment("image/jpeg", AttachmentKind.REPORT, BYTES);
         ReflectionTestUtils.setField(photo, "attachmentId", ATTACHMENT_ID);
         ticket.addAttachment(photo);
         when(tickets.findByAttachmentsAttachmentId(ATTACHMENT_ID)).thenReturn(Optional.of(ticket));
-        when(storage.read("abc.jpg")).thenReturn(BYTES);
     }
 
     @Test
-    public void addReportPhoto_reporter_storesTheFileAndAddsAnAttachment() {
-        when(storage.save("image/jpeg", BYTES)).thenReturn("abc.jpg");
-
+    public void addReportPhoto_reporter_keepsThePhotoInTheAttachment() {
         controller.addReportPhoto(STUDENT_ID, TICKET_ID, "image/jpeg", BYTES);
 
         assertEquals(1, ticket.getAttachments().size());
         Attachment saved = ticket.getAttachments().get(0);
-        assertEquals("abc.jpg", saved.getUrl());
+        assertArrayEquals(BYTES, saved.getContent());
         assertEquals("image/jpeg", saved.getFileType());
         assertEquals(AttachmentKind.REPORT, saved.getKind());
         verify(tickets).save(ticket);
+    }
+
+    @Test
+    public void addReportPhoto_upperCaseType_isStoredInLowerCase() {
+        controller.addReportPhoto(STUDENT_ID, TICKET_ID, "IMAGE/PNG", BYTES);
+
+        assertEquals("image/png", ticket.getAttachments().get(0).getFileType());
     }
 
     @Test
@@ -95,7 +97,8 @@ public class AttachmentControllerTest {
         assertThrows(ValidationException.class, () ->
                 controller.addReportPhoto(STUDENT_ID, TICKET_ID, "application/pdf", BYTES));
 
-        verify(storage, never()).save(anyString(), any(byte[].class));
+        assertTrue(ticket.getAttachments().isEmpty());
+        verify(tickets, never()).save(any(Ticket.class));
     }
 
     @Test
@@ -105,7 +108,8 @@ public class AttachmentControllerTest {
         assertThrows(AccessDeniedException.class, () ->
                 controller.addReportPhoto(8L, TICKET_ID, "image/jpeg", BYTES));
 
-        verify(storage, never()).save(anyString(), any(byte[].class));
+        assertTrue(ticket.getAttachments().isEmpty());
+        verify(tickets, never()).save(any(Ticket.class));
     }
 
     @Test
@@ -170,15 +174,14 @@ public class AttachmentControllerTest {
     }
 
     @Test
-    public void addResolutionPhoto_assignee_storesAResolutionAttachment() {
+    public void addResolutionPhoto_assignee_keepsAResolutionAttachment() {
         Staff staff = (Staff) userWithRole(Role.STAFF, 31L, "bilal@example.edu");
         ticket.assignTo(staff);
-        when(storage.save("image/jpeg", BYTES)).thenReturn("fixed.jpg");
 
         controller.addResolutionPhoto(31L, TICKET_ID, "image/jpeg", BYTES);
 
         Attachment saved = ticket.getAttachments().get(0);
-        assertEquals("fixed.jpg", saved.getUrl());
+        assertArrayEquals(BYTES, saved.getContent());
         assertEquals(AttachmentKind.RESOLUTION, saved.getKind());
         verify(tickets).save(ticket);
     }
@@ -191,6 +194,7 @@ public class AttachmentControllerTest {
         assertThrows(AccessDeniedException.class, () ->
                 controller.addResolutionPhoto(32L, TICKET_ID, "image/jpeg", BYTES));
 
-        verify(storage, never()).save(anyString(), any(byte[].class));
+        assertTrue(ticket.getAttachments().isEmpty());
+        verify(tickets, never()).save(any(Ticket.class));
     }
 }
