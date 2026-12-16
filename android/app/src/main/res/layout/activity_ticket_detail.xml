@@ -114,6 +114,40 @@
                     android:textColor="?attr/colorOnSurface" />
 
                 <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardReportPhoto"
+                        style="@style/Widget.Material3.CardView.Filled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:visibility="gone"
+                        app:cardCornerRadius="@dimen/radius_card">
+
+                    <ImageView
+                            android:id="@+id/imageReportPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="200dp"
+                            android:contentDescription="@string/ticket_detail_photo_description"
+                            android:scaleType="centerCrop" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardResolutionPhoto"
+                        style="@style/Widget.Material3.CardView.Filled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:visibility="gone"
+                        app:cardCornerRadius="@dimen/radius_card">
+
+                    <ImageView
+                            android:id="@+id/imageResolutionPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="200dp"
+                            android:contentDescription="@string/ticket_detail_resolution_photo_description"
+                            android:scaleType="centerCrop" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardAiSuggestion"
                     style="@style/Widget.Material3.CardView.Filled"
                     android:layout_width="match_parent"
