@@ -105,6 +105,7 @@ public class AdminController {
         if (reason == null || reason.isBlank()) {
             throw new ValidationException("reason", "A rejection reason is required");
         }
+        InputRules.requireMaxLength("reason", reason, InputRules.MAX_NOTE);
         Ticket ticket = requireTicket(ticketId);
         rejectTicket(ticket, reason);
         tickets.save(ticket);
