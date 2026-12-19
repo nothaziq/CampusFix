@@ -27,3 +27,6 @@ backend/uploads/
 # OS files
 .DS_Store
 backend/data/
+
+automation/node_modules/
+automation/results/
