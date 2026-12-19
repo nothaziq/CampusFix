@@ -90,6 +90,12 @@ public class TicketController {
         if (request.category() == null) {
             throw new ValidationException("category", "Category is required");
         }
+        InputRules.requireMaxLength("title", request.title(), InputRules.MAX_SHORT_TEXT);
+        InputRules.requireMaxLength("description", request.description(),
+                InputRules.MAX_DESCRIPTION);
+        InputRules.requireMaxLength("building", request.building(), InputRules.MAX_SHORT_TEXT);
+        InputRules.requireMaxLength("floor", request.floor(), InputRules.MAX_SHORT_TEXT);
+        InputRules.requireMaxLength("room", request.room(), InputRules.MAX_SHORT_TEXT);
     }
 
     /**
@@ -175,6 +181,7 @@ public class TicketController {
         if (note == null || note.isBlank()) {
             throw new ValidationException("note", "A resolution note is required");
         }
+        InputRules.requireMaxLength("note", note, InputRules.MAX_NOTE);
         ticket.resolve(note);
         tickets.save(ticket);
         events.publishPending(ticket);
@@ -229,6 +236,7 @@ public class TicketController {
         if (reason == null || reason.isBlank()) {
             throw new ValidationException("reason", "Tell us why the problem is not fixed");
         }
+        InputRules.requireMaxLength("reason", reason, InputRules.MAX_NOTE);
         ticket.changeStatus(TicketStatus.REOPENED);
         ticket.addComment(new Comment(ticket.getReporter(), reason.trim(), false));
         tickets.save(ticket);
@@ -258,6 +266,7 @@ public class TicketController {
         if (text == null || text.isBlank()) {
             throw new ValidationException("text", "Comment cannot be empty");
         }
+        InputRules.requireMaxLength("text", text, InputRules.MAX_NOTE);
         Comment comment = new Comment(user, text.trim(), false);
         ticket.addComment(comment);
         tickets.save(ticket);
