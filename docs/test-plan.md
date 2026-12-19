@@ -89,6 +89,7 @@ JaCoCo report: `docs/coverage/`. Target: 70% or more on core logic.
 |---|---|---|---|---|---|
 | 2026-12-17 | Playwright API suite (`automation/`) | 71 | 61 | 10 | 0 flaky in 10 repeated runs; every failure is a confirmed defect (table below) |
 | 2026-12-17 | Manual phone cases | 41 | 39 | 2 | TC-REP-07 (D-12) and TC-NOT-02 (D-24) |
+| 2026-12-19 | Playwright API suite (`automation/`) after D-21 and D-22 fixes | 71 | 64 | 7 | The 7 failures are the open defects D-19 (six tests) and D-20 (AT-08b); AT-61 to AT-63 now pass |
 | 2026-12-19 | Manual phone cases TC-REP-08 and TC-STF-05 | 2 | 2 | 0 | TC-STF-05 first failed (D-29) and passed after fix d4afd94 |
 
 ## Known failing API tests
@@ -100,8 +101,6 @@ These tests fail on purpose until the defect is fixed. Open defects are listed i
 | AT-08b | The fifth failed login says ACCOUNT_LOCKED | BAD_CREDENTIALS | D-20 |
 | AT-18, AT-19 | Title of 256 or description of 2001 characters gives 400 | 500 | D-19 |
 | AT-52, AT-53, AT-54, AT-60 | Comment, building, resolution note or rejection reason over its limit gives 400 | 500 | D-19 |
-| AT-61, AT-62 | Token signed with the fallback secret, or for an unknown user, gives 401 | 200 | D-21 |
-| AT-63 | Old token of a deactivated user gives 401 | 200 | D-22 |
 
 ## Manual cases added on 19 December
 

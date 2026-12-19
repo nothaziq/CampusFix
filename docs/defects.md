@@ -35,8 +35,8 @@ Third phone retest, 13 Dec 2026, Haziq (Samsung SM-S928B, H2 profile, mock AI, s
 | D-18 | 2026-12-13 | Haziq | The Android app has no staff start and resolve screen, and the admin reject button is disabled, so those steps can only be done through the API. Admin assign was added in PR #116. | High | Fixed | PRs #120, #121, #122 |
 | D-19 | 2026-12-17 | Haziq | Text longer than its database column (title or building over 255, description over 2000, comment, resolution note or rejection reason over 1000) gives HTTP 500 instead of a 400 validation error (Playwright AT-18, AT-19, AT-52, AT-53, AT-54, AT-60). | Medium | Open | |
 | D-20 | 2026-12-17 | Haziq | The fifth failed login locks the account, but the response still says BAD_CREDENTIALS; only the sixth says ACCOUNT_LOCKED (AT-08b). | Low | Open | |
-| D-21 | 2026-12-17 | Haziq | Without JWT_SECRET the backend signs tokens with the public fallback secret, so admin tokens can be forged, even for user ids that do not exist (AT-61, AT-62). | High | Open | |
-| D-22 | 2026-12-17 | Haziq | A deactivated account's existing token keeps working until it expires, up to 24 hours (AT-63). | Medium | Open | |
+| D-21 | 2026-12-17 | Haziq | Without JWT_SECRET the backend signs tokens with the public fallback secret, so admin tokens can be forged, even for user ids that do not exist (AT-61, AT-62). | High | Fixed | 6414145, 98602ce |
+| D-22 | 2026-12-17 | Haziq | A deactivated account's existing token keeps working until it expires, up to 24 hours (AT-63). | Medium | Fixed | 6414145 |
 | D-23 | 2026-12-17 | Haziq | The admin ticket list and analytics are slower than the 2-second p95 target at 50 concurrent users with about 2,400 tickets (load test). | Medium | Open | |
 | D-24 | 2026-12-17 | Haziq | A shared phone receives push messages for accounts that logged out, some of them twice (manual test TC-NOT-02). | Medium | Open | |
 | D-25 | 2026-12-14 | Haziq | On the report screen the Room field is hidden behind the keyboard and the screen does not scroll to it (same on login, register and the staff resolve screen). | Medium | Fixed | b4f4a3e |
