@@ -126,7 +126,14 @@ public class NotificationController implements TicketListener {
         }
         User user = users.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
-        user.setFcmToken(token.trim());
+        String cleaned = token.trim();
+        for (User other : users.findByFcmToken(cleaned)) {
+            if (!userId.equals(other.getUserId())) {
+                other.setFcmToken(null);
+                users.save(other);
+            }
+        }
+        user.setFcmToken(cleaned);
         users.save(user);
         log.info("Device token registered for user {}", userId);
     }
