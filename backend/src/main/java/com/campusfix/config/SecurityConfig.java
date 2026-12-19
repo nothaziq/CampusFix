@@ -2,6 +2,7 @@ package com.campusfix.config;
 
 import com.campusfix.repository.UserRepository;
 import com.campusfix.security.JwtAuthenticationFilter;
+import com.campusfix.security.JwtSecret;
 import com.campusfix.security.JwtService;
 import com.campusfix.security.PasswordHasher;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,9 +40,9 @@ public class SecurityConfig {
      * @return the token service
      */
     @Bean
-    public JwtService jwtService(@Value("${campusfix.jwt.secret}") String secret,
+    public JwtService jwtService(@Value("${campusfix.jwt.secret:}") String secret,
                                  @Value("${campusfix.jwt.expiry-minutes}") long expiryMinutes) {
-        return new JwtService(secret, expiryMinutes);
+        return new JwtService(JwtSecret.resolve(secret), expiryMinutes);
     }
 
     /**
