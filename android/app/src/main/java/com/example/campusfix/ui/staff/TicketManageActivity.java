@@ -51,6 +51,7 @@ public class TicketManageActivity extends AppCompatActivity {
     private static final String STATUS_REOPENED = "REOPENED";
     private static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
     private static final String STATE_PENDING_CAMERA_URI = "pendingCameraUri";
+    private static final String STATE_PHOTO_URI = "photoUri";
 
     private TicketRepository tickets;
     private long ticketId;
@@ -74,6 +75,11 @@ public class TicketManageActivity extends AppCompatActivity {
 
     /** Where the camera is writing right now. Kept so a rotation does not lose it. */
     private Uri pendingCameraUri;
+    /**
+     * Where the chosen photo came from. Kept so that a rotation, or a switch between light and
+     * dark mode, can prepare the same photo again after the screen is rebuilt.
+     */
+    private Uri photoUri;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -140,6 +146,13 @@ public class TicketManageActivity extends AppCompatActivity {
         resolveButton.setOnClickListener(view -> onResolveClicked());
         noteLayout = findViewById(R.id.noteLayout);
         noteInput = findViewById(R.id.etResolutionNote);
+
+        if (savedInstanceState != null) {
+            String photo = savedInstanceState.getString(STATE_PHOTO_URI);
+            if (photo != null) {
+                compressPhoto(Uri.parse(photo));
+            }
+        }
 
         tickets = new TicketRepository(ApiClient.tickets(this),
                 getString(R.string.manage_screen_error_load),
@@ -226,6 +239,7 @@ public class TicketManageActivity extends AppCompatActivity {
             if (result.isSuccess()) {
                 noteInput.setText(null);
                 clearPhoto();
+                photoUri = null;
                 showTicket(result.getData());
                 showMessage(getString(R.string.manage_screen_new_status,
                         TicketLabels.readable(result.getData().getStatus())));
@@ -243,6 +257,7 @@ public class TicketManageActivity extends AppCompatActivity {
 
     /** Shrinks the chosen photo on a background thread, then shows the small copy. */
     private void compressPhoto(Uri uri) {
+        photoUri = uri;
         int request = ++photoRequest;
         clearPhoto();
         setPhotoButtonsEnabled(false);
@@ -272,6 +287,7 @@ public class TicketManageActivity extends AppCompatActivity {
         if (request != photoRequest || isDestroyed()) {
             return;
         }
+        photoUri = null;
         setPhotoButtonsEnabled(true);
         showMessage(getString(R.string.manage_screen_photo_failed));
     }
@@ -303,6 +319,9 @@ public class TicketManageActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         if (pendingCameraUri != null) {
             outState.putString(STATE_PENDING_CAMERA_URI, pendingCameraUri.toString());
+        }
+        if (photoUri != null) {
+            outState.putString(STATE_PHOTO_URI, photoUri.toString());
         }
     }
 
