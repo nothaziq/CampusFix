@@ -1,7 +1,9 @@
 package com.campusfix.control;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -15,16 +17,23 @@ import com.campusfix.entity.Staff;
 import com.campusfix.entity.Student;
 import com.campusfix.entity.Ticket;
 import com.campusfix.entity.TicketStatus;
+
 import com.campusfix.event.TicketEvent;
+
 import com.campusfix.exception.ValidationException;
+
 import com.campusfix.gateway.NotificationGateway;
+
 import com.campusfix.repository.NotificationRepository;
 import com.campusfix.repository.TicketRepository;
 import com.campusfix.repository.UserRepository;
+
 import java.time.LocalDateTime;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -148,6 +157,32 @@ public class NotificationControllerTest {
         notifications.registerDeviceToken(7L, " new-device ");
 
         assertEquals("new-device", student.getFcmToken());
+        verify(users).save(student);
+    }
+
+    @Test
+    public void registerDeviceToken_tokenAlreadyOnAnotherAccount_movesToTheNewOne() {
+        ReflectionTestUtils.setField(student, "userId", 7L);
+        ReflectionTestUtils.setField(staff, "userId", 8L);
+        staff.setFcmToken("shared-phone");
+        when(users.findById(7L)).thenReturn(Optional.of(student));
+        when(users.findByFcmToken("shared-phone")).thenReturn(List.of(staff));
+
+        notifications.registerDeviceToken(7L, "shared-phone");
+
+        assertEquals("shared-phone", student.getFcmToken());
+        assertNull(staff.getFcmToken());
+        verify(users).save(staff);
+    }
+
+    @Test
+    public void clearDeviceToken_forgetsTheTokenOfThatUser() {
+        ReflectionTestUtils.setField(student, "userId", 7L);
+        when(users.findById(7L)).thenReturn(Optional.of(student));
+
+        notifications.clearDeviceToken(7L);
+
+        assertNull(student.getFcmToken());
         verify(users).save(student);
     }
 
