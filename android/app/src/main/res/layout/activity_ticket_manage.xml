@@ -221,14 +221,16 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm"
+                            android:baselineAligned="false"
                             android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnTakePhoto"
-                                style="?attr/materialButtonOutlinedStyle"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/space_sm"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="0dp"
+                                android:layout_marginEnd="@dimen/space_xs"
                                 android:layout_weight="1"
                                 android:minHeight="@dimen/min_touch_target"
                                 android:text="@string/report_button_camera"
@@ -236,9 +238,11 @@
 
                         <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnUploadPhoto"
-                                style="?attr/materialButtonOutlinedStyle"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
-                                android:layout_height="wrap_content"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="@dimen/space_xs"
+                                android:layout_marginEnd="0dp"
                                 android:layout_weight="1"
                                 android:minHeight="@dimen/min_touch_target"
                                 android:text="@string/report_button_gallery"
