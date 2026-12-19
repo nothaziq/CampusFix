@@ -12,6 +12,15 @@ public final class InputRules {
     /** Shortest password accepted for any account. */
     public static final int MIN_PASSWORD_LENGTH = 8;
 
+    /** Longest title, building, floor or room (the default database column size). */
+    public static final int MAX_SHORT_TEXT = 255;
+
+    /** Longest ticket description. */
+    public static final int MAX_DESCRIPTION = 2000;
+
+    /** Longest comment, resolution note, reopen reason or rejection reason. */
+    public static final int MAX_NOTE = 1000;
+
     private InputRules() {
     }
 
@@ -26,6 +35,20 @@ public final class InputRules {
     public static void requireText(String field, String value, String message) {
         if (value == null || value.isBlank()) {
             throw new ValidationException(field, message);
+        }
+    }
+
+    /**
+     * Refuses text longer than the database column that stores it.
+     *
+     * @param field the request field, reported back to the app
+     * @param value the value to check; null is accepted (use requireText for required fields)
+     * @param max   the longest allowed length
+     * @throws ValidationException if the value is longer than max
+     */
+    public static void requireMaxLength(String field, String value, int max) {
+        if (value != null && value.length() > max) {
+            throw new ValidationException(field, "Use at most " + max + " characters");
         }
     }
 
