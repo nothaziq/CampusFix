@@ -10,6 +10,8 @@ import com.example.campusfix.data.session.SessionManager;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
+import java.util.concurrent.TimeUnit;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -22,6 +24,9 @@ import retrofit2.Response;
 public final class PushTokenSender {
 
     private static final String TAG = "CampusFixPush";
+
+    /** How long logging out waits for the backend before it carries on without it. */
+    private static final long LOGOUT_WAIT_SECONDS = 3;
 
     private PushTokenSender() {
     }
@@ -66,5 +71,45 @@ public final class PushTokenSender {
                         Log.w(TAG, "Push token not sent; it is sent again at the next login", t);
                     }
                 });
+    }
+
+    /**
+     * Makes this phone stop receiving pushes for the signed-in user: the backend forgets the
+     * token, then Firebase deletes it. Call this before clearing the session, because the
+     * request needs the login token. The waiting is short, so logging out stays quick offline.
+     *
+     * @param context any context
+     * @param whenDone runs on the main thread when this has finished or given up
+     */
+    public static void forgetToken(Context context, Runnable whenDone) {
+        Context app = context.getApplicationContext();
+        if (!new SessionManager(app).isLoggedIn()) {
+            whenDone.run();
+            return;
+        }
+        Call<Void> call = ApiClient.get(app).create(DeviceApiService.class).clearToken();
+        call.timeout().timeout(LOGOUT_WAIT_SECONDS, TimeUnit.SECONDS);
+        call.enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                Log.d(TAG, "Push token removed, HTTP " + response.code());
+                deleteFirebaseToken(app);
+                whenDone.run();
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Log.w(TAG, "Push token not removed on the server", t);
+                deleteFirebaseToken(app);
+                whenDone.run();
+            }
+        });
+    }
+
+    /** Throws away this phone's token, so Firebase issues a new one for the next login. */
+    private static void deleteFirebaseToken(Context app) {
+        if (!FirebaseApp.getApps(app).isEmpty()) {
+            FirebaseMessaging.getInstance().deleteToken();
+        }
     }
 }
