@@ -30,3 +30,5 @@ backend/data/
 
 automation/node_modules/
 automation/results/
+
+automation/test-results/
