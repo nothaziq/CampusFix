@@ -1,5 +1,6 @@
 package com.campusfix.config;
 
+import com.campusfix.repository.UserRepository;
 import com.campusfix.security.JwtAuthenticationFilter;
 import com.campusfix.security.JwtService;
 import com.campusfix.security.PasswordHasher;
@@ -53,9 +54,10 @@ public class SecurityConfig {
      * @param jwtService used by the filter that reads the token
      * @return the finished filter chain
      * @throws Exception if Spring Security cannot build the chain
+     * @param users used by the filter to check that the account exists and is active
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository users)
             throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -68,7 +70,7 @@ public class SecurityConfig {
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, users),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
