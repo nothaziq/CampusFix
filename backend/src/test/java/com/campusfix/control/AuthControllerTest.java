@@ -168,10 +168,20 @@ public class AuthControllerTest {
     }
 
     @Test
-    public void login_fiveWrongPasswords_locksTheAccountEvenForTheCorrectPassword() {
+    public void login_fifthWrongPassword_saysTheAccountIsLocked() {
         storedStudent("Str0ngPass");
+        failLogin("ayesha@example.edu", 4);
 
-        failLogin("ayesha@example.edu", 5);
+        assertThrows(AccountLockedException.class,
+                () -> auth.login(new LoginRequest("ayesha@example.edu", "Wrong456")));
+    }
+
+    @Test
+    public void login_afterTheLock_theCorrectPasswordIsStillRefused() {
+        storedStudent("Str0ngPass");
+        failLogin("ayesha@example.edu", 4);
+        assertThrows(AccountLockedException.class,
+                () -> auth.login(new LoginRequest("ayesha@example.edu", "Wrong456")));
 
         assertThrows(AccountLockedException.class,
                 () -> auth.login(new LoginRequest("ayesha@example.edu", "Str0ngPass")));
