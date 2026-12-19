@@ -12,7 +12,9 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 
 import com.example.campusfix.R;
@@ -48,6 +50,7 @@ public class TicketManageActivity extends AppCompatActivity {
     private static final String STATUS_ASSIGNED = "ASSIGNED";
     private static final String STATUS_REOPENED = "REOPENED";
     private static final String STATUS_IN_PROGRESS = "IN_PROGRESS";
+    private static final String STATE_PENDING_CAMERA_URI = "pendingCameraUri";
 
     private TicketRepository tickets;
     private long ticketId;
@@ -60,6 +63,7 @@ public class TicketManageActivity extends AppCompatActivity {
     private TextInputLayout noteLayout;
     private TextInputEditText noteInput;
     private ImageView photoPreview;
+    private Button cameraButton;
     private Button photoButton;
 
     /** The compressed copy of the chosen photo; null when no photo is chosen. */
@@ -68,10 +72,20 @@ public class TicketManageActivity extends AppCompatActivity {
     private int photoRequest;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    /** Where the camera is writing right now. Kept so a rotation does not lose it. */
+    private Uri pendingCameraUri;
+
     private final ActivityResultLauncher<PickVisualMediaRequest> pickPhoto =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null) {
                     compressPhoto(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePhoto =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+                if (saved && pendingCameraUri != null) {
+                    compressPhoto(pendingCameraUri);
                 }
             });
 
@@ -104,6 +118,14 @@ public class TicketManageActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(view -> finish());
         photoPreview = findViewById(R.id.ivResolutionPhoto);
         photoPreview.setVisibility(View.GONE);
+        if (savedInstanceState != null) {
+            String pending = savedInstanceState.getString(STATE_PENDING_CAMERA_URI);
+            if (pending != null) {
+                pendingCameraUri = Uri.parse(pending);
+            }
+        }
+        cameraButton = findViewById(R.id.btnTakePhoto);
+        cameraButton.setOnClickListener(view -> onCameraClicked());
         photoButton = findViewById(R.id.btnUploadPhoto);
         photoButton.setOnClickListener(view -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
@@ -223,7 +245,7 @@ public class TicketManageActivity extends AppCompatActivity {
     private void compressPhoto(Uri uri) {
         int request = ++photoRequest;
         clearPhoto();
-        photoButton.setEnabled(false);
+        setPhotoButtonsEnabled(false);
         File folder = new File(getCacheDir(), "images");
         executor.execute(() -> {
             try {
@@ -240,7 +262,7 @@ public class TicketManageActivity extends AppCompatActivity {
             small.delete();
             return;
         }
-        photoButton.setEnabled(true);
+        setPhotoButtonsEnabled(true);
         compressedPhoto = small;
         photoPreview.setImageURI(Uri.fromFile(small));
         photoPreview.setVisibility(View.VISIBLE);
@@ -250,8 +272,38 @@ public class TicketManageActivity extends AppCompatActivity {
         if (request != photoRequest || isDestroyed()) {
             return;
         }
-        photoButton.setEnabled(true);
+        setPhotoButtonsEnabled(true);
         showMessage(getString(R.string.manage_screen_photo_failed));
+    }
+
+    /** Opens the camera and lets it write the picture into the app's cache folder. */
+    private void onCameraClicked() {
+        try {
+            File folder = new File(getCacheDir(), "images");
+            if (!folder.exists() && !folder.mkdirs()) {
+                throw new IOException("Cannot create " + folder);
+            }
+            File file = File.createTempFile("resolution_", ".jpg", folder);
+            pendingCameraUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", file);
+            takePhoto.launch(pendingCameraUri);
+        } catch (IOException | RuntimeException e) {
+            showMessage(getString(R.string.manage_screen_photo_failed));
+        }
+    }
+
+    /** Switches the camera and gallery buttons together, so one photo is prepared at a time. */
+    private void setPhotoButtonsEnabled(boolean enabled) {
+        cameraButton.setEnabled(enabled);
+        photoButton.setEnabled(enabled);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pendingCameraUri != null) {
+            outState.putString(STATE_PENDING_CAMERA_URI, pendingCameraUri.toString());
+        }
     }
 
     /** Forgets the chosen photo and deletes its compressed copy. */
