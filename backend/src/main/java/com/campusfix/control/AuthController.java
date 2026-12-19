@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 public class AuthController {
 
     private static final Logger LOG = LoggerFactory.getLogger(AuthController.class);
+    private static final String LOCKED_MESSAGE =
+            "Too many failed attempts. Try again in " + User.LOCK_MINUTES + " minutes.";
     private static final String UNIVERSITY_DOMAIN = "@example.edu";
     private static final int SECONDS_PER_MINUTE = 60;
 
@@ -87,14 +89,18 @@ public class AuthController {
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
         if (user.isLockedAt(now)) {
             LOG.warn("Login refused for user {}: account is locked", user.getUserId());
-            throw new AccountLockedException("Too many failed attempts. Try again in "
-                    + User.LOCK_MINUTES + " minutes.");
+            throw new AccountLockedException(LOCKED_MESSAGE);
         }
         boolean passwordOk = request.password() != null
                 && passwordHasher.matches(request.password(), user.getPasswordHash());
         if (!passwordOk) {
             user.registerFailedLogin(now);
             users.save(user);
+            if (user.isLockedAt(now)) {
+                LOG.warn("User {} is now locked after too many failed logins",
+                        user.getUserId());
+                throw new AccountLockedException(LOCKED_MESSAGE);
+            }
         }
         if (!passwordOk || !user.isActive()) {
             LOG.warn("Failed login for user {}", user.getUserId());
