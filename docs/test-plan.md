@@ -2,7 +2,17 @@
 
 ## Scope
 
-What is tested, what is not, and which tools are used (JUnit 4, JaCoCo).
+CampusFix is tested at three levels: JUnit tests on the backend, a Playwright suite against the REST API, and manual test cases on a real Android phone. The full quality documents (plan, execution reports, defect report) are kept with the SQE submission; this file is the developer view.
+
+| Level | Tool | What it covers | Size |
+|---|---|---|---|
+| Unit and integration | JUnit 4, Mockito, Spring tests, JaCoCo | Entities, controllers, gateways, the auto-close scheduler, security classes | 368 tests in 47 classes (17 Dec), plus 60 Android unit tests run in CI |
+| System, REST API | Playwright Test in `automation/` | Registration, login, reporting, AI routing, life cycle, admin, security, input limits | 71 tests |
+| Manual, Android phone | Written cases, run in light and dark mode | Student, staff and admin flows, keyboard, themes, push messages | 43 cases |
+
+To run the API suite, start the backend with an admin password set in `ADMIN_PASSWORD`, then run `npm install` and `npx playwright test` inside `automation/`. Every test creates its own users, so the suite can run on a fresh backend.
+
+Not tested: iOS or web clients, load above 50 concurrent users, outside penetration testing, HTTPS, and Android versions other than the team's phone and the CI emulator.
 
 ## Test-first pairs
 
@@ -71,3 +81,31 @@ JaCoCo report: `docs/coverage/`. Target: 70% or more on core logic.
 |---|---|---|---|---|
 | 2026-12-12 | 321 | 321 | 0 | 88% instructions, 77% branches (JaCoCo, whole backend) |
 | 2026-12-13 | 360 | 359 | 0 | 91.4% lines on core logic, 89.0% lines on the whole backend (1 skipped: the Gemini run needs a key); see `docs/coverage/README.md` |
+| 2026-12-17 | 368 | 367 | 0 | 1 skipped (the Gemini run needs a key); coverage unchanged from 13 Dec |
+
+## System and manual test results
+
+| Date | Suite | Run | Passed | Failed | Notes |
+|---|---|---|---|---|---|
+| 2026-12-17 | Playwright API suite (`automation/`) | 71 | 61 | 10 | 0 flaky in 10 repeated runs; every failure is a confirmed defect (table below) |
+| 2026-12-17 | Manual phone cases | 41 | 39 | 2 | TC-REP-07 (D-12) and TC-NOT-02 (D-24) |
+| 2026-12-19 | Manual phone cases TC-REP-08 and TC-STF-05 | 2 | 2 | 0 | TC-STF-05 first failed (D-29) and passed after fix d4afd94 |
+
+## Known failing API tests
+
+These tests fail on purpose until the defect is fixed. Open defects are listed in `docs/defects.md`.
+
+| Test | Expected | Actual | Defect |
+|---|---|---|---|
+| AT-08b | The fifth failed login says ACCOUNT_LOCKED | BAD_CREDENTIALS | D-20 |
+| AT-18, AT-19 | Title of 256 or description of 2001 characters gives 400 | 500 | D-19 |
+| AT-52, AT-53, AT-54, AT-60 | Comment, building, resolution note or rejection reason over its limit gives 400 | 500 | D-19 |
+| AT-61, AT-62 | Token signed with the fallback secret, or for an unknown user, gives 401 | 200 | D-21 |
+| AT-63 | Old token of a deactivated user gives 401 | 200 | D-22 |
+
+## Manual cases added on 19 December
+
+| ID | Type | Title | Steps | Expected result | Requirement |
+|---|---|---|---|---|---|
+| TC-REP-08 | Positive | Report photo kept after rotation or theme change | On Report an Issue choose a gallery photo, then rotate the phone and switch between light and dark mode. Repeat with a camera photo. | The photo preview is still shown and the photo is sent with the report. | FR-REP-02 |
+| TC-STF-05 | Positive | Resolution photo kept after rotation or theme change | On an IN_PROGRESS ticket as staff, choose a gallery photo, then rotate the phone and switch theme. Repeat with a camera photo. Resolve the ticket. | The preview comes back after each change and the photo appears on the resolved ticket. | FR-STF-03 |
