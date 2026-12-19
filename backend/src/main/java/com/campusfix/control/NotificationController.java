@@ -138,6 +138,21 @@ public class NotificationController implements TicketListener {
         log.info("Device token registered for user {}", userId);
     }
 
+    /**
+     * Forgets the push token of a user, so a phone that logged out gets no more pushes.
+     *
+     * @param userId the signed-in user, taken from the token
+     * @throws NotFoundException if the user does not exist
+     */
+    @Transactional
+    public void clearDeviceToken(Long userId) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        user.setFcmToken(null);
+        users.save(user);
+        log.info("Device token removed for user {}", userId);
+    }
+
     private List<User> recipientsFor(TicketEvent event, Ticket ticket) {
         List<User> recipients = new ArrayList<>();
         switch (event.newStatus()) {

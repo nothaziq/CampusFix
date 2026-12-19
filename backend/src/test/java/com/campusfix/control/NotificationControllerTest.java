@@ -176,6 +176,17 @@ public class NotificationControllerTest {
     }
 
     @Test
+    public void clearDeviceToken_forgetsTheTokenOfThatUser() {
+        ReflectionTestUtils.setField(student, "userId", 7L);
+        when(users.findById(7L)).thenReturn(Optional.of(student));
+
+        notifications.clearDeviceToken(7L);
+
+        assertNull(student.getFcmToken());
+        verify(users).save(student);
+    }
+
+    @Test
     public void registerDeviceToken_blankToken_isRefused() {
         assertThrows(ValidationException.class, () -> notifications.registerDeviceToken(7L, " "));
     }
