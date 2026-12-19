@@ -22,7 +22,7 @@ Set these as environment variables. Never commit their values.
 |---|---|---|
 | `ADMIN_EMAIL` | `admin@example.edu` | Email of the admin account created at start-up |
 | `ADMIN_PASSWORD` | not set | Password of that admin. If it is not set, no admin is created and a warning is logged |
-| `JWT_SECRET` | a development-only value | Key that signs login tokens. Set a long random value outside development |
+| `JWT_SECRET` | none (a random value is generated at each start) | Key that signs login tokens, at least 32 bytes. Without it everyone must log in again after a restart, so set it for any real run |
 | `FCM_CREDENTIALS_FILE` | not set | Path to the Firebase service-account JSON. Without it, push notifications are only logged |
 | `CAMPUSFIX_DATA_DIR` | `data` | Folder for files the backend writes, such as analytics exports in `exports/` |
 
