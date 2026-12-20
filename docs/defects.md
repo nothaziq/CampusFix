@@ -38,7 +38,7 @@ Third phone retest, 13 Dec 2026, Haziq (Samsung SM-S928B, H2 profile, mock AI, s
 | D-21 | 2026-12-17 | Haziq | Without JWT_SECRET the backend signs tokens with the public fallback secret, so admin tokens can be forged, even for user ids that do not exist (AT-61, AT-62). | High | Fixed | 6414145, 98602ce |
 | D-22 | 2026-12-17 | Haziq | A deactivated account's existing token keeps working until it expires, up to 24 hours (AT-63). | Medium | Fixed | 6414145 |
 | D-23 | 2026-12-17 | Haziq | The admin ticket list and analytics are slower than the 2-second p95 target at 50 concurrent users with about 2,400 tickets (load test). | Medium | Open | |
-| D-24 | 2026-12-17 | Haziq | A shared phone receives push messages for accounts that logged out, some of them twice (manual test TC-NOT-02). | Medium | Open | |
+| D-24 | 2026-12-17 | Haziq | A shared phone receives push messages for accounts that logged out, some of them twice (manual test TC-NOT-02). | Medium | Fixed | 65b5f68, 6dbd87e |
 | D-25 | 2026-12-14 | Haziq | On the report screen the Room field is hidden behind the keyboard and the screen does not scroll to it (same on login, register and the staff resolve screen). | Medium | Fixed | b4f4a3e |
 | D-26 | 2026-12-14 | Haziq | On the review ticket screen the reject reason field and on the ticket detail screen the comment box can hide behind the keyboard; the old keyboard helper did not scroll to them. | Medium | Fixed | f45164a |
 | D-27 | 2026-12-15 | Haziq | The staff ticket screen crashed on every ticket (ClassCastException): the priority view became a TextView in the UI refresh but the code still cast it to a Chip. | High | Fixed | ae537d4 |

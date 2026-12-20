@@ -92,6 +92,7 @@ JaCoCo report: `docs/coverage/`. Target: 70% or more on core logic.
 | 2026-12-19 | Playwright API suite (`automation/`) after D-21 and D-22 fixes | 71 | 64 | 7 | The 7 failures are the open defects D-19 (six tests) and D-20 (AT-08b); AT-61 to AT-63 now pass |
 | 2026-12-19 | Playwright API suite (`automation/`) after D-19 and D-20 fixes | 71 | 71 | 0 | AT-08b, AT-18, AT-19, AT-52, AT-53, AT-54 and AT-60 now pass; no API test fails |
 | 2026-12-19 | Manual phone cases TC-REP-08 and TC-STF-05 | 2 | 2 | 0 | TC-STF-05 first failed (D-29) and passed after fix d4afd94 |
+| 2026-12-20 | Manual phone case TC-NOT-02 after the D-24 fix | 1 | 1 | 0 | no push to logged-out accounts; one push per ticket event |
 
 ## Known failing API tests
 
