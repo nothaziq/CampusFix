@@ -35,9 +35,10 @@ android {
 
     buildTypes {
         release {
+            // R8 optimization is off. With it on, the release APK crashed at start-up with
+            // an IllegalAccessError in the renamed Firebase and Kotlin classes.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
