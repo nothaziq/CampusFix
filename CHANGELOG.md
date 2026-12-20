@@ -82,6 +82,8 @@ First stable release. Work ran from 7 to 20 December 2026.
   and the lost resolution photo after rotation (D-27, D-29).
 - Admin and staff screens have a logout button (D-14), and the admin Review, Users and
   Analytics tabs and the staff and admin ticket actions work in the app (D-15, D-18).
+- The release APK starts without crashing (R8 optimization is off, D-30). On Android 17 the
+    app asks for local network access so it can reach the backend (D-31).
 
 ### Known issues
 - Submitting a report takes 8 interactions on a phone, not the 4 in the proposal, because the
