@@ -8,7 +8,7 @@ CampusFix is tested at three levels: JUnit tests on the backend, a Playwright su
 |---|---|---|---|
 | Unit and integration | JUnit 4, Mockito, Spring tests, JaCoCo | Entities, controllers, gateways, the auto-close scheduler, security classes | 368 tests in 47 classes (17 Dec), plus 60 Android unit tests run in CI |
 | System, REST API | Playwright Test in `automation/` | Registration, login, reporting, AI routing, life cycle, admin, security, input limits | 71 tests |
-| Manual, Android phone | Written cases, run in light and dark mode | Student, staff and admin flows, keyboard, themes, push messages | 43 cases |
+| Manual, Android phone | Written cases, run in light and dark mode | Student, staff and admin flows, keyboard, themes, push messages | 43 cases (41 run on 17 Dec, plus TC-REP-08 and TC-STF-05 added on 19 Dec) |
 
 To run the API suite, start the backend with an admin password set in `ADMIN_PASSWORD`, then run `npm install` and `npx playwright test` inside `automation/`. Every test creates its own users, so the suite can run on a fresh backend.
 
@@ -98,7 +98,7 @@ JaCoCo report: `docs/coverage/`. Target: 70% or more on core logic.
 
 These tests fail on purpose until the defect is fixed. Open defects are listed in `docs/defects.md`.
 
-None. All 71 API tests passed on 2026-12-19. The open defects have no failing API test: D-12 and D-24 are manual phone cases and D-23 comes from the load test (`automation/perf/load-test.js`).
+None. All 71 API tests passed on 2026-12-19. The only open defect, D-12, is a manual phone case (TC-REP-07). D-23 was found by the load test (`automation/perf/load-test.js`) and D-24 by a manual phone case; both are fixed.
 
 ## Manual cases added on 19 December
 
