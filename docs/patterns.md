@@ -1,14 +1,13 @@
 # Design patterns
 
 The SCD requirement is at least three patterns: one creational, one structural and one
-behavioral. Each pattern must solve a real problem in CampusFix. Rows are filled in as
-the code is written.
+behavioral. Each pattern must solve a real problem in CampusFix. All three are implemented and tested.
 
 | Pattern | Category | Classes involved | Problem it solves | Status |
 |---|---|---|---|---|
-| Factory | Creational | `UserFactory`, `NewUserData`, `User`, `Student`, `Staff`, `Admin` | Creating the right kind of user from a role in one place, so the rest of the code never repeats `if role == ...` | Implemented (Hareem) |
-| Adapter | Structural | `AIServiceGateway`, `NotificationGateway` | Hides the external Gemini and FCM services behind our own interfaces, so the provider can be swapped by changing one class | Implemented (Haziq: AI; Shozab: notifications) |
-| Observer | Behavioral | `TicketEventPublisher`, `TicketListener`, `TicketEvent`, `LoggingTicketListener`, `Ticket` (backend); `LiveData` (Android) | Notifying the student, staff and admin when a ticket changes status without the ticket knowing who is listening | Implemented on the backend (Shozab) |
+| Factory | Creational | `UserFactory`, `NewUserData`, `User`, `Student`, `Staff`, `Admin` | Creating the right kind of user from a role in one place, so the rest of the code never repeats `if role == ...` | Implemented (Hareem); `UserFactoryTest` |
+| Adapter | Structural | `AIServiceGateway`, `NotificationGateway` | Hides the external Gemini and FCM services behind our own interfaces, so the provider can be swapped by changing one class | Implemented (Haziq: AI; Shozab: notifications); gateway tests |
+| Observer | Behavioral | `TicketEventPublisher`, `TicketListener`, `TicketEvent`, `LoggingTicketListener`, `Ticket` (backend); `LiveData` (Android) | Notifying the student, staff and admin when a ticket changes status without the ticket knowing who is listening | Implemented (Shozab, backend); `TicketEventPublisherTest` |
 
 ## Factory: UserFactory
 
@@ -21,7 +20,7 @@ that chooses the class, so adding or changing a role touches one method.
 - Output: a `Student`, `Staff` or `Admin`, returned as a `User`.
 - Precondition: the role must not be null. A null role throws `IllegalArgumentException`.
 - Tests: `UserFactoryTest` covers each role and the null role.
-- Location: `backend/src/main/java/com/campusfix/factory/`.
+- Location: `../backend/src/main/java/com/campusfix/factory`.
 
 ## Observer: ticket status events
 
@@ -54,7 +53,7 @@ happened, and anything interested subscribes.
 - Tests: `TicketEventPublisherTest`, `TicketEventRecordingTest`,
   `AdminControllerTest.assignTicketById_availableStaff_publishesOneAssignedEvent`,
   `NotificationControllerTest` (who is told for each status) and `AutoCloseJobTest`.
-- Location: `backend/src/main/java/com/campusfix/event/`.
+- Location: `../backend/src/main/java/com/campusfix/event`.
 
 On Android the same idea is `LiveData`: the screen observes a ViewModel and redraws when
 the data changes, without the ViewModel knowing which screen is showing it.
@@ -86,7 +85,7 @@ editing the business logic. The adapters translate each provider into our own ty
 - Tests: `GeminiAIServiceGatewayTest` (offline, with a fake transport),
   `MockAIServiceGatewayTest`, `FcmNotificationGatewayTest` (retries, with a fake push
   client) and `NotificationConfigTest` (falls back to logging without credentials).
-- Location: `backend/src/main/java/com/campusfix/gateway/`.
+- Location: `../backend/src/main/java/com/campusfix/gateway`.
 
 ## How the three work together
 
