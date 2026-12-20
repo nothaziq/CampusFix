@@ -73,9 +73,9 @@ First stable release. Work ran from 7 to 20 December 2026.
 - Text longer than its database column now returns 400 instead of 500 (D-19). The fifth failed
   login now reports a locked account (D-20).
 - A shared phone no longer receives push messages for accounts that logged out (D-24).
-- Admin ticket list and analytics are faster under load. At 50 concurrent users with about
-  2,400 tickets the p95 fell from 959 to 620 ms for the list and from 915 to 516 ms for
-  analytics (D-23).
+- Admin ticket list and analytics are faster under load. With 50 concurrent users and 2,400
+  seeded tickets (4,120 at the end of the run), the p95 fell from 959 to 620 ms for the list
+  and from 915 to 516 ms for analytics (D-23). Results are in `docs/perf/`.
 - Comments can be posted and appear in the ticket detail (D-05, D-11). The app returns to
   Login when the session expires (D-10).
 - Keyboard handling and scrolling on every form (D-09, D-13, D-25, D-26). Staff screen crash
