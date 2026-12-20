@@ -8,6 +8,21 @@ The ticket is analysed by AI, routed to the right department and staff member,
 resolved, and confirmed by the student. One Android app serves three roles
 (Student, Staff, Admin) and a Java Spring Boot backend sits behind it.
 
+Current version: **1.0.0**. See `CHANGELOG.md` and `docs/release-notes.md`.
+
+## Features
+
+- Register and log in with JWT and three roles (Student, Staff, Admin).
+- Report an issue with a location and an optional photo. The ticket is saved first and
+  analysed in the background.
+- AI triage (Gemini, or a rule-based mock) suggests a category, a priority and a summary.
+  With confidence of 0.70 or more the ticket is routed to the least-loaded staff member of
+  the department. Otherwise it goes to the admin review queue.
+- Staff start work and resolve a ticket with a note and an optional photo. The student
+  confirms with a rating or reopens. A resolved ticket closes by itself after 72 hours.
+- Admin review queue, staff management and analytics with a CSV export.
+- Push notifications through FCM, and light and dark mode.
+
 ## Courses
 
 This one project is graded by two courses.
@@ -30,12 +45,104 @@ This one project is graded by two courses.
 
 - `android/` Android Studio project (Java, XML, MVVM). Open this folder, not the repo root.
 - `backend/` Spring Boot backend (Java 25, Maven).
-- `docs/` design notes, test plan, patterns and reports.
+- `automation/` Playwright API tests and the load-test scripts.
+- `docs/` design notes, test plan, patterns and reports (see "Documentation" below).
 
 ## Requirements
 
 - JDK 25 on every machine.
 - Android Studio (open `android/`) and IntelliJ IDEA Community (open `backend/`).
+
+## Quick start
+
+### 1. Start the backend
+
+```powershell
+cd backend
+$env:ADMIN_PASSWORD = "<first admin password, 8 or more characters>"
+$env:JWT_SECRET = "<at least 32 characters>"
+.\mvnw.cmd spring-boot:run
+```
+
+Or build and run the executable JAR:
+
+```powershell
+cd backend
+.\mvnw.cmd clean package
+java -jar target\campusfix-backend-1.0.0.jar
+```
+
+Set the same variables before `java -jar`. Then open `http://localhost:8080/api/health`: it
+answers `UP`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ADMIN_PASSWORD` | none | Password of the admin account created at start-up |
+| `ADMIN_EMAIL` | `admin@example.edu` | Email of the admin account |
+| `JWT_SECRET` | random for each run | Signs login tokens. At least 32 characters. If it is not set, everyone must log in again after a restart. |
+| `GEMINI_API_KEY` | empty | Empty uses the rule-based mock AI. Set it to use Gemini. |
+| `FCM_CREDENTIALS_FILE` | empty | Firebase service-account JSON. Empty means notifications are only logged and stored. |
+| `CAMPUSFIX_DATA_DIR` | `data` | Folder for exported files |
+
+By default the backend uses an in-memory H2 database. See "Database setup" for MySQL.
+
+### 2. Run the Android app
+
+Open `android/` in Android Studio and run it on the emulator, or on a phone as described in
+"Pointing the app at your laptop" below. To install the release build, see "Install the
+Android app (APK)" at the end.
+
+### 3. Sign in
+
+- Admin: `admin@example.edu` with the password set in `ADMIN_PASSWORD`.
+- Staff: created by the admin on the **Users** screen.
+- Student: registered on the app's **Register** screen with an `@example.edu` email.
+
+A short guide for each role is in `docs/user-guide.md`.
+
+## Running the tests
+
+```powershell
+cd backend
+.\mvnw.cmd verify
+```
+
+This runs the JUnit tests, the JaCoCo coverage check and the static analysis. The coverage
+report is summarised in `docs/coverage/`.
+
+```powershell
+cd android
+.\gradlew.bat testDebugUnitTest
+```
+
+The API tests in `automation/` need the backend running:
+
+```powershell
+cd automation
+npm install
+npx playwright test
+```
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| `CHANGELOG.md` | What changed in each version |
+| `docs/release-notes.md` | Features, fixed defects, known issues and run instructions |
+| `docs/user-guide.md` | One-page guide for students, staff and admins |
+| `docs/api-contract.md` | The REST API |
+| `docs/decisions.md` | Design decisions and why they were made |
+| `docs/patterns.md` | Design patterns used and the problem each one solves |
+| `docs/specifications.md` | Preconditions, postconditions and invariants |
+| `docs/error-handling.md` | Exceptions, error codes and logging |
+| `docs/concurrency.md` | The AI worker and the auto-close job, and how races are avoided |
+| `docs/test-plan.md` | Test approach, test-first pairs and manual test cases |
+| `docs/defects.md` | Defect log with severity and status |
+| `docs/coverage/` | JaCoCo coverage report |
+| `docs/refactoring-report.md` | Code smells, refactorings and the before and after numbers |
+| `docs/quality/` | Checkstyle, PMD and SpotBugs reports before and after refactoring |
+| `docs/ai-accuracy.md` | AI accuracy on 50 labelled reports |
+| `docs/report/` | Report sections for the SCD final report |
 
 ## Rules
 
@@ -60,17 +167,20 @@ has a light value in `res/values/colors.xml` and a dark value in `res/values-nig
 
 ## Data folder and file formats
 
-The backend keeps its files under one data folder, set with `CAMPUSFIX_DATA_DIR`
+The backend keeps its exported files under one data folder, set with `CAMPUSFIX_DATA_DIR`
 (default: `data`, next to where the backend is started; it is git-ignored).
 
 | Folder | Contents | Format |
 |---|---|---|
 | `data/exports/` | Analytics CSV exports | CSV text file, one `analytics-<date>-<time>.csv` per export |
 
-Photos are never public. The database stores only the file name, type and kind
-(`REPORT` or `RESOLUTION`). The app downloads a photo with
-`GET /api/attachments/{id}` and its bearer token, and only the reporter, the
-assigned staff member and admins are allowed to see it.
+Tickets, comments, notifications and photos are stored in the database, so they survive a
+restart when the `mysql` profile is used.
+
+Photos are never public. The photo bytes are stored in the database, in their own table
+(`AttachmentData`), and the attachment record keeps the file name, type and kind (`REPORT`
+or `RESOLUTION`). The app downloads a photo with `GET /api/attachments/{id}` and its bearer
+token, and only the reporter, the assigned staff member and admins are allowed to see it.
 
 ## Database setup
 
@@ -182,21 +292,16 @@ campusfix.baseUrl=http://localhost:8080/
 Use `https://localhost:8443/` for the HTTPS profile. This file lives outside the repository, so
 it is never committed. Rebuild the app after changing it.
 
-More sections (setup, run, build badge) are added as the project grows.
+`adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools` and is not on the PATH by default.
+
 ## Install the Android app (APK)
 
 The release APK is attached to the GitHub Release as `campusfix-v1.0.0.apk`. It needs Android 8.0 (API 26) or newer.
 
-1. Start the backend (see the backend run instructions above) and check that `http://<laptop-ip>:8080/api/health` answers with `UP` from the phone's browser.
+1. Start the backend (see "Quick start" above) and check that `http://<laptop-ip>:8080/api/health` answers with `UP` from the phone's browser.
 2. Put the phone on the same Wi-Fi network as the laptop that runs the backend.
 3. Copy `campusfix-v1.0.0.apk` to the phone and open it. If Android asks, allow installing apps from that source.
-4. Tap **Install**, then **Open**, and sign in.
-
-Sign-in accounts:
-
-- Admin: `admin@example.edu` with the password set in `ADMIN_PASSWORD` when the backend was started.
-- Staff: created by the admin on the **Users** screen.
-- Student: registered on the app's **Register** screen with an `@example.edu` email.
+4. Tap **Install**, then **Open**, and sign in (accounts are listed under "Sign in" above).
 
 The APK has the backend address built in. The Android emulator reaches the laptop at `10.0.2.2`. For a real phone, build with the laptop's address:
 
