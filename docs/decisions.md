@@ -4,7 +4,7 @@ Decisions already made. Reopening one needs the team's agreement and a pull requ
 
 ## Process and tooling
 
-1. JDK 25 on every machine, Spring Boot 3.5.x. This replaced JDK 17 in the proposal.
+1. JDK 25 on every machine, Spring Boot 4.0.10. This replaced JDK 17 in the proposal.
    The Android build uses the Gradle toolchain pinned to 25, with Java 11 source level.
 2. Backend tests use JUnit 4.13.2 with `junit-vintage-engine`, as the SCD instructor requires.
 3. Pull requests are merged with a merge commit, not squash, so test-first pairs stay visible.
@@ -26,15 +26,16 @@ Decisions already made. Reopening one needs the team's agreement and a pull requ
 10. Additions to the UML data model: `TicketStatusHistory`, `Ticket.rating`, `Ticket.resolutionNote`,
     `Ticket.rejectionReason`, `User.fcmToken` and login attempt tracking.
 11. Entities keep rules about their own data. Actor operations (assign, reject, confirm) live in the Control classes.
-12. Photos are stored on disk by the backend and served through an authenticated endpoint.
+12. Superseded by decision 19. Photos were first stored on disk by the backend. They are now stored in the
+    database. They are still served only through an authenticated endpoint.
 13. MySQL in production and H2 in development and tests, plus real file I/O (the CSV export).
 14. FCM uses a Firebase service-account credential. Without it, notifications are logged and shown in-app.
 15. AI sits behind `AIServiceGateway`: a Gemini implementation and a rule-based mock for tests and fallback.
 16. Error codes: 400 validation, 401 bad credentials or no token, 403 forbidden, 404 not found, 409 invalid status transition.
 17. Ticket ids are shown as `CF-XXXX`.
 18. The categories SECURITY and OTHER have no department. A ticket the AI puts in one of them goes
-        to manual review (`UNDER_REVIEW`) even when the AI is confident, so an admin decides who
-        handles it. The backend log shows "No department for category ...".
+    to manual review (`UNDER_REVIEW`) even when the AI is confident, so an admin decides who
+    handles it. The backend log shows "No department for category ...".
 19. Photos are stored in the database, in their own table, so one database backup holds all the data, and the app never writes loose image files. The picture bytes are kept apart from the attachment row so listing a ticket's photos does not read them.
 
 ## Android design
